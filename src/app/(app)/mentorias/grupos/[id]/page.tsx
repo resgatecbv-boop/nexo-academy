@@ -41,7 +41,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     <>
       <PageHeader title={g.title} description={<>Mentoria em grupo com <Link href={`/mentorias/${g.mentorId}`} className="text-brand hover:underline">{g.mentor.user.name}</Link></>}
         actions={<span className="self-center"><Badge tone={g.status === "OPEN" ? "green" : g.status === "DRAFT" ? "amber" : "gray"}>{GROUP_STATUS[g.status]}</Badge></span>} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
           {g.description && <Card><p className="whitespace-pre-line text-sm leading-relaxed">{g.description}</p></Card>}
 

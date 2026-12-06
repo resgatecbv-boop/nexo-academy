@@ -16,7 +16,7 @@ export default async function ClientOrgsPage() {
   return (
     <>
       <PageHeader title="Empresas clientes" description="Empresas que contratam treinamentos da escola para os próprios colaboradores." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         {orgs.length === 0 ? <EmptyState title="Nenhuma empresa cliente">Cadastre a primeira ao lado. Depois indique os responsáveis, as funções e a matriz.</EmptyState> : (
           <Table>
             <thead><tr><Th>Empresa</Th><Th>Colaboradores</Th><Th>Responsáveis</Th><Th>Licenças livres</Th><Th>Situação</Th></tr></thead>

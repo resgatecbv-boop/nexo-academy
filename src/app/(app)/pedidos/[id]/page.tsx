@@ -15,6 +15,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   let o: Awaited<ReturnType<typeof getMyOrder>>;
   try { o = await getMyOrder(ctx, id); } catch (e) { if (e instanceof AppError) return <EmptyState title="Pedido não encontrado"><Link href="/pedidos" className="text-brand hover:underline">Meus pedidos</Link></EmptyState>; throw e; }
   const courseIds = [...new Set(o.items.flatMap((i) => i.courseIds))];
+  const hasMentorship = o.items.some((i) => i.mentorshipPackageId || i.mentorshipGroupId);
+  const released = o.clientOrgId ? "As licenças já estão no saldo da empresa."
+    : courseIds.length === 0 && hasMentorship ? (o.items.some((i) => i.mentorshipPackageId) ? "Suas sessões de mentoria já estão disponíveis para agendar." : "Sua vaga na turma está garantida.")
+    : `${courseIds.length === 1 ? "O curso já está liberado." : "Os cursos já estão liberados."}${hasMentorship ? " As mentorias também já estão disponíveis." : ""}`;
   return (
     <>
       <PageHeader title={`Pedido nº ${o.number}`} description={`Criado em ${formatDateTime(o.createdAt)}`} actions={<OrderStatusBadge status={o.status} />} />
@@ -22,7 +26,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_340px]">
         <Card className="space-y-4">
           {o.status === "PAID" && (
-            <Alert tone="success">Pagamento confirmado em {formatDateTime(o.paidAt)}. {o.clientOrgId ? "As licenças já estão no saldo da empresa." : courseIds.length === 1 ? "O curso já está liberado." : "Os cursos já estão liberados."}</Alert>
+            <Alert tone="success">Pagamento confirmado em {formatDateTime(o.paidAt)}. {released}</Alert>
           )}
           {o.status === "PENDING" && (
             <>
@@ -49,7 +53,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </Card>
         <Card className="h-fit space-y-3">
           {(o.status === "PENDING" || o.status === "FAILED") && o.checkoutUrl && <ButtonLink href={o.checkoutUrl} className="w-full">{o.status === "FAILED" ? "Tentar pagar novamente" : "Ir para o pagamento"}</ButtonLink>}
-          {o.status === "PAID" && <ButtonLink href={courseIds.length === 1 ? `/aprender/${courseIds[0]}` : "/aprender"} className="w-full">Começar a estudar</ButtonLink>}
+          {o.status === "PAID" && !o.clientOrgId && courseIds.length === 0 && hasMentorship
+            ? <ButtonLink href="/mentorias/minhas" className="w-full">{o.items.some((i) => i.mentorshipPackageId) ? "Agendar minha sessão" : "Ver minhas mentorias"}</ButtonLink>
+            : o.status === "PAID" && <ButtonLink href={courseIds.length === 1 ? `/aprender/${courseIds[0]}` : "/aprender"} className="w-full">Começar a estudar</ButtonLink>}
           {(o.status === "PENDING" || o.status === "FAILED") && <CancelOrder orderId={o.id} />}
           {o.payments.length > 0 && (
             <div className="text-sm">

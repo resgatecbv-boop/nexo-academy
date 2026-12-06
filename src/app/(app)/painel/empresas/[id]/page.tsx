@@ -34,7 +34,7 @@ export default async function CompanyPage({ params, searchParams }: { params: Pr
     <>
       <PageHeader title={c.name} description={<span className="inline-flex items-center gap-2">Situação: <StatusBadge status={c.status} /></span>} />
       {sp.criada && <div className="mb-4"><Alert tone="success">Empresa criada. Para editar a identidade visual dela, selecione-a como empresa ativa no topo da página.</Alert></div>}
-      <div className="grid gap-4 lg:grid-cols-[1fr_400px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="space-y-4">
           <Card className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

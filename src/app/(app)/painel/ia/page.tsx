@@ -48,7 +48,7 @@ export default async function AdminAssistantPage({ searchParams }: { searchParam
       {!status.available ? <Alert tone="error">A inteligência artificial ainda não foi configurada nesta instalação (variáveis AI_PROVIDER e ANTHROPIC_API_KEY).</Alert>
         : !settings.enabled || !settings.adminEnabled ? <Alert tone="error">O assistente administrativo está desativado nas configurações de IA.</Alert>
         : (
-          <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
             <Card>
               {status.testMode && <div className="mb-3"><Alert>Modo de teste: nenhuma IA é chamada; o sistema mostra os dados consultados.</Alert></div>}
               <AiChat key={conversationId ?? "nova"} kind="admin" conversationId={conversationId} initial={initial}

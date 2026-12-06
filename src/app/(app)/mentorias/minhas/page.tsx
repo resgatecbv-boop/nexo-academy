@@ -30,7 +30,7 @@ export default async function MinhasMentoriasPage({ searchParams }: { searchPara
       {sp.agendada && <div className="mb-4"><Alert tone="success">Sessão agendada. Enviamos a confirmação por e-mail com o convite para a sua agenda.</Alert></div>}
       {sp.remarcada && <div className="mb-4"><Alert tone="success">Sessão reagendada. O mentor foi avisado.</Alert></div>}
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <Card className="space-y-3">
             <h2 className="text-lg font-semibold">Próximas sessões</h2>
@@ -80,7 +80,7 @@ export default async function MinhasMentoriasPage({ searchParams }: { searchPara
             {credits.length === 0 ? <p className="text-sm text-muted">Sem créditos disponíveis.</p> : credits.map((c) => (
               <div key={c.id} className="flex items-center justify-between gap-2 text-sm">
                 <span><Link href={`/mentorias/${c.mentorId}`} className="text-brand hover:underline">{c.mentor.user.name}</Link>{c.expiresAt && <span className="text-muted"> · até {t.date(c.expiresAt)}</span>}</span>
-                <Badge tone="green">{c.remaining} sessão{c.remaining === 1 ? "" : "ões"}</Badge>
+                <Badge tone="green">{c.remaining} {c.remaining === 1 ? "sessão" : "sessões"}</Badge>
               </div>
             ))}
           </Card>

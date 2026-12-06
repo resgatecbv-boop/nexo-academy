@@ -141,7 +141,7 @@ async function cartLines(ctx: AuthContext): Promise<Line[]> {
     if (i.mentorshipPackage) {
       const p = i.mentorshipPackage;
       return {
-        ...none, cartItemId: i.id, packageId: p.id, kind: "package", title: `Mentoria com ${p.mentor.user.name}: ${p.title} (${p.sessions} sessão${p.sessions > 1 ? "ões" : ""})`,
+        ...none, cartItemId: i.id, packageId: p.id, kind: "package", title: `Mentoria com ${p.mentor.user.name}: ${p.title} (${p.sessions} ${p.sessions > 1 ? "sessões" : "sessão"})`,
         slug: `/mentorias/${p.mentorId}`, unitCents: p.priceCents, listCents: p.priceCents, courseIds: [],
         problem: !p.active || p.mentor.status !== "ACTIVE" ? "Pacote indisponível" : p.priceCents <= 0 ? "Pacote gratuito" : null,
       };

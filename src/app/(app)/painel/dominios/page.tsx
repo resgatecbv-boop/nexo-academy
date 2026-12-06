@@ -13,7 +13,7 @@ export default async function DomainsPage() {
   return (
     <>
       <PageHeader title="Domínios" description="Endereços que abrem o site e a vitrine desta empresa." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
           {!allowed && <Alert>O plano atual não inclui domínio próprio. Você pode pedir a troca de plano em Meu plano.</Alert>}
           {allowed && <Card className="space-y-3"><h2 className="text-lg font-semibold">Adicionar domínio próprio</h2><DomainForm /></Card>}

@@ -40,7 +40,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ orgId
           <EmployeeStatusButton orgId={orgId} employeeId={e.id} active={active} />
         </div>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
           <Card className="space-y-3">
             <h3 className="font-semibold">Treinamentos exigidos pela função</h3>

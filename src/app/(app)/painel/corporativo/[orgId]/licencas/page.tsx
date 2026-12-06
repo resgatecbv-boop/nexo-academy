@@ -21,7 +21,7 @@ export default async function LicensesPage({ params }: { params: Promise<{ orgId
   return (
     <>
       <OrgHeader s={s} path={`/painel/corporativo/${orgId}/licencas`} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <Card className="space-y-3">
             <h2 className="text-lg font-semibold">Saldo por curso</h2>

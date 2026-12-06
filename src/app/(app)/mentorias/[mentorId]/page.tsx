@@ -31,12 +31,12 @@ export default async function MentorPage({ params, searchParams }: { params: Pro
   return (
     <>
       <PageHeader title={m.user.name} description={m.headline} actions={<Link href="/mentorias" className="text-sm text-brand hover:underline">← Mentorias</Link>} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <Card className="space-y-3">
             <div className="flex flex-wrap gap-2 text-sm text-muted">
-              <span>{m.ratingCount > 0 ? `★ ${m.ratingAvg!.toFixed(1)} em ${m.ratingCount} avaliação${m.ratingCount === 1 ? "" : "ões"}` : "Ainda sem avaliações"}</span>
-              <span>· {m.sessionsDone} sessão{m.sessionsDone === 1 ? "" : "ões"} realizada{m.sessionsDone === 1 ? "" : "s"}</span>
+              <span>{m.ratingCount > 0 ? `★ ${m.ratingAvg!.toFixed(1)} em ${m.ratingCount} ${m.ratingCount === 1 ? "avaliação" : "avaliações"}` : "Ainda sem avaliações"}</span>
+              <span>· {m.sessionsDone} {m.sessionsDone === 1 ? "sessão" : "sessões"} realizada{m.sessionsDone === 1 ? "" : "s"}</span>
               <span>· {m.sessionMinutes} min por sessão</span>
               {provider && <span>· {provider}</span>}
             </div>
@@ -58,7 +58,7 @@ export default async function MentorPage({ params, searchParams }: { params: Pro
               <h2 className="text-lg font-semibold">Agendar sessão</h2>
               {remaining > 0 ? (
                 <>
-                  <p className="text-sm text-muted">Você tem {remaining} sessão{remaining === 1 ? "" : "ões"} disponível{remaining === 1 ? "" : "is"} com este mentor.</p>
+                  <p className="text-sm text-muted">Você tem {remaining} {remaining === 1 ? "sessão disponível" : "sessões disponíveis"} com este mentor.</p>
                   {views.length ? <BookForm mentorId={m.id} slots={views} /> : <Alert>O mentor não tem horários livres nas próximas três semanas. Volte em breve.</Alert>}
                 </>
               ) : (
@@ -90,7 +90,7 @@ export default async function MentorPage({ params, searchParams }: { params: Pro
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="font-semibold">{p.title}</p>
-                    <p className="text-xs text-muted">{p.sessions} sessão{p.sessions === 1 ? "" : "ões"}{p.validityDays ? ` · válido por ${p.validityDays} dias` : ""}</p>
+                    <p className="text-xs text-muted">{p.sessions} {p.sessions === 1 ? "sessão" : "sessões"}{p.validityDays ? ` · válido por ${p.validityDays} dias` : ""}</p>
                   </div>
                   <span className="font-semibold">{p.priceCents === 0 ? "Grátis" : formatCurrency(p.priceCents)}</span>
                 </div>

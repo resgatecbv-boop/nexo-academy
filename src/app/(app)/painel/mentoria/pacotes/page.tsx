@@ -16,7 +16,7 @@ export default async function PackagesPage() {
       <PageHeader title="Pacotes" description="O que o aluno compra: quantidade de sessões, preço e validade. Preço 0 cria uma sessão gratuita, que cada aluno resgata uma vez." />
       <MentorTabs active="/painel/mentoria/pacotes" />
       {!p ? <Alert>Crie seu perfil de mentor primeiro.</Alert> : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-3">
             {p.packages.length === 0 && <Card><p className="text-sm text-muted">Nenhum pacote criado.</p></Card>}
             {p.packages.map((k) => (
@@ -24,7 +24,7 @@ export default async function PackagesPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold">{k.title} <Badge tone={k.active ? "green" : "gray"}>{k.active ? "À venda" : "Pausado"}</Badge></p>
-                    <p className="text-sm text-muted">{k.sessions} sessão{k.sessions === 1 ? "" : "ões"} · {k.priceCents === 0 ? "Grátis" : formatCurrency(k.priceCents)}{k.validityDays ? ` · ${k.validityDays} dias` : ""}</p>
+                    <p className="text-sm text-muted">{k.sessions} {k.sessions === 1 ? "sessão" : "sessões"} · {k.priceCents === 0 ? "Grátis" : formatCurrency(k.priceCents)}{k.validityDays ? ` · ${k.validityDays} dias` : ""}</p>
                   </div>
                   <form action={togglePackageAction}>
                     <input type="hidden" name="id" value={k.id} /><input type="hidden" name="active" value={k.active ? "0" : "1"} />

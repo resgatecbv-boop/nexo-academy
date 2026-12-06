@@ -18,7 +18,7 @@ export default async function MentorGroupsPage() {
       <PageHeader title="Grupos" description="Mentorias coletivas com encontros ao vivo, mural, presença e gravações." />
       <MentorTabs active="/painel/mentoria/grupos" />
       {!p ? <Alert>Crie seu perfil de mentor primeiro.</Alert> : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div>
             {groups.length === 0 ? <Card><p className="text-sm text-muted">Nenhum grupo criado.</p></Card> : (
               <Table>

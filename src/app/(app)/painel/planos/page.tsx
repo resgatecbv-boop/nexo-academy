@@ -45,7 +45,7 @@ export default async function PlansPage() {
           </Table>
         )}
       </Card>
-      <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-3">
           {plans.length === 0 && <EmptyState title="Nenhum plano cadastrado">Crie o primeiro plano ao lado.</EmptyState>}
           {plans.map((p) => (

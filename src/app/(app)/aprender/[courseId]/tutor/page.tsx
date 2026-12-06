@@ -63,7 +63,7 @@ export default async function TutorPage({ params, searchParams }: { params: Prom
       ) : !settings.enabled || !settings.tutorEnabled ? (
         <Alert tone="error">O tutor de IA está desativado pela administração.</Alert>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_16rem]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
           <Card>
             {status.testMode && <div className="mb-3"><Alert>Modo de teste: nenhuma IA é chamada. O sistema mostra os trechos do material encontrados para a pergunta.</Alert></div>}
             <AiChat key={conversationId ?? "nova"} kind="tutor" courseId={courseId} lessonId={lesson?.id} conversationId={conversationId} initial={current} quickActions={quick} />

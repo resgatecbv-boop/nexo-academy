@@ -26,12 +26,12 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             <ul className="divide-y divide-line">
               {cart.lines.map((l) => (
                 <li key={l.cartItemId} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                     <Link href={l.slug} className="font-medium hover:text-brand">{l.title}</Link>
                     {l.comboId && <p className="text-xs text-muted">Combo com {l.courseIds.length} cursos</p>}
                     {l.problem && <p className="text-sm text-red-700 dark:text-red-400">{l.problem}: remova para continuar.</p>}
                   </div>
-                  <div className="text-right">
+                  <div className="ml-auto text-right sm:ml-0">
                     {l.listCents > l.unitCents && <s className="block text-xs text-muted">{formatCurrency(l.listCents)}</s>}
                     <span className="font-semibold">{formatCurrency(l.unitCents)}</span>
                   </div>

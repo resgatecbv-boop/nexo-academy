@@ -22,7 +22,7 @@ export default async function EmployeesPage({ params, searchParams }: { params: 
   return (
     <>
       <OrgHeader s={s} path={`${base}/colaboradores`} />
-      <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-3">
           <form method="get" className="flex flex-wrap items-center gap-2">
             <label className="min-w-0 flex-1"><span className="sr-only">Buscar</span><Input name="q" defaultValue={sp.q} placeholder="Nome, e-mail ou matrícula" /></label>

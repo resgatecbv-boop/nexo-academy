@@ -59,7 +59,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <button className="rounded-lg border border-line px-3 py-2 text-sm hover:bg-surface-2">Trocar</button>
             </form>
           ) : (
-            <span className="truncate text-sm font-medium text-muted">{current?.name ?? "Sem empresa vinculada"}</span>
+            <span className="hidden truncate text-sm font-medium text-muted lg:inline">{current?.name ?? "Sem empresa vinculada"}</span>
           )}
           <div className="flex items-center gap-1 lg:hidden">
             <ThemeToggle />
