@@ -15,14 +15,16 @@ export type CourseFormValues = {
 type Opt = { id: string; name: string };
 
 const money = (c?: number | null) => (c === null || c === undefined ? "" : (c / 100).toFixed(2).replace(".", ","));
-const dt = (d?: Date | null) => (d ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
+/** Data no formato do campo datetime-local, no fuso da empresa (o servidor lê o campo nesse mesmo fuso). */
+const dtIn = (tz: string) => (d?: Date | null) => (d ? new Intl.DateTimeFormat("sv-SE", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(d)).replace(" ", "T") : "");
 
-export function CourseForm({ action, values = {}, categories, teachers, modalities, levels, canChooseOwner, submitLabel }: {
+export function CourseForm({ action, values = {}, categories, teachers, modalities, levels, canChooseOwner, submitLabel, tz = "America/Sao_Paulo" }: {
   action: (s: ActionState, fd: FormData) => Promise<ActionState>;
   values?: CourseFormValues; categories: Opt[]; teachers: Opt[]; modalities: Record<string, string>; levels: Record<string, string>;
-  canChooseOwner: boolean; submitLabel: string;
+  canChooseOwner: boolean; submitLabel: string; tz?: string;
 }) {
   const v = values;
+  const dt = dtIn(tz);
   return (
     <ActionForm action={action}>
       {(s) => {
