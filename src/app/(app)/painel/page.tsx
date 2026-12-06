@@ -4,7 +4,54 @@ import { can } from "@/lib/rbac/context";
 import { companyDashboard } from "@/server/dashboard";
 import { AUDIT_LABELS } from "@/lib/audit";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { myLearning } from "@/server/learning";
+import { ProgressBar, studyTime } from "@/components/progress";
+
+async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof requireAuth>>; full: boolean }) {
+  if (!can(ctx, "learning.self")) return null;
+  const m = await myLearning(ctx);
+  if (m.list.length === 0) {
+    return full ? (
+      <EmptyState title="Seus cursos aparecerão aqui">
+        Quando você for matriculado em um curso, ele aparecerá nesta página com o botão Continuar estudando. <Link href="/aprender/catalogo" className="text-brand hover:underline">Ver catálogo</Link>
+      </EmptyState>
+    ) : null;
+  }
+  return (
+    <div className="mb-6 space-y-4">
+      {m.continueAt && (
+        <Card className="flex flex-wrap items-center gap-4 border-brand/40 bg-brand-soft/40">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-strong">Continuar estudando</p>
+            <p className="mt-1 font-semibold">{m.continueAt.courseTitle}</p>
+            <p className="text-sm text-muted">{m.continueAt.lessonTitle}</p>
+          </div>
+          <ButtonLink href={`/aprender/${m.continueAt.courseId}/aula/${m.continueAt.lessonId}`}>Continuar</ButtonLink>
+        </Card>
+      )}
+      {full && (
+        <>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Cursos em andamento" value={m.inProgress.length} href="/aprender" />
+            <Stat label="Cursos concluídos" value={m.completed.length} href="/aprender" />
+            <Card className="min-w-0"><p className="text-sm text-muted">Tempo de estudo</p><p className="mt-2 text-3xl font-bold tracking-tight">{studyTime(m.secondsStudied)}</p></Card>
+            <Stat label="Acessos vencendo (15 dias)" value={m.expiringSoon.length} />
+          </div>
+          <Card>
+            <h2 className="mb-3 font-semibold">Meus cursos</h2>
+            <ul className="space-y-3">
+              {m.inProgress.slice(0, 5).map((e) => (
+                <li key={e.id}><Link href={`/aprender/${e.courseId}`} className="text-sm font-medium hover:text-brand">{e.course.title}</Link><ProgressBar value={e.progressPercent} /></li>
+              ))}
+              {m.inProgress.length === 0 && <li className="text-sm text-muted">Nenhum curso em andamento.</li>}
+            </ul>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
 
 export const metadata = { title: "Painel" };
 
@@ -27,9 +74,7 @@ export default async function Dashboard() {
     return (
       <>
         <PageHeader title={`Olá, ${first}!`} description="Bem-vindo à sua área de aprendizagem." />
-        <EmptyState title="Seus cursos aparecerão aqui">
-          Assim que você for matriculado em um curso, ele aparecerá nesta página com o botão Continuar estudando.
-        </EmptyState>
+        <StudentSummary ctx={ctx} full />
       </>
     );
   }
@@ -38,7 +83,12 @@ export default async function Dashboard() {
   return (
     <>
       <PageHeader title={`Olá, ${first}!`} description="Visão geral da empresa ativa. Todos os números vêm do banco de dados." />
+      <StudentSummary ctx={ctx} full={false} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="Cursos publicados" value={d.learning.published} hint={`${d.learning.drafts} em rascunho`} href="/painel/cursos" />
+        <Stat label="Matrículas ativas" value={d.learning.enrollActive} hint={`${d.learning.enrollNew} nos últimos 30 dias`} />
+        <Stat label="Matrículas concluídas" value={d.learning.enrollCompleted} />
+        <Stat label="Horas estudadas" value={d.learning.hoursStudied} hint="Tempo validado pelo servidor" />
         <Stat label="Usuários vinculados" value={d.members} href="/painel/usuarios" />
         <Stat label="Ativos" value={d.active} href="/painel/usuarios?status=ACTIVE" />
         <Stat label="Novos (30 dias)" value={d.newMembers} />
@@ -81,7 +131,7 @@ export default async function Dashboard() {
           </Card>
         )}
       </div>
-      <p className="mt-6 text-xs text-muted">Indicadores de cursos, vendas, certificados e IA serão incluídos quando esses módulos forem implantados (Etapas 2 a 5).</p>
+      <p className="mt-6 text-xs text-muted">Indicadores de vendas, certificados e IA serão incluídos quando esses módulos forem implantados (Etapas 3 a 5).</p>
     </>
   );
 }

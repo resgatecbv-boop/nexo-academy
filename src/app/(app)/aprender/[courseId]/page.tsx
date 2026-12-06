@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { requireAuth } from "@/lib/auth/current";
+import { AppError } from "@/lib/errors";
+import { getStudentCourse } from "@/server/learning";
+import { LEVELS, MODALITIES } from "@/server/courses";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { ProgressBar, studyTime } from "@/components/progress";
+
+export const metadata = { title: "Curso" };
+
+export default async function StudentCoursePage({ params }: { params: Promise<{ courseId: string }> }) {
+  const ctx = await requireAuth();
+  const { courseId } = await params;
+  let view: Awaited<ReturnType<typeof getStudentCourse>>;
+  try {
+    view = await getStudentCourse(ctx, courseId);
+  } catch (e) {
+    if (e instanceof AppError) return <EmptyState title="Curso indisponível">{e.message} <Link href="/aprender" className="text-brand hover:underline">Voltar para meus cursos</Link></EmptyState>;
+    throw e;
+  }
+  const { course, modules, enrollment, preview, nextLessonId } = view;
+  const total = modules.reduce((s, m) => s + m.lessons.length, 0);
+  const done = modules.reduce((s, m) => s + m.lessons.filter((l) => l.completed).length, 0);
+  return (
+    <>
+      {preview && <div className="mb-4"><Alert>Pré-visualização de gestor: todas as aulas aparecem liberadas e nenhum progresso é registrado.</Alert></div>}
+      <PageHeader title={course.title} description={course.subtitle ?? undefined}
+        actions={nextLessonId && <ButtonLink href={`/aprender/${course.id}/aula/${nextLessonId}`}>{done === 0 ? "Começar" : done === total ? "Revisar" : "Continuar"}</ButtonLink>} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          {modules.length === 0 || total === 0 ? <EmptyState title="Ainda sem aulas">O conteúdo deste curso está em preparação.</EmptyState> : modules.map((m) => (
+            <Card key={m.id} className="p-0">
+              <div className="border-b border-line px-4 py-3">
+                <h2 className="font-semibold">Módulo {m.position}: {m.title}</h2>
+                <p className="text-xs text-muted">{m.lessons.filter((l) => l.completed).length} de {m.lessons.length} aula(s) concluída(s)</p>
+              </div>
+              <ol className="divide-y divide-line">
+                {m.lessons.map((l) => {
+                  const icon = l.completed ? "✓" : !l.availability.available ? "🔒" : l.started ? "◐" : "○";
+                  const body = (
+                    <div className="flex items-center gap-3 px-4 py-3">
+                      <span aria-hidden className={`grid size-7 shrink-0 place-items-center rounded-full text-sm ${l.completed ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" : "bg-surface-2 text-muted"}`}>{icon}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium">{m.position}.{l.position} {l.title}</div>
+                        <div className="text-xs text-muted">
+                          {l.completed ? "Concluída" : l.availability.available ? (l.started ? "Em andamento" : "Não iniciada") : `${l.availability.reason}${"releaseAt" in l.availability && l.availability.releaseAt ? ` (${formatDateTime(l.availability.releaseAt)})` : ""}`}
+                          {l.durationMinutes ? ` · ${l.durationMinutes} min` : ""}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                  return <li key={l.id}>{l.availability.available ? <Link href={`/aprender/${course.id}/aula/${l.id}`} className="block hover:bg-surface-2/60">{body}</Link> : <div className="opacity-70" aria-disabled>{body}</div>}</li>;
+                })}
+              </ol>
+            </Card>
+          ))}
+        </div>
+        <div className="space-y-4">
+          <Card>
+            <h2 className="mb-3 font-semibold">Seu progresso</h2>
+            <ProgressBar value={enrollment && !preview ? enrollment.progressPercent : 0} />
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between gap-2"><dt className="text-muted">Aulas concluídas</dt><dd>{done} de {total}</dd></div>
+              {enrollment && !preview && <div className="flex justify-between gap-2"><dt className="text-muted">Tempo de estudo</dt><dd>{studyTime(enrollment.secondsStudied)}</dd></div>}
+              {enrollment?.expiresAt && <div className="flex justify-between gap-2"><dt className="text-muted">Acesso até</dt><dd>{formatDate(enrollment.expiresAt)}</dd></div>}
+            </dl>
+            {enrollment?.status === "COMPLETED" && <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">Conteúdo concluído. A emissão de certificado será habilitada em uma próxima etapa.</p>}
+          </Card>
+          <Card>
+            <h2 className="mb-3 font-semibold">Sobre o curso</h2>
+            <div className="mb-3 flex flex-wrap gap-1.5"><Badge tone="brand">{MODALITIES[course.modality]}</Badge><Badge>{LEVELS[course.level]}</Badge></div>
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between gap-2"><dt className="text-muted">Responsável</dt><dd className="text-right">{course.owner.name}</dd></div>
+              {course.workloadMinutes > 0 && <div className="flex justify-between gap-2"><dt className="text-muted">Carga horária</dt><dd>{Math.round(course.workloadMinutes / 60)} h</dd></div>}
+            </dl>
+            {course.description && <p className="mt-3 whitespace-pre-line text-sm">{course.description}</p>}
+            {course.objectives && <><h3 className="mt-3 text-sm font-semibold">Objetivos</h3><p className="whitespace-pre-line text-sm">{course.objectives}</p></>}
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

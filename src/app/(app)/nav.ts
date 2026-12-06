@@ -1,14 +1,19 @@
 import type { Permission } from "@/lib/rbac/permissions";
 
-export type NavItem = { href: string; label: string; icon: string; perm?: Permission; platform?: boolean; mobile?: boolean; short?: string };
+export type NavItem = { href: string; label: string; icon: string; perm?: Permission; anyPerm?: Permission[]; platform?: boolean; mobile?: boolean; short?: string; section?: string };
 
 export const NAV: NavItem[] = [
   { href: "/painel", label: "Início", icon: "⌂", mobile: true },
-  { href: "/painel/usuarios", label: "Usuários", icon: "👥", perm: "users.read", mobile: true },
-  { href: "/painel/cargos", label: "Cargos e permissões", icon: "🛡", perm: "roles.read" },
-  { href: "/painel/empresas", label: "Empresas", icon: "🏢", platform: true },
-  { href: "/painel/empresa", label: "Configurações", short: "Ajustes", icon: "⚙", perm: "company.settings", mobile: true },
-  { href: "/painel/identidade-visual", label: "Identidade visual", icon: "🎨", perm: "company.branding" },
-  { href: "/painel/auditoria", label: "Auditoria", icon: "📜", perm: "audit.read" },
+  { href: "/aprender", label: "Meus cursos", short: "Estudar", icon: "▶", perm: "learning.self", mobile: true },
+  { href: "/aprender/catalogo", label: "Catálogo", icon: "🔎", perm: "learning.self" },
+  { href: "/painel/cursos", label: "Cursos", icon: "📚", anyPerm: ["courses.manage_all", "courses.manage_own", "courses.read"], mobile: true, section: "Educacional" },
+  { href: "/painel/categorias", label: "Categorias", icon: "🏷", perm: "categories.manage", section: "Educacional" },
+  { href: "/painel/biblioteca", label: "Biblioteca", icon: "🗂", anyPerm: ["courses.manage_all", "courses.manage_own"], section: "Educacional" },
+  { href: "/painel/usuarios", label: "Usuários", icon: "👥", perm: "users.read", section: "Administração" },
+  { href: "/painel/cargos", label: "Cargos e permissões", icon: "🛡", perm: "roles.read", section: "Administração" },
+  { href: "/painel/empresas", label: "Empresas", icon: "🏢", platform: true, section: "Administração" },
+  { href: "/painel/empresa", label: "Configurações", short: "Ajustes", icon: "⚙", perm: "company.settings", section: "Administração" },
+  { href: "/painel/identidade-visual", label: "Identidade visual", icon: "🎨", perm: "company.branding", section: "Administração" },
+  { href: "/painel/auditoria", label: "Auditoria", icon: "📜", perm: "audit.read", section: "Administração" },
   { href: "/conta", label: "Minha conta", short: "Conta", icon: "👤", mobile: true },
 ];

@@ -12,8 +12,11 @@ import { BottomNav, SideNav } from "./shell-nav";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireAuth();
   const perms = effectivePermissions(ctx);
-  const items = NAV.filter((i) => (i.platform ? can(ctx, "platform.companies.manage") : !i.perm || perms.has(i.perm)))
-    .map(({ href, label, icon, mobile, short }) => ({ href, label, icon, mobile, short }));
+  const items = NAV.filter((i) =>
+    i.platform ? can(ctx, "platform.companies.manage")
+    : i.anyPerm ? i.anyPerm.some((p) => perms.has(p))
+    : !i.perm || perms.has(i.perm))
+    .map(({ href, label, icon, mobile, short, section }) => ({ href, label, icon, mobile, short, section }));
   const [branding, companies] = await Promise.all([
     ctx.companyId ? db.branding.findUnique({ where: { companyId: ctx.companyId } }) : null,
     myCompanies(ctx),
@@ -26,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <BrandStyle branding={branding} />
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex">
         <Link href="/painel" className="mb-6 flex items-center px-2 pt-2"><BrandLogo branding={branding} className="h-10" /></Link>
-        <SideNav items={items} />
+        <div className="-mr-2 overflow-y-auto pr-2"><SideNav items={items} /></div>
         <div className="mt-auto space-y-3 border-t border-line pt-4">
           <div className="px-2 text-sm">
             <p className="truncate font-semibold">{ctx.name}</p>

@@ -5,6 +5,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { SYSTEM_ROLES } from "../src/lib/rbac/permissions";
+import { DEFAULT_CATEGORIES } from "../src/lib/default-categories";
 
 const db = new PrismaClient();
 
@@ -31,6 +32,13 @@ async function main() {
     },
   });
   console.log(`✓ Empresa inicial: ${company.name}`);
+
+  // Categorias iniciais (somente se a empresa ainda não tiver nenhuma; editáveis depois)
+  if ((await db.category.count({ where: { companyId: company.id } })) === 0) {
+    const slug = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    await db.category.createMany({ data: DEFAULT_CATEGORIES.map((name, i) => ({ companyId: company.id, name, slug: slug(name), position: i + 1 })) });
+    console.log(`✓ ${DEFAULT_CATEGORIES.length} categorias iniciais`);
+  }
 
   const email = process.env.SEED_OWNER_EMAIL?.trim().toLowerCase();
   const password = process.env.SEED_OWNER_PASSWORD;

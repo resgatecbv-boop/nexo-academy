@@ -33,5 +33,15 @@ export async function companyDashboard(ctx: AuthContext) {
       ]).then(([companies, activeCompanies, users]) => ({ companies, activeCompanies, users }))
     : null;
 
-  return { members, active, pending, suspended, newMembers, activeLast7, customRoles, roleCounts, recent, platform };
+  const [published, drafts, enrollActive, enrollCompleted, enrollNew, studied] = await Promise.all([
+    db.course.count({ where: { companyId, status: "PUBLISHED", isTemplate: false } }),
+    db.course.count({ where: { companyId, status: "DRAFT" } }),
+    db.enrollment.count({ where: { companyId, status: "ACTIVE" } }),
+    db.enrollment.count({ where: { companyId, status: "COMPLETED" } }),
+    db.enrollment.count({ where: { companyId, enrolledAt: { gte: since30 } } }),
+    db.enrollment.aggregate({ where: { companyId }, _sum: { secondsStudied: true } }),
+  ]);
+  const learning = { published, drafts, enrollActive, enrollCompleted, enrollNew, hoursStudied: Math.floor((studied._sum.secondsStudied ?? 0) / 3600) };
+
+  return { members, active, pending, suspended, newMembers, activeLast7, customRoles, roleCounts, recent, platform, learning };
 }

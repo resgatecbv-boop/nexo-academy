@@ -17,7 +17,7 @@ enum CompanyStatus {
 }
 
 enum UserStatus {
-  PENDING   // aguardando confirmação de e-mail ou definição de senha
+  PENDING // aguardando confirmação de e-mail ou definição de senha
   ACTIVE
   SUSPENDED
 }
@@ -28,8 +28,8 @@ enum MembershipStatus {
 }
 
 enum RoleScope {
-  PLATFORM  // age sobre todas as empresas (Proprietário, Superadministrador)
-  COMPANY   // age apenas dentro da empresa do vínculo
+  PLATFORM // age sobre todas as empresas (Proprietário, Superadministrador)
+  COMPANY // age apenas dentro da empresa do vínculo
 }
 
 enum TokenType {
@@ -67,6 +67,10 @@ model Company {
   memberships Membership[]
   roles       Role[]
   auditLogs   AuditLog[]
+  categories  Category[]
+  courses     Course[]
+  assets      MediaAsset[]
+  enrollments Enrollment[]
 }
 
 model Branding {
@@ -75,7 +79,7 @@ model Branding {
   company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   displayName    String
   tagline        String?
-  logoKey        String?   // chave no armazenamento privado
+  logoKey        String? // chave no armazenamento privado
   logoVersion    Int       @default(0)
   primaryColor   String    @default("#E0600A")
   secondaryColor String    @default("#1F1A17")
@@ -102,7 +106,7 @@ model User {
   status            UserStatus @default(PENDING)
   emailVerifiedAt   DateTime?
   mfaEnabled        Boolean    @default(false)
-  mfaSecretEnc      String?    // segredo TOTP criptografado (AES-256-GCM)
+  mfaSecretEnc      String? // segredo TOTP criptografado (AES-256-GCM)
   mfaRecoveryHashes String[]   @default([])
   platformRoleId    String?
   platformRole      Role?      @relation("PlatformRole", fields: [platformRoleId], references: [id])
@@ -110,11 +114,15 @@ model User {
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 
-  memberships Membership[]
-  sessions    Session[]
-  tokens      VerificationToken[]
-  consents    Consent[]
-  auditLogs   AuditLog[]          @relation("AuditActor")
+  memberships    Membership[]
+  sessions       Session[]
+  tokens         VerificationToken[]
+  consents       Consent[]
+  auditLogs      AuditLog[]          @relation("AuditActor")
+  ownedCourses   Course[]            @relation("CourseOwner")
+  instructing    CourseInstructor[]
+  uploadedAssets MediaAsset[]
+  enrollments    Enrollment[]
 
   @@index([status])
   @@index([createdAt])
@@ -122,7 +130,7 @@ model User {
 
 model Role {
   id          String    @id @default(cuid())
-  companyId   String?   // nulo = cargo de sistema, disponível para todas as empresas
+  companyId   String? // nulo = cargo de sistema, disponível para todas as empresas
   company     Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   key         String
   name        String
@@ -192,7 +200,7 @@ model Consent {
   id        String    @id @default(cuid())
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String    // TERMS, PRIVACY, MARKETING_EMAIL, MARKETING_WHATSAPP
+  type      String // TERMS, PRIVACY, MARKETING_EMAIL, MARKETING_WHATSAPP
   version   String
   grantedAt DateTime  @default(now())
   revokedAt DateTime?
@@ -226,4 +234,322 @@ model RateLimitHit {
   createdAt DateTime @default(now())
 
   @@index([key, createdAt])
+}
+
+// ============================================================ Etapa 2 — ambiente educacional
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseModality {
+  ONLINE
+  PRESENCIAL
+  HIBRIDO
+  GRAVADO
+  AO_VIVO
+  ASSINATURA
+  MENTORIA
+  CORPORATIVO
+  RECICLAGEM
+  APERFEICOAMENTO
+  WORKSHOP
+  PALESTRA
+}
+
+enum CourseLevel {
+  INICIANTE
+  INTERMEDIARIO
+  AVANCADO
+}
+
+enum ReleaseType {
+  IMMEDIATE // liberada ao matricular
+  DATE // em data fixa
+  DAYS_AFTER_ENROLL // N dias após a matrícula
+  AFTER_LESSON // após concluir outra aula (pré-requisito)
+}
+
+enum LessonItemType {
+  TEXT
+  VIDEO
+  EMBED // YouTube / Vimeo
+  PDF
+  PRESENTATION
+  AUDIO
+  IMAGE
+  FILE
+  LINK
+}
+
+enum AssetKind {
+  VIDEO
+  AUDIO
+  PDF
+  PRESENTATION
+  IMAGE
+  DOCUMENT
+  SPREADSHEET
+  OTHER
+}
+
+enum AssetStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum EnrollmentSource {
+  MANUAL
+  SELF
+  PURCHASE
+  CORPORATE
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  companyId String
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  slug      String
+  parentId  String?
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  Category[] @relation("CategoryTree")
+  position  Int        @default(0)
+  createdAt DateTime   @default(now())
+  courses   Course[]
+
+  @@unique([companyId, slug])
+}
+
+model Course {
+  id                 String         @id @default(cuid())
+  companyId          String
+  company            Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  code               String
+  title              String
+  slug               String
+  subtitle           String?
+  description        String?
+  objectives         String?
+  targetAudience     String?
+  prerequisitesText  String?
+  syllabus           String? // conteúdo programático
+  workloadMinutes    Int            @default(0)
+  modality           CourseModality @default(ONLINE)
+  level              CourseLevel    @default(INICIANTE)
+  categoryId         String?
+  category           Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  ownerId            String // professor responsável
+  owner              User           @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  coverAssetId       String?
+  introVideoUrl      String?
+  priceCents         Int            @default(0)
+  promoPriceCents    Int?
+  accessDays         Int? // validade do acesso após a matrícula (nulo = vitalício)
+  publishAt          DateTime?
+  closeAt            DateTime?
+  minGrade           Int? // nota mínima (0–100), usada na Etapa 4
+  minAttendance      Int? // frequência mínima (%), usada em cursos presenciais
+  requiresPractical  Boolean        @default(false)
+  certificateEnabled Boolean        @default(false)
+  status             CourseStatus   @default(DRAFT)
+  isTemplate         Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  instructors CourseInstructor[]
+  modules     Module[]
+  lessons     Lesson[]
+  enrollments Enrollment[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, slug])
+  @@index([companyId, status])
+  @@index([ownerId])
+}
+
+model CourseInstructor {
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, userId])
+  @@index([userId])
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  position    Int
+  lessons     Lesson[]
+
+  @@index([courseId, position])
+}
+
+model Lesson {
+  id                   String           @id @default(cuid())
+  courseId             String
+  course               Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleId             String
+  module               Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title                String
+  summary              String?
+  position             Int
+  durationMinutes      Int              @default(0)
+  isPreview            Boolean          @default(false)
+  releaseType          ReleaseType      @default(IMMEDIATE)
+  releaseAt            DateTime?
+  releaseDays          Int?
+  prerequisiteLessonId String?
+  prerequisiteLesson   Lesson?          @relation("LessonPrereq", fields: [prerequisiteLessonId], references: [id], onDelete: SetNull)
+  dependents           Lesson[]         @relation("LessonPrereq")
+  items                LessonItem[]
+  progress             LessonProgress[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([moduleId, position])
+  @@index([courseId])
+}
+
+model LessonItem {
+  id              String         @id @default(cuid())
+  lessonId        String
+  lesson          Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  position        Int
+  type            LessonItemType
+  title           String?
+  body            String? // texto da aula
+  url             String? // link externo / YouTube / Vimeo
+  assetId         String?
+  asset           MediaAsset?    @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  allowDownload   Boolean        @default(false)
+  required        Boolean        @default(true) // conta para a conclusão da aula
+  minWatchPercent Int            @default(90) // vídeos/áudios
+  progress        ItemProgress[]
+
+  @@index([lessonId, position])
+}
+
+model MediaAsset {
+  id              String      @id @default(cuid())
+  companyId       String
+  company         Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  uploadedById    String?
+  uploadedBy      User?       @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  kind            AssetKind
+  originalName    String
+  mime            String
+  sizeBytes       BigInt      @default(0)
+  expectedBytes   BigInt      @default(0)
+  storageKey      String
+  pdfKey          String? // PDF gerado a partir de PowerPoint
+  status          AssetStatus @default(UPLOADING)
+  pageCount       Int?
+  durationSeconds Int?
+  error           String?
+  conversionNotes String? // limitações informadas ao professor
+  lockedAt        DateTime? // processamento em andamento (fila)
+  attempts        Int       @default(0)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  pages MediaPage[]
+  items LessonItem[]
+
+  @@index([companyId, kind])
+  @@index([status])
+}
+
+model MediaPage {
+  id       String     @id @default(cuid())
+  assetId  String
+  asset    MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  index    Int // começa em 1
+  imageKey String
+  thumbKey String
+  text     String     @default("")
+
+  @@unique([assetId, index])
+}
+
+model Enrollment {
+  id              String           @id @default(cuid())
+  companyId       String
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  status          EnrollmentStatus @default(ACTIVE)
+  source          EnrollmentSource @default(MANUAL)
+  enrolledAt      DateTime         @default(now())
+  expiresAt       DateTime?
+  completedAt     DateTime?
+  cancelledAt     DateTime?
+  lastLessonId    String?
+  lastAccessAt    DateTime?
+  progressPercent Int              @default(0)
+  secondsStudied  Int              @default(0)
+  flaggedEvents   Int              @default(0) // inconsistências de progresso detectadas
+
+  lessons LessonProgress[]
+  items   ItemProgress[]
+
+  @@unique([userId, courseId])
+  @@index([companyId, courseId])
+  @@index([userId, status])
+}
+
+model LessonProgress {
+  id            String         @id @default(cuid())
+  enrollmentId  String
+  enrollment    Enrollment     @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lessonId      String
+  lesson        Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  status        ProgressStatus @default(NOT_STARTED)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  secondsSpent  Int            @default(0)
+  lastHeartbeat DateTime?
+
+  @@unique([enrollmentId, lessonId])
+}
+
+model ItemProgress {
+  id              String     @id @default(cuid())
+  enrollmentId    String
+  enrollment      Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  itemId          String
+  item            LessonItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  positionSeconds Int        @default(0) // retomada de vídeo/áudio
+  watchedSeconds  Int        @default(0) // tempo efetivamente reproduzido (validado)
+  lastPage        Int        @default(0) // retomada de PDF/apresentação
+  pagesSeen       Int[]      @default([])
+  completed       Boolean    @default(false)
+  completedAt     DateTime?
+  updatedAt       DateTime   @updatedAt
+
+  @@unique([enrollmentId, itemId])
 }
