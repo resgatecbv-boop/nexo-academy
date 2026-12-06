@@ -9,6 +9,7 @@ import { myLearning } from "@/server/learning";
 import { salesSummary } from "@/server/commerce";
 import { formatCurrency } from "@/lib/format";
 import { ProgressBar, studyTime } from "@/components/progress";
+import { monthlyUsage } from "@/server/ai/governance";
 
 async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof requireAuth>>; full: boolean }) {
   if (!can(ctx, "learning.self")) return null;
@@ -83,6 +84,7 @@ export default async function Dashboard() {
 
   const d = await companyDashboard(ctx);
   const sales = can(ctx, "finance.read") ? await salesSummary(ctx) : null;
+  const ai = can(ctx, "ai.manage") ? await monthlyUsage(ctx.companyId!) : null;
   return (
     <>
       <PageHeader title={`Olá, ${first}!`} description="Visão geral da empresa ativa. Todos os números vêm do banco de dados." />
@@ -99,6 +101,7 @@ export default async function Dashboard() {
         <Stat label="Matrículas concluídas" value={d.learning.enrollCompleted} />
         <Stat label="Horas estudadas" value={d.learning.hoursStudied} hint="Tempo validado pelo servidor" />
         <Stat label="Certificados (30 dias)" value={d.learning.certs30} hint={`${d.learning.certsExpiring} vencendo em 60 dias`} href={can(ctx, "certificates.manage") ? "/painel/certificados?f=vencendo" : undefined} />
+        {ai && <Stat label="Uso de IA (mês)" value={ai.requests} hint={`${formatNumber(ai.tokens)} tokens`} href="/painel/ia/configuracoes" />}
         <Stat label="Usuários vinculados" value={d.members} href="/painel/usuarios" />
         <Stat label="Ativos" value={d.active} href="/painel/usuarios?status=ACTIVE" />
         <Stat label="Novos (30 dias)" value={d.newMembers} />

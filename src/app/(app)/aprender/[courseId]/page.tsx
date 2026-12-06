@@ -84,6 +84,11 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
             {enrollment?.status === "COMPLETED" && <p className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400">Curso concluído.</p>}
             {cert && cert.status === "VALID" && <ButtonLink href={`/api/certificados/${cert.code}/pdf`} variant="secondary" className="mt-3 w-full">Baixar certificado</ButtonLink>}
           </Card>
+          <Card>
+            <h2 className="mb-1 font-semibold">Tutor de IA</h2>
+            <p className="mb-3 text-sm text-muted">Tire dúvidas, peça resumos, exemplos e revisões com base no material deste curso.</p>
+            <ButtonLink href={`/aprender/${courseId}/tutor`} variant="secondary" className="w-full">Abrir o tutor</ButtonLink>
+          </Card>
           {exams.length > 0 && <Card><h2 className="mb-3 font-semibold">Avaliações</h2><ExamList exams={exams} preview={preview} /></Card>}
           <Card>
             <h2 className="mb-3 font-semibold">Sobre o curso</h2>

@@ -4,7 +4,7 @@ import { AppError } from "@/lib/errors";
 import { openLesson } from "@/server/learning";
 import { signedFileUrl } from "@/lib/signed-url";
 import { parseEmbedUrl } from "@/lib/embed";
-import { Alert, EmptyState } from "@/components/ui";
+import { Alert, ButtonLink, EmptyState } from "@/components/ui";
 import { LessonPlayer, type PlayerItem } from "./player";
 
 export const metadata = { title: "Aula" };
@@ -49,10 +49,13 @@ export default async function LessonPage({ params }: { params: Promise<{ courseI
         <Link href={`/aprender/${courseId}`} className="hover:text-brand">{d.course.title}</Link>
       </nav>
       {d.preview && <Alert>Pré-visualização de gestor: o progresso não é registrado.</Alert>}
-      <header>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
         <p className="text-sm text-muted">Módulo {d.lesson.module ? `${current.module}: ${d.lesson.module.title}` : ""}</p>
         <h1 className="text-2xl font-bold tracking-tight">{current.module}.{current.position} {d.lesson.title}</h1>
         {d.lesson.summary && <p className="mt-1 text-muted">{d.lesson.summary}</p>}
+        </div>
+        <ButtonLink variant="secondary" href={`/aprender/${courseId}/tutor?aula=${lessonId}`}>Perguntar ao tutor</ButtonLink>
       </header>
       <LessonPlayer
         courseId={courseId}

@@ -75,6 +75,11 @@ model Company {
   questions           Question[]
   certificates        Certificate[]
   certificateSettings CertificateSettings?
+  aiSettings          AiSettings?
+  aiConversations     AiConversation[]
+  aiDrafts            AiDraft[]
+  aiUsage             AiUsage[]
+  knowledgeChunks     KnowledgeChunk[]
   coupons             Coupon[]
   carts               CartItem[]
   orders              Order[]
@@ -135,6 +140,9 @@ model User {
   examAttempts    ExamAttempt[]
   certificates    Certificate[]
   practicalsGiven PracticalAssessment[] @relation("PracticalEvaluator")
+  aiConversations AiConversation[]
+  aiDrafts        AiDraft[]
+  aiUsage         AiUsage[]
 
   @@index([status])
   @@index([createdAt])
@@ -387,16 +395,19 @@ model Course {
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
 
-  instructors  CourseInstructor[]
-  modules      Module[]
-  lessons      Lesson[]
-  enrollments  Enrollment[]
-  comboItems   ComboCourse[]
-  cartItems    CartItem[]
-  orderItems   OrderItem[]
-  questions    Question[]
-  exams        Exam[]
-  certificates Certificate[]
+  instructors     CourseInstructor[]
+  modules         Module[]
+  lessons         Lesson[]
+  enrollments     Enrollment[]
+  comboItems      ComboCourse[]
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+  questions       Question[]
+  exams           Exam[]
+  certificates    Certificate[]
+  knowledge       KnowledgeChunk[]
+  aiConversations AiConversation[]
+  kbIndexedAt     DateTime? // última indexação da base de conhecimento
 
   @@unique([companyId, code])
   @@unique([companyId, slug])
@@ -951,4 +962,130 @@ model CertificateSettings {
   signerTitle String?
   bodyText    String? // texto com {aluno}, {curso}, {carga}, {data}
   footerText  String? // ex.: base legal, registro, endereço
+}
+
+// ───────────── Etapa 5: inteligência artificial ─────────────
+
+enum AiAgent {
+  TUTOR // tutor do aluno (responde com base no material do curso)
+  ADMIN // assistente administrativo (somente leitura de indicadores)
+  COURSE_BUILDER // criador de cursos (gera rascunhos)
+  QUESTION_BUILDER // especialista em avaliações (gera questões em rascunho)
+}
+
+enum KnowledgeSource {
+  COURSE_INFO
+  LESSON_TEXT
+  DOCUMENT_PAGE // página de PDF ou slide de PowerPoint
+}
+
+/// Trecho indexado da base de conhecimento de um curso (busca textual em português).
+model KnowledgeChunk {
+  id        String          @id @default(cuid())
+  companyId String
+  company   Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId  String? // nulo = informação geral do curso
+  source    KnowledgeSource
+  title     String // ex.: "Aula 1.2 — Extintores"
+  locator   String? // ex.: "Slide 4", "Página 2"
+  content   String
+  createdAt DateTime        @default(now())
+  search    Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('portuguese'::regconfig, COALESCE(title, ''::text)), 'A'::\"char\") || setweight(to_tsvector('portuguese'::regconfig, COALESCE(content, ''::text)), 'B'::\"char\"))")) // coluna gerada (to_tsvector portuguese) criada na migration
+
+  @@index([courseId])
+  @@index([companyId])
+  @@index([search], type: Gin)
+}
+
+/// Configuração e limites de IA da empresa (governança).
+model AiSettings {
+  companyId         String   @id
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  enabled           Boolean  @default(true)
+  tutorEnabled      Boolean  @default(true)
+  authoringEnabled  Boolean  @default(true)
+  adminEnabled      Boolean  @default(true)
+  monthlyTokenLimit Int      @default(2000000) // entrada + saída, por mês
+  userDailyMessages Int      @default(60) // mensagens por usuário por dia
+  updatedAt         DateTime @updatedAt
+}
+
+model AiConversation {
+  id        String      @id @default(cuid())
+  companyId String
+  company   Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agent     AiAgent
+  courseId  String?
+  course    Course?     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String      @default("Nova conversa")
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  messages  AiMessage[]
+
+  @@index([userId, agent, updatedAt])
+}
+
+model AiMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user | assistant
+  content        String
+  sources        Json? // [{n, title, locator, lessonId}]
+  createdAt      DateTime       @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+enum AiDraftKind {
+  COURSE
+  QUESTIONS
+}
+
+enum AiDraftStatus {
+  PENDING_REVIEW
+  APPLIED
+  DISCARDED
+}
+
+/// Material gerado pela IA. Nada é publicado sem revisão humana.
+model AiDraft {
+  id          String        @id @default(cuid())
+  companyId   String
+  company     Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User          @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  kind        AiDraftKind
+  courseId    String? // curso de origem (questões) ou criado (curso)
+  input       Json
+  payload     Json
+  status      AiDraftStatus @default(PENDING_REVIEW)
+  testMode    Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([companyId, kind, status])
+}
+
+/// Registro de consumo de IA (custo estimado; o valor oficial vem da fatura do provedor).
+model AiUsage {
+  id           String   @id @default(cuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  agent        AiAgent
+  provider     String
+  model        String
+  inputTokens  Int
+  outputTokens Int
+  costMicros   Int      @default(0) // US$ × 1.000.000 (estimativa)
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([userId, createdAt])
 }

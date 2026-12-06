@@ -180,6 +180,7 @@ export async function addItem(ctx: AuthContext, lessonId: string, input: unknown
   const max = await db.lessonItem.aggregate({ where: { lessonId }, _max: { position: true } });
   const item = await db.lessonItem.create({ data: { ...data, lessonId, position: (max._max.position ?? 0) + 1, allowDownload: d.type === "FILE" } });
   await audit({ action: "course.updated", companyId: course.companyId, actorUserId: ctx.userId, entityType: "lesson_item", entityId: item.id, metadata: { type: d.type } });
+  await touchLesson(lessonId);
   return item;
 }
 
@@ -198,6 +199,7 @@ export async function updateItem(ctx: AuthContext, itemId: string, input: unknow
     where: { id: itemId },
     data: { title: d.title, ...(item.type === "TEXT" && d.body ? { body: d.body } : {}), allowDownload: d.allowDownload, required: d.required, ...(d.minWatchPercent ? { minWatchPercent: d.minWatchPercent } : {}) },
   });
+  await touchLesson(item.lessonId);
 }
 
 export async function moveItem(ctx: AuthContext, itemId: string, dir: "up" | "down") {
@@ -221,4 +223,10 @@ export async function deleteItem(ctx: AuthContext, itemId: string) {
   await loadManagedLesson(ctx, item.lessonId);
   await db.lessonItem.delete({ where: { id: itemId } });
   await renumber("item", { lessonId: item.lessonId });
+  await touchLesson(item.lessonId);
+}
+
+/** Marca a aula como alterada para a base de conhecimento da IA ser reindexada. */
+async function touchLesson(lessonId: string) {
+  await db.lesson.update({ where: { id: lessonId }, data: { updatedAt: new Date() }, select: { id: true } });
 }

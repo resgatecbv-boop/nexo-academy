@@ -35,6 +35,8 @@ export const PERMISSIONS = {
   "sales.read_own": "Ver as vendas dos próprios cursos",
   "finance.read": "Ver pedidos, pagamentos e relatórios de vendas",
   "finance.manage": "Reembolsar e cancelar pedidos",
+  "ai.assistant": "Usar o assistente administrativo de IA (consultas somente leitura)",
+  "ai.manage": "Configurar a IA da empresa e acompanhar o consumo",
   "mentorships.manage_own": "Gerenciar a própria agenda de mentorias (Etapa 6)",
   "affiliate.self": "Painel de afiliado (Etapa 7)",
   "corporate.manage": "Gerenciar colaboradores e matriz de treinamentos (Etapa 8)",
@@ -58,6 +60,7 @@ export const PERMISSION_GROUPS: { label: string; prefix: string[] }[] = [
   { label: "Educacional", prefix: ["courses.", "categories.", "enrollments.", "students.", "practical.", "certificates.", "learning.", "mentorships."] },
   { label: "Comercial e financeiro", prefix: ["sales.", "finance.", "affiliate."] },
   { label: "Corporativo e suporte", prefix: ["corporate.", "support."] },
+  { label: "Inteligência artificial", prefix: ["ai."] },
 ];
 
 export function isPermission(code: string): code is Permission {
@@ -88,13 +91,13 @@ export const SYSTEM_ROLES: SystemRoleDef[] = [
     permissions: ADMIN_COMPANY },
   { key: "education_director", name: "Diretor educacional", scope: "COMPANY",
     description: "Responsável pela estratégia educacional da empresa.",
-    permissions: ["dashboard.view", "users.read", "roles.read", "audit.read", "courses.read", "courses.manage_all", "categories.manage", "enrollments.manage", "students.read_all", "students.read_own", "practical.record", "certificates.manage", "learning.self"] },
+    permissions: ["dashboard.view", "users.read", "roles.read", "audit.read", "courses.read", "courses.manage_all", "categories.manage", "enrollments.manage", "students.read_all", "students.read_own", "practical.record", "certificates.manage", "ai.assistant", "ai.manage", "learning.self"] },
   { key: "pedagogical_coordinator", name: "Coordenador pedagógico", scope: "COMPANY",
     description: "Coordena cursos, turmas e acompanhamento dos alunos.",
-    permissions: ["dashboard.view", "users.read", "courses.read", "courses.manage_all", "categories.manage", "enrollments.manage", "students.read_all", "students.read_own", "practical.record", "certificates.manage", "learning.self"] },
+    permissions: ["dashboard.view", "users.read", "courses.read", "courses.manage_all", "categories.manage", "enrollments.manage", "students.read_all", "students.read_own", "practical.record", "certificates.manage", "ai.assistant", "learning.self"] },
   { key: "finance_manager", name: "Gestor financeiro", scope: "COMPANY",
     description: "Acompanha vendas, recebíveis, reembolsos e repasses.",
-    permissions: ["dashboard.view", "users.read", "sales.manage", "finance.read", "finance.manage", "learning.self"] },
+    permissions: ["dashboard.view", "users.read", "sales.manage", "finance.read", "finance.manage", "ai.assistant", "learning.self"] },
   { key: "teacher", name: "Professor", scope: "COMPANY",
     description: "Acessa apenas os cursos e alunos sob sua responsabilidade.",
     permissions: ["courses.manage_own", "students.read_own", "practical.record", "sales.read_own", "learning.self"] },

@@ -6,20 +6,34 @@ import { DEFAULT_PASSING_GRADE } from "@/server/completion";
 import { toggleQuestionAction } from "@/app/actions/assessments";
 import { Alert, Badge, Card, EmptyState } from "@/components/ui";
 import { QuestionForm } from "./question-form";
+import { GenerateQuestionsForm, ReindexForm } from "@/components/ai-forms";
+import { aiStatus } from "@/lib/ai";
+import { db } from "@/lib/db";
+import { listDrafts } from "@/server/ai/authoring";
+import { formatDateTime } from "@/lib/format";
 import { ExamForm } from "./exam-form";
 
 export const metadata = { title: "Avaliações do curso" };
 const TYPE = { SINGLE: "Uma correta", MULTIPLE: "Várias corretas", TRUE_FALSE: "V ou F" } as const;
 const DIFF = ["", "Fácil", "Média", "Difícil"];
 
-export default async function AssessmentsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ questao?: string }> }) {
+export default async function AssessmentsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ questao?: string; ia?: string }> }) {
   const ctx = await requireAuth();
   const { id } = await params;
   const sp = await searchParams;
   const [course, exams, questions] = await Promise.all([getCourseForEdit(ctx, id), listExams(ctx, id), listQuestions(ctx, id)]);
+  const ai = aiStatus();
+  const [chunks, kb, lessons, drafts] = await Promise.all([
+    db.knowledgeChunk.count({ where: { courseId: id } }),
+    db.course.findUnique({ where: { id }, select: { kbIndexedAt: true } }),
+    db.lesson.findMany({ where: { courseId: id }, orderBy: [{ module: { position: "asc" } }, { position: "asc" }], select: { id: true, title: true, position: true, module: { select: { position: true } } } }),
+    listDrafts(ctx, "QUESTIONS", id),
+  ]);
+  const pendingDrafts = drafts.filter((d) => d.status === "PENDING_REVIEW");
   return (
     <div className="space-y-6">
       {sp.questao && <Alert tone="success">Questão salva.</Alert>}
+      {sp.ia && <Alert tone="success">{sp.ia} questão(ões) geradas pela IA foram revisadas e adicionadas ao banco.</Alert>}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_400px]">
         <Card className="p-0">
           <div className="border-b border-line px-4 py-3"><h2 className="font-semibold">Provas e exercícios</h2>
@@ -63,7 +77,24 @@ export default async function AssessmentsPage({ params, searchParams }: { params
             </ol>
           )}
         </Card>
-        <Card className="h-fit"><h2 className="mb-3 font-semibold">Nova questão</h2><QuestionForm courseId={id} /></Card>
+        <div className="space-y-4">
+          <Card className="h-fit">
+            <h2 className="font-semibold">Gerar questões com IA</h2>
+            <p className="mb-3 text-sm text-muted">A IA usa somente o material indexado do curso ({chunks} trecho(s){kb?.kbIndexedAt ? `, atualizado em ${formatDateTime(kb.kbIndexedAt)}` : ", ainda não indexado"}). Você revisa cada questão antes de ela entrar no banco.</p>
+            {!ai.available ? <Alert tone="error">A IA ainda não foi configurada nesta instalação.</Alert> : <>
+              {ai.testMode && <div className="mb-3"><Alert>Modo de teste: as questões são montadas a partir de frases do material, sem IA.</Alert></div>}
+              <GenerateQuestionsForm courseId={id} lessons={lessons.map((l) => ({ id: l.id, label: `${l.module.position}.${l.position} ${l.title}` }))} />
+            </>}
+            <div className="mt-3 border-t border-line pt-3"><ReindexForm courseId={id} /></div>
+            {pendingDrafts.length > 0 && (
+              <div className="mt-3 border-t border-line pt-3 text-sm">
+                <p className="mb-1 font-medium">Aguardando revisão</p>
+                <ul className="space-y-1">{pendingDrafts.map((d) => <li key={d.id}><Link className="text-brand hover:underline" href={`/painel/cursos/${id}/avaliacoes/ia/${d.id}`}>Rascunho de {formatDateTime(d.createdAt)}</Link> <span className="text-muted">· {d.createdBy.name}</span></li>)}</ul>
+              </div>
+            )}
+          </Card>
+          <Card className="h-fit"><h2 className="mb-3 font-semibold">Nova questão</h2><QuestionForm courseId={id} /></Card>
+        </div>
       </div>
     </div>
   );

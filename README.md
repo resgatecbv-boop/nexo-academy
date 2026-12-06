@@ -75,6 +75,22 @@ Regras de segurança aplicadas no servidor:
 - Cabeçalhos de segurança (HSTS, X-Frame-Options, nosniff, Referrer-Policy).
 - Coleta mínima de dados: só nome, e-mail e senha no cadastro; consentimentos registrados com versão e IP.
 
+## Inteligência artificial (Etapa 5)
+
+- Provedor: Claude (Anthropic), chamado somente no servidor. Configure `AI_PROVIDER=anthropic`,
+  `ANTHROPIC_API_KEY` e, se quiser, `AI_MODEL` (padrão `claude-opus-5-5`). Sem configuração, os recursos de IA
+  ficam indisponíveis. `AI_PROVIDER=teste` serve só para desenvolvimento: não chama IA nenhuma e é bloqueado em produção.
+- Base de conhecimento: textos das aulas, informações do curso e texto extraído de PDFs e slides, indexados com
+  busca textual do PostgreSQL em português (radicais e pesos). O worker reindexa cursos alterados a cada 5 minutos.
+  Busca por embeddings (semântica) depende de um provedor de embeddings e não está ativa nesta etapa.
+- Tutor do aluno (`/aprender/[curso]/tutor`): usa só as aulas liberadas para o aluno, cita as fontes e fica
+  indisponível durante uma prova em andamento.
+- Criação com IA: proposta de curso (`/painel/ia/criar-curso`) e questões a partir do material
+  (aba Avaliações). Nada é publicado sem revisão: o curso nasce em rascunho e as questões só entram no banco aprovadas.
+- Assistente administrativo (`/painel/ia`): consultas somente leitura, limitadas às permissões do cargo.
+- Governança (`/painel/ia/configuracoes`): liga/desliga por recurso, limite mensal de tokens, limite diário por
+  usuário e consumo com custo estimado. Textos do material são tratados como dados, nunca como instruções.
+
 ## Observações
 
 - `npm audit` aponta uma vulnerabilidade na dependência `effect`, usada apenas pela CLI do Prisma
