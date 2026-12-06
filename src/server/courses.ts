@@ -9,6 +9,7 @@ import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, loadManagedCourse } from "@/server/course-access";
 import { assertLimit } from "@/server/saas/limits";
 import { storage } from "@/lib/storage";
+import { removeImageFile } from "@/server/sales-images";
 import { parseLocalDateTime } from "@/lib/tz";
 
 export const MODALITIES = {
@@ -244,7 +245,7 @@ export async function deleteCourse(ctx: AuthContext, id: string) {
     await tx.course.delete({ where: { id } });
     await audit({ action: "course.deleted", companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, metadata: { code: course.code }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
-  if (course.coverKey) await storage.remove(course.coverKey);
+  if (course.coverKey) await removeImageFile(course.coverKey);
 }
 
 export async function setInstructors(ctx: AuthContext, id: string, userIds: string[]) {

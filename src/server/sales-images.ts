@@ -51,6 +51,17 @@ async function target(ctx: AuthContext, kind: ImageKind, id: string): Promise<Ta
   return { companyId: g.companyId, key: g.coverKey, version: g.coverVersion, save: (coverKey, coverVersion) => db.mentorshipGroup.update({ where: { id }, data: { coverKey, coverVersion } }) };
 }
 
+/** Apaga o arquivo só se nenhum registro ainda usa a chave (cursos copiados antes de cada cópia ter a própria capa). */
+export async function removeImageFile(key: string) {
+  const [c, m, p, g] = await Promise.all([
+    db.course.count({ where: { coverKey: key } }),
+    db.mentorProfile.count({ where: { OR: [{ photoKey: key }, { coverKey: key }] } }),
+    db.mentorshipPackage.count({ where: { coverKey: key } }),
+    db.mentorshipGroup.count({ where: { coverKey: key } }),
+  ]);
+  if (c + m + p + g === 0) await storage.remove(key);
+}
+
 export async function uploadImage(ctx: AuthContext, kind: ImageKind, id: string, file: File | null) {
   if (!file || file.size === 0) throw invalid("Escolha uma foto.");
   if (file.size > MAX_IMAGE_BYTES) throw invalid("A foto deve ter no máximo 3 MB.");
@@ -63,14 +74,14 @@ export async function uploadImage(ctx: AuthContext, kind: ImageKind, id: string,
   await storage.put(key, buf);
   await t.save(key, version);
   await audit({ action: "sales_image.updated", companyId: t.companyId, actorUserId: ctx.userId, entityType: kind, entityId: id, metadata: { bytes: buf.length }, ip: ctx.ip, userAgent: ctx.userAgent });
-  if (t.key) await storage.remove(t.key);
+  if (t.key) await removeImageFile(t.key);
 }
 
 export async function removeImage(ctx: AuthContext, kind: ImageKind, id: string) {
   const t = await target(ctx, kind, id);
   if (!t.key) return;
   await t.save(null, t.version + 1);
-  await storage.remove(t.key);
+  await removeImageFile(t.key);
   await audit({ action: "sales_image.removed", companyId: t.companyId, actorUserId: ctx.userId, entityType: kind, entityId: id, ip: ctx.ip, userAgent: ctx.userAgent });
 }
 

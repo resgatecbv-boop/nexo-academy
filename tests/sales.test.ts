@@ -74,3 +74,19 @@ describe("capa e prazo de oferta do curso", () => {
     expect(await storage.get(b!)).not.toBeNull();
   });
 });
+
+describe("capa compartilhada por cópias antigas", () => {
+  it("não apaga o arquivo enquanto outro curso ainda usa a mesma capa", async () => {
+    const company = await makeCompany();
+    const { ctx: admin } = await makeUser({ companyId: company.id, roleKey: "company_admin" });
+    const mk = (n: string) => courses.createCourse(admin, { title: `Curso ${n}`, code: `SH${n}${Date.now() % 10000}`, modality: "ONLINE", level: "INICIANTE" });
+    const a = (await mk("A"))!, b = (await mk("B"))!;
+    await uploadImage(admin, "curso", a.id, jpeg());
+    const key = (await imageKey("curso", a.id))!;
+    await db.course.update({ where: { id: b.id }, data: { coverKey: key } }); // como uma cópia feita antes da correção
+    await courses.deleteCourse(admin, a.id);
+    expect(await storage.get(key)).not.toBeNull();
+    await removeImage(admin, "curso", b.id);
+    expect(await storage.get(key)).toBeNull();
+  });
+});
