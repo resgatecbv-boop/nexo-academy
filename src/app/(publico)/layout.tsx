@@ -16,15 +16,15 @@ export default async function PublicLayout({ children }: { children: React.React
     <div className="flex min-h-dvh flex-col">
       <BrandStyle branding={b} />
       <header className="border-b border-line bg-surface/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link href="/" aria-label="Página inicial"><BrandLogo branding={b} /></Link>
-          <nav className="flex items-center gap-1 text-sm">
-            <Link href="/cursos" className="rounded-lg px-3 py-2 font-medium hover:bg-surface-2">Cursos</Link>
-            <ThemeToggle />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
+          <Link href="/" aria-label="Página inicial" className="min-w-0 shrink overflow-hidden"><BrandLogo branding={b} className="h-8 sm:h-9" /></Link>
+          <nav className="flex shrink-0 items-center gap-0.5 text-sm sm:gap-1">
+            <Link href="/cursos" className="rounded-lg px-2 py-2 font-medium hover:bg-surface-2 sm:px-3">Cursos</Link>
+            <ThemeToggle className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg text-lg hover:bg-surface-2 sm:inline-flex" />
             {ctx ? (
               <>
-                <Link href="/carrinho" className="rounded-lg px-3 py-2 font-medium hover:bg-surface-2" aria-label={`Carrinho com ${cart} item(ns)`}>Carrinho{cart ? <span className="ml-1 rounded-full bg-brand px-1.5 text-xs text-brand-fg">{cart}</span> : null}</Link>
-                <Link href="/painel" className="rounded-lg bg-brand px-3 py-2 font-semibold text-brand-fg hover:bg-brand-strong">Meu painel</Link>
+                <Link href="/carrinho" className="rounded-lg px-2 py-2 font-medium hover:bg-surface-2 sm:px-3" aria-label={`Carrinho com ${cart} item(ns)`}><span className="hidden sm:inline">Carrinho</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="inline size-5 sm:hidden" aria-hidden><path d="M3 4h2l2.4 11h10.2L20 8H6.2" /><circle cx="9" cy="19" r="1.5" /><circle cx="17" cy="19" r="1.5" /></svg>{cart ? <span className="ml-1 rounded-full bg-brand px-1.5 text-xs text-brand-fg">{cart}</span> : null}</Link>
+                <Link href="/painel" className="whitespace-nowrap rounded-lg bg-brand px-3 py-2 font-semibold text-brand-fg hover:bg-brand-strong">Painel</Link>
               </>
             ) : (
               <>

@@ -35,7 +35,7 @@ export async function storefront(companyId: string, opts: { q?: string; category
   };
   const [courses, combos, categories] = await Promise.all([
     db.course.findMany({ where, orderBy: { title: "asc" }, include: { category: { select: { name: true, slug: true } }, owner: { select: { name: true } }, _count: { select: { lessons: true } } } }),
-    opts.q || opts.category ? Promise.resolve([]) : db.combo.findMany({ where: { companyId, status: "ACTIVE" }, include: { courses: { include: { course: { select: { title: true, priceCents: true, promoPriceCents: true, status: true } } } } } }),
+    opts.q || opts.category ? Promise.resolve([]) : db.combo.findMany({ where: { companyId, status: "ACTIVE" }, include: { courses: { include: { course: { select: { id: true, title: true, priceCents: true, promoPriceCents: true, status: true, coverKey: true, coverVersion: true } } } } } }),
     db.category.findMany({ where: { companyId, courses: { some: sellableCourse(companyId) } }, orderBy: { position: "asc" }, select: { name: true, slug: true } }),
   ]);
   return { courses, combos: combos.map((c) => ({ ...c, courses: c.courses.filter((x) => x.course.status === "PUBLISHED") })), categories };

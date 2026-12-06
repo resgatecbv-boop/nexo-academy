@@ -6,6 +6,8 @@ import { removeBlockAction } from "@/app/actions/mentorship";
 import { Alert, Card, PageHeader } from "@/components/ui";
 import { AvailabilityEditor, BlockForm, ProfileForm } from "@/components/mentorship-forms";
 import { MentorTabs } from "../tabs";
+import { ImageUpload } from "@/components/image-upload";
+import { imageUrl } from "@/server/sales-images";
 
 export const metadata = { title: "Perfil de mentor" };
 
@@ -24,6 +26,13 @@ export default async function MentorProfilePage() {
           <ProfileForm p={p} />
         </Card>
         <div className="space-y-4">
+          {p && (
+            <Card className="space-y-4">
+              <h2 className="text-lg font-semibold">Fotos da página de venda</h2>
+              <ImageUpload kind="mentor-foto" id={p.id} round current={imageUrl("mentor-foto", p.id, p.photoKey, p.imageVersion)} label="Sua foto (rosto)" hint="Foto quadrada, rosto bem iluminado. JPEG, PNG ou WebP até 3 MB." />
+              <ImageUpload kind="mentor-capa" id={p.id} current={imageUrl("mentor-capa", p.id, p.coverKey, p.imageVersion)} label="Foto de fundo do perfil" hint="Foto horizontal do seu trabalho em ação. Fica atrás do título, escurecida." />
+            </Card>
+          )}
           <Card className="space-y-3">
             <h2 className="text-lg font-semibold">Disponibilidade semanal</h2>
             {p ? (

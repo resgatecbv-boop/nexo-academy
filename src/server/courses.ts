@@ -51,6 +51,7 @@ export const courseSchema = z.object({
   accessDays: intOpt(1, 3650),
   publishAt: dateOpt,
   closeAt: dateOpt,
+  offerEndsAt: dateOpt,
   minGrade: intOpt(0, 100),
   minAttendance: intOpt(0, 100),
   requiresPractical: z.string().optional().transform((v) => v === "on"),
@@ -82,7 +83,7 @@ function toData(d: z.infer<typeof courseSchema>) {
     targetAudience: d.targetAudience, prerequisitesText: d.prerequisitesText, syllabus: d.syllabus,
     workloadMinutes: Math.round(d.workloadHours * 60), modality: d.modality, level: d.level,
     introVideoUrl: d.introVideoUrl, priceCents: d.price ?? 0, promoPriceCents: d.promoPrice, accessDays: d.accessDays,
-    publishAt: d.publishAt, closeAt: d.closeAt, minGrade: d.minGrade, minAttendance: d.minAttendance,
+    publishAt: d.publishAt, closeAt: d.closeAt, offerEndsAt: d.offerEndsAt, minGrade: d.minGrade, minAttendance: d.minAttendance,
     requiresPractical: d.requiresPractical, certificateEnabled: d.certificateEnabled, certificateValidityMonths: d.certificateValidityMonths, isTemplate: d.isTemplate,
   };
 }

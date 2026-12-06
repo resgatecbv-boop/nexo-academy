@@ -4,8 +4,11 @@ import type { Metadata } from "next";
 import { resolvePublicCompany } from "@/server/tenant";
 import { storefront, coursePrice } from "@/server/commerce";
 import { MODALITIES } from "@/server/courses";
+import { salesConfig } from "@/server/branding";
+import { imageUrl } from "@/server/sales-images";
 import { formatCurrency } from "@/lib/format";
-import { CourseCard, CourseCover } from "@/components/course-card";
+import { HeroCarousel } from "@/components/hero-carousel";
+import { AccentLink, OfferCard, SalesHero, SalesPrice, SalesTheme, WhatsAppButton, whatsappLink } from "@/components/sales";
 
 export const metadata: Metadata = { title: "Cursos" };
 
@@ -14,58 +17,84 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
   if (!company) return <p className="p-8 text-center text-muted">Nenhuma escola configurada.</p>;
   const sp = await searchParams;
   const q = sp.q?.slice(0, 80);
-  const { courses, combos, categories } = await storefront(company.id, { q, category: sp.categoria });
+  const [{ courses, combos, categories }, cfg] = await Promise.all([storefront(company.id, { q, category: sp.categoria }), salesConfig(company.id)]);
+  const filtered = !!(q || sp.categoria);
+  const featured = filtered ? [] : courses.filter((c) => c.coverKey).slice(0, 3);
+  const end = (c: { offerEndsAt: Date | null }) => c.offerEndsAt ?? cfg.offerEndsAt;
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold tracking-tight">Cursos</h1>
-      <p className="mt-1 text-muted">Formações de {company.branding?.displayName ?? company.name}.</p>
-      <form className="mt-6 flex gap-2" role="search">
-        <input name="q" defaultValue={q} placeholder="Buscar curso" aria-label="Buscar curso" className="min-h-11 w-full max-w-md rounded-lg border border-line bg-surface px-3" />
-        {sp.categoria && <input type="hidden" name="categoria" value={sp.categoria} />}
-        <button className="min-h-11 rounded-lg bg-brand px-4 font-semibold text-brand-fg hover:bg-brand-strong">Buscar</button>
-      </form>
-      {categories.length > 0 && (
-        <nav className="mt-4 flex flex-wrap gap-2" aria-label="Categorias">
-          <Link href="/cursos" className={`rounded-full border px-3 py-1 text-sm ${!sp.categoria ? "border-brand bg-brand-soft text-brand-strong" : "border-line hover:bg-surface-2"}`}>Todas</Link>
-          {categories.map((c) => (
-            <Link key={c.slug} href={`/cursos?categoria=${c.slug}`} className={`rounded-full border px-3 py-1 text-sm ${sp.categoria === c.slug ? "border-brand bg-brand-soft text-brand-strong" : "border-line hover:bg-surface-2"}`}>{c.name}</Link>
+    <SalesTheme cfg={cfg} className="min-h-full">
+      {featured.length > 0 && (
+        <HeroCarousel>
+          {featured.map((c) => (
+            <SalesHero key={c.id}
+              image={imageUrl("curso", c.id, c.coverKey, c.coverVersion)}
+              eyebrow={c.category?.name ?? MODALITIES[c.modality]}
+              title={c.title}
+              price={<SalesPrice price={c.priceCents} promo={c.promoPriceCents} className="text-xl text-white" />}
+              subtitle={c.subtitle}
+              offerEnd={end(c)} offerLabel={cfg.offerLabel}
+              actions={<><AccentLink href={`/cursos/${c.slug}`}>Mais detalhes</AccentLink><WhatsAppButton href={whatsappLink(cfg, `o curso ${c.title}`)} /></>}
+            />
           ))}
-        </nav>
+        </HeroCarousel>
       )}
 
-      {combos.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-xl font-bold">Combos</h2>
-          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {combos.map((k) => {
-              const list = k.courses.reduce((s, c) => s + coursePrice(c.course), 0);
-              return (
-                <Link key={k.id} href={`/combos/${k.slug}`} className="group flex flex-col rounded-2xl border border-line bg-surface p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                  <CourseCover title={k.title} label={`Combo · ${k.courses.length} cursos`} />
-                  <div className="px-1 pt-3">
-                    <h3 className="font-semibold group-hover:text-brand">{k.title}</h3>
-                    <p className="mt-1 text-xs text-muted">{k.courses.map((c) => c.course.title).join(" · ")}</p>
-                    <p className="mt-3">{list > k.priceCents && <s className="mr-1.5 text-sm text-muted">{formatCurrency(list)}</s>}<span className="font-bold">{formatCurrency(k.priceCents)}</span></p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      <div className="mx-auto max-w-6xl px-5 py-10">
+        <h1 className="text-3xl font-extrabold tracking-tight text-brand sm:text-4xl">{filtered ? "Cursos encontrados" : "Conheça nossos cursos"}</h1>
+        <p className="mt-1 text-sm text-white/75">Formações de {company.branding?.displayName ?? company.name}.</p>
+        <form className="mt-6 flex gap-2" role="search">
+          <input name="q" defaultValue={q} placeholder="Buscar curso" aria-label="Buscar curso" className="min-h-11 w-full max-w-md rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted" />
+          {sp.categoria && <input type="hidden" name="categoria" value={sp.categoria} />}
+          <button className="min-h-11 rounded-lg bg-brand px-4 text-sm font-bold text-brand-fg">Buscar</button>
+        </form>
+        {categories.length > 0 && (
+          <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Categorias">
+            <Link href="/cursos" className={`shrink-0 rounded-full border px-3 py-1 text-sm font-semibold ${!sp.categoria ? "border-brand bg-brand text-brand-fg" : "border-line hover:bg-surface-2"}`}>Todas</Link>
+            {categories.map((c) => (
+              <Link key={c.slug} href={`/cursos?categoria=${c.slug}`} className={`shrink-0 rounded-full border px-3 py-1 text-sm font-semibold ${sp.categoria === c.slug ? "border-brand bg-brand text-brand-fg" : "border-line hover:bg-surface-2"}`}>{c.name}</Link>
+            ))}
+          </nav>
+        )}
 
-      <section className="mt-10">
-        {combos.length > 0 && <h2 className="text-xl font-bold">Todos os cursos</h2>}
-        {courses.length === 0 ? <p className="mt-8 text-center text-muted">{q || sp.categoria ? "Nenhum curso encontrado com esses filtros." : "Os cursos serão publicados aqui em breve."}</p> : (
-          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {courses.length === 0 ? <p className="mt-10 text-center text-muted">{filtered ? "Nenhum curso encontrado com esses filtros." : "Os cursos serão publicados aqui em breve."}</p> : (
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (
-              <CourseCard key={c.id} href={`/cursos/${c.slug}`} title={c.title} subtitle={c.subtitle} category={c.category?.name}
-                meta={`${MODALITIES[c.modality]} · ${c._count.lessons} aula(s)${c.workloadMinutes ? ` · ${Math.round(c.workloadMinutes / 60)} h` : ""}`}
-                price={c.priceCents} promo={c.promoPriceCents} />
+              <OfferCard key={c.id} href={`/cursos/${c.slug}`}
+                image={imageUrl("curso", c.id, c.coverKey, c.coverVersion)}
+                kicker={<span className="mb-3 rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-fg">{c.category?.name ?? MODALITIES[c.modality]}</span>}
+                title={c.title}
+                text={c.subtitle ?? `${MODALITIES[c.modality]} · ${c._count.lessons} aula${c._count.lessons === 1 ? "" : "s"}${c.workloadMinutes ? ` · ${Math.round(c.workloadMinutes / 60)} h` : ""}`}
+                price={<SalesPrice price={c.priceCents} promo={c.promoPriceCents} />}
+                offerEnd={end(c)} offerLabel={cfg.offerLabel}
+                actions={<><AccentLink href={`/cursos/${c.slug}`} className="min-h-10 px-3 text-xs">Mais detalhes</AccentLink><WhatsAppButton href={whatsappLink(cfg, `o curso ${c.title}`)} className="min-h-10 px-3 text-xs" /></>}
+              />
             ))}
           </div>
         )}
-      </section>
-    </div>
+
+        {combos.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-2xl font-extrabold text-brand">Combos</h2>
+            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {combos.map((k) => {
+                const list = k.courses.reduce((s, c) => s + coursePrice(c.course), 0);
+                const pic = k.courses.find((c) => c.course.coverKey)?.course;
+                return (
+                  <OfferCard key={k.id} href={`/combos/${k.slug}`}
+                    image={pic ? imageUrl("curso", pic.id, pic.coverKey, pic.coverVersion) : null}
+                    kicker={<span className="mb-3 rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase text-brand-fg">Combo · {k.courses.length} cursos</span>}
+                    title={k.title} text={k.courses.map((c) => c.course.title).join(" · ")}
+                    price={<p className="font-extrabold">{list > k.priceCents && <s className="mr-2 text-sm font-medium text-white/60">{formatCurrency(list)}</s>}{formatCurrency(k.priceCents)}</p>}
+                    offerEnd={cfg.offerEndsAt} offerLabel={cfg.offerLabel}
+                    actions={<AccentLink href={`/combos/${k.slug}`} className="min-h-10 px-3 text-xs">Mais detalhes</AccentLink>}
+                  />
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+    </SalesTheme>
   );
 }

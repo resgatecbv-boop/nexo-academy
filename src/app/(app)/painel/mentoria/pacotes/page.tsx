@@ -5,6 +5,8 @@ import { formatCurrency } from "@/lib/format";
 import { Alert, Badge, Card, PageHeader } from "@/components/ui";
 import { PackageForm } from "@/components/mentorship-forms";
 import { MentorTabs } from "../tabs";
+import { ImageUpload } from "@/components/image-upload";
+import { imageUrl } from "@/server/sales-images";
 
 export const metadata = { title: "Pacotes de mentoria" };
 
@@ -31,7 +33,7 @@ export default async function PackagesPage() {
                     <button className="min-h-9 rounded-lg border border-line px-3 text-sm hover:bg-surface-2">{k.active ? "Pausar vendas" : "Retomar vendas"}</button>
                   </form>
                 </div>
-                <details><summary className="cursor-pointer text-sm text-muted">Editar</summary><div className="mt-3"><PackageForm p={k} /></div></details>
+                <details><summary className="cursor-pointer text-sm text-muted">Editar</summary><div className="mt-3 space-y-4"><PackageForm p={k} /><ImageUpload kind="pacote" id={k.id} current={imageUrl("pacote", k.id, k.coverKey, k.coverVersion)} label="Foto do card" hint="Opcional. Sem foto, o card usa a foto de fundo do seu perfil." /></div></details>
               </Card>
             ))}
           </div>
