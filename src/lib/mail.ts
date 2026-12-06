@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
 
-export type Mail = { to: string; subject: string; text: string; html?: string };
+export type Mail = { to: string; subject: string; text: string; html?: string; attachments?: { filename: string; content: string; contentType: string }[] };
 
 /** Caixa de saída em memória, usada pelos testes automatizados. */
 export const testOutbox: Mail[] = [];

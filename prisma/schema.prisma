@@ -80,6 +80,7 @@ model Company {
   aiDrafts            AiDraft[]
   aiUsage             AiUsage[]
   knowledgeChunks     KnowledgeChunk[]
+  mentorProfiles      MentorProfile[]
   coupons             Coupon[]
   carts               CartItem[]
   orders              Order[]
@@ -143,6 +144,12 @@ model User {
   aiConversations AiConversation[]
   aiDrafts        AiDraft[]
   aiUsage         AiUsage[]
+  mentorProfiles  MentorProfile[]
+  mentorCredits   MentorshipCredit[]
+  mentorBookings  MentorshipBooking[]   @relation("BookingStudent")
+  mentorGoals     MentorshipGoal[]      @relation("GoalStudent")
+  groupMembers    GroupMember[]
+  groupPosts      GroupPost[]
 
   @@index([status])
   @@index([createdAt])
@@ -654,19 +661,25 @@ model Coupon {
  * Carrinho do usuário logado, por empresa. Ou curso, ou combo.
  */
 model CartItem {
-  id        String   @id @default(cuid())
-  companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId  String?
-  course    Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  comboId   String?
-  combo     Combo?   @relation(fields: [comboId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id                  String             @id @default(cuid())
+  companyId           String
+  company             Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId            String?
+  course              Course?            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  comboId             String?
+  combo               Combo?             @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  mentorshipPackageId String?
+  mentorshipPackage   MentorshipPackage? @relation(fields: [mentorshipPackageId], references: [id], onDelete: Cascade)
+  mentorshipGroupId   String?
+  mentorshipGroup     MentorshipGroup?   @relation(fields: [mentorshipGroupId], references: [id], onDelete: Cascade)
+  createdAt           DateTime           @default(now())
 
   @@unique([userId, companyId, courseId])
   @@unique([userId, companyId, comboId])
+  @@unique([userId, companyId, mentorshipPackageId])
+  @@unique([userId, companyId, mentorshipGroupId])
 }
 
 enum OrderStatus {
@@ -714,17 +727,21 @@ model Order {
 }
 
 model OrderItem {
-  id            String   @id @default(cuid())
-  orderId       String
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  courseId      String?
-  course        Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
-  comboId       String?
-  combo         Combo?   @relation(fields: [comboId], references: [id], onDelete: SetNull)
-  title         String
-  unitCents     Int
-  discountCents Int      @default(0)
-  courseIds     String[] // cursos liberados por este item (instantâneo da compra)
+  id                  String             @id @default(cuid())
+  orderId             String
+  order               Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courseId            String?
+  course              Course?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  comboId             String?
+  combo               Combo?             @relation(fields: [comboId], references: [id], onDelete: SetNull)
+  mentorshipPackageId String?
+  mentorshipPackage   MentorshipPackage? @relation(fields: [mentorshipPackageId], references: [id], onDelete: SetNull)
+  mentorshipGroupId   String?
+  mentorshipGroup     MentorshipGroup?   @relation(fields: [mentorshipGroupId], references: [id], onDelete: SetNull)
+  title               String
+  unitCents           Int
+  discountCents       Int                @default(0)
+  courseIds           String[] // cursos liberados por este item (instantâneo da compra)
 }
 
 enum PaymentStatus {
@@ -981,17 +998,17 @@ enum KnowledgeSource {
 
 /// Trecho indexado da base de conhecimento de um curso (busca textual em português).
 model KnowledgeChunk {
-  id        String          @id @default(cuid())
+  id        String                   @id @default(cuid())
   companyId String
-  company   Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company   Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   courseId  String
-  course    Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course    Course                   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessonId  String? // nulo = informação geral do curso
   source    KnowledgeSource
   title     String // ex.: "Aula 1.2 — Extintores"
   locator   String? // ex.: "Slide 4", "Página 2"
   content   String
-  createdAt DateTime        @default(now())
+  createdAt DateTime                 @default(now())
   search    Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('portuguese'::regconfig, COALESCE(title, ''::text)), 'A'::\"char\") || setweight(to_tsvector('portuguese'::regconfig, COALESCE(content, ''::text)), 'B'::\"char\"))")) // coluna gerada (to_tsvector portuguese) criada na migration
 
   @@index([courseId])
@@ -1088,4 +1105,262 @@ model AiUsage {
 
   @@index([companyId, createdAt])
   @@index([userId, createdAt])
+}
+
+// ───────────── Etapa 6: mentorias ─────────────
+
+enum MentorStatus {
+  PENDING // aguardando aprovação da administração
+  ACTIVE
+  INACTIVE
+}
+
+model MentorProfile {
+  id             String       @id @default(cuid())
+  companyId      String
+  company        Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline       String
+  bio            String?
+  specialties    String[]     @default([])
+  sessionMinutes Int          @default(60)
+  bufferMinutes  Int          @default(0) // intervalo entre sessões
+  minNoticeHours Int          @default(12) // antecedência mínima para reservar
+  cancelHours    Int          @default(24) // cancelamento/reagendamento pelo aluno com devolução do crédito
+  meetingUrl     String? // sala fixa (Google Meet, Zoom, Teams...)
+  status         MentorStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  availability MentorAvailability[]
+  blocks       MentorBlock[]
+  packages     MentorshipPackage[]
+  credits      MentorshipCredit[]
+  bookings     MentorshipBooking[]
+  goals        MentorshipGoal[]
+  groups       MentorshipGroup[]
+
+  @@unique([companyId, userId])
+  @@index([companyId, status])
+}
+
+/// Janela semanal de atendimento, no fuso da empresa. weekday: 0 = domingo.
+model MentorAvailability {
+  id          String        @id @default(cuid())
+  mentorId    String
+  mentor      MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  weekday     Int
+  startMinute Int
+  endMinute   Int
+
+  @@index([mentorId])
+}
+
+/// Ausências e bloqueios pontuais da agenda.
+model MentorBlock {
+  id       String        @id @default(cuid())
+  mentorId String
+  mentor   MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+
+  @@index([mentorId, startsAt])
+}
+
+model MentorshipPackage {
+  id           String        @id @default(cuid())
+  companyId    String
+  mentorId     String
+  mentor       MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  sessions     Int
+  priceCents   Int
+  validityDays Int? // prazo para usar as sessões (nulo = sem prazo)
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+
+  credits    MentorshipCredit[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([mentorId])
+}
+
+/// Sessões adquiridas (ou concedidas) que o aluno pode agendar com o mentor.
+model MentorshipCredit {
+  id        String             @id @default(cuid())
+  companyId String
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mentorId  String
+  mentor    MentorProfile      @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  packageId String?
+  package   MentorshipPackage? @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  orderId   String?
+  total     Int
+  used      Int                @default(0)
+  expiresAt DateTime?
+  revokedAt DateTime? // reembolso
+  createdAt DateTime           @default(now())
+
+  bookings MentorshipBooking[]
+
+  @@index([userId, mentorId])
+  @@index([orderId])
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+model MentorshipBooking {
+  id             String            @id @default(cuid())
+  companyId      String
+  mentorId       String
+  mentor         MentorProfile     @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  studentId      String
+  student        User              @relation("BookingStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  creditId       String?
+  credit         MentorshipCredit? @relation(fields: [creditId], references: [id], onDelete: SetNull)
+  startsAt       DateTime
+  endsAt         DateTime
+  status         BookingStatus     @default(CONFIRMED)
+  topic          String
+  questions      String? // dúvidas registradas pelo aluno
+  meetingUrl     String?
+  mentorNotes    String? // orientações e materiais após a sessão
+  cancelledAt    DateTime?
+  cancelledById  String?
+  cancelReason   String?
+  creditReturned Boolean           @default(false)
+  rating         Int? // 1 a 5, dada pelo aluno após a sessão
+  review         String?
+  ratedAt        DateTime?
+  reminderSentAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  // restrição de exclusão (migration): um mentor não tem duas sessões confirmadas sobrepostas
+
+  @@index([mentorId, startsAt])
+  @@index([studentId, startsAt])
+}
+
+/// Plano de desenvolvimento: metas combinadas entre mentor e aluno.
+model MentorshipGoal {
+  id        String        @id @default(cuid())
+  mentorId  String
+  mentor    MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User          @relation("GoalStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  title     String
+  notes     String?
+  dueAt     DateTime?
+  done      Boolean       @default(false)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([mentorId, studentId])
+}
+
+enum GroupStatus {
+  DRAFT
+  OPEN // inscrições abertas
+  CLOSED // inscrições encerradas, encontros em andamento
+  FINISHED
+}
+
+model MentorshipGroup {
+  id                   String        @id @default(cuid())
+  companyId            String
+  mentorId             String
+  mentor               MentorProfile @relation(fields: [mentorId], references: [id], onDelete: Cascade)
+  title                String
+  description          String?
+  capacity             Int
+  priceCents           Int           @default(0)
+  meetingUrl           String?
+  minAttendancePercent Int           @default(75)
+  status               GroupStatus   @default(DRAFT)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  members    GroupMember[]
+  sessions   GroupSession[]
+  posts      GroupPost[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([companyId, status])
+}
+
+enum GroupMemberStatus {
+  ACTIVE
+  REMOVED
+}
+
+model GroupMember {
+  id       String            @id @default(cuid())
+  groupId  String
+  group    MentorshipGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status   GroupMemberStatus @default(ACTIVE)
+  orderId  String?
+  joinedAt DateTime          @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model GroupSession {
+  id             String            @id @default(cuid())
+  groupId        String
+  group          MentorshipGroup   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  title          String
+  startsAt       DateTime
+  endsAt         DateTime
+  meetingUrl     String?
+  recordingUrl   String? // gravação autorizada
+  materials      String? // links e orientações
+  reminderSentAt DateTime?
+  attendance     GroupAttendance[]
+
+  @@index([groupId, startsAt])
+}
+
+model GroupAttendance {
+  sessionId String
+  session   GroupSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  userId    String
+  present   Boolean
+
+  @@id([sessionId, userId])
+}
+
+enum GroupPostKind {
+  POST
+  QUESTION
+  ANNOUNCEMENT
+}
+
+/// Fórum e perguntas e respostas do grupo.
+model GroupPost {
+  id        String          @id @default(cuid())
+  groupId   String
+  group     MentorshipGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    GroupPost?      @relation("PostReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   GroupPost[]     @relation("PostReplies")
+  kind      GroupPostKind   @default(POST)
+  body      String
+  createdAt DateTime        @default(now())
+
+  @@index([groupId, createdAt])
 }

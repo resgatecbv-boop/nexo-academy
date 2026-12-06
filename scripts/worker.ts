@@ -1,17 +1,20 @@
 /**
  * Worker de tarefas em segundo plano: fila de mídia (vídeos, PDFs e
  * apresentações), expiração de pedidos pendentes, aviso de certificados vencendo
- * e atualização da base de conhecimento da IA.
+ * atualização da base de conhecimento da IA e lembretes de mentorias (24 h antes).
  * Uso: npm run worker (deixe rodando ao lado do servidor em produção).
  */
 import { processPendingAssets } from "../src/server/media";
 import { expireOrders } from "../src/server/commerce";
 import { notifyExpiring } from "../src/server/certificates";
 import { reindexStaleCourses } from "../src/server/ai/knowledge";
+import { sendBookingReminders } from "../src/server/mentorship/bookings";
+import { sendGroupReminders } from "../src/server/mentorship/groups";
 
 let lastExpire = 0;
 let lastCertCheck = 0;
 let lastKb = 0;
+let lastReminders = 0;
 
 async function loop() {
   for (;;) {
@@ -31,6 +34,11 @@ async function loop() {
         if (n) console.log(`[worker] base de conhecimento atualizada em ${n} curso(s).`);
         lastKb = Date.now();
       }
+      if (Date.now() - lastReminders > 5 * 60_000) {
+        const n = (await sendBookingReminders()) + (await sendGroupReminders());
+        if (n) console.log(`[worker] ${n} lembrete(s) de mentoria enviados.`);
+        lastReminders = Date.now();
+      }
       const n = await processPendingAssets(3);
       if (n === 0) await new Promise((r) => setTimeout(r, 5000));
     } catch (e) {
@@ -39,5 +47,5 @@ async function loop() {
     }
   }
 }
-console.log("Worker iniciado (mídia, pedidos, certificados e base de conhecimento).");
+console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento e mentorias).");
 void loop();

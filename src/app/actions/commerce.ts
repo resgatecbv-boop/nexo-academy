@@ -20,7 +20,7 @@ export async function addToCartAction(_: ActionState, fd: FormData): Promise<Act
   const ctx = await getAuth();
   if (!ctx) redirect(`/entrar?next=${encodeURIComponent(back)}`);
   try {
-    await commerce.addToCart(ctx, { courseId: str(fd, "courseId") || undefined, comboId: str(fd, "comboId") || undefined });
+    await commerce.addToCart(ctx, { courseId: str(fd, "courseId") || undefined, comboId: str(fd, "comboId") || undefined, packageId: str(fd, "packageId") || undefined, groupId: str(fd, "groupId") || undefined });
   } catch (e) { return toActionState(e); }
   revalidatePath("/", "layout");
   redirect(str(fd, "go") === "cart" ? "/carrinho" : `${back}${back.includes("?") ? "&" : "?"}adicionado=1`);

@@ -7,6 +7,8 @@ import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { getPaymentProvider, PaymentConfigError, providerByName, type PaymentProvider, type ProviderPayment } from "@/lib/payments";
 import { rateLimit } from "@/lib/ratelimit";
 import { slugify } from "@/server/courses";
+import { grantCreditsForOrder, revokeCreditsForOrder } from "@/server/mentorship/bookings";
+import { addMember, removeMembersForOrder } from "@/server/mentorship/groups";
 
 type Tx = Prisma.TransactionClient;
 const now = () => new Date();
@@ -74,7 +76,7 @@ function buyer(ctx: AuthContext) {
   return ctx.companyId;
 }
 
-export async function addToCart(ctx: AuthContext, input: { courseId?: string; comboId?: string }) {
+export async function addToCart(ctx: AuthContext, input: { courseId?: string; comboId?: string; packageId?: string; groupId?: string }) {
   const companyId = buyer(ctx);
   if (input.courseId) {
     const c = await db.course.findFirst({ where: { ...sellableCourse(companyId), id: input.courseId } });
@@ -87,6 +89,19 @@ export async function addToCart(ctx: AuthContext, input: { courseId?: string; co
     const k = await db.combo.findFirst({ where: { id: input.comboId, companyId, status: "ACTIVE" } });
     if (!k) throw notFound("Combo indisponível.");
     await db.cartItem.upsert({ where: { userId_companyId_comboId: { userId: ctx.userId, companyId, comboId: k.id } }, create: { userId: ctx.userId, companyId, comboId: k.id }, update: {} });
+  } else if (input.packageId) {
+    const p = await db.mentorshipPackage.findFirst({ where: { id: input.packageId, companyId, active: true, mentor: { status: "ACTIVE" } }, include: { mentor: true } });
+    if (!p) throw notFound("Pacote de mentoria indisponível.");
+    if (p.priceCents <= 0) throw invalid("Este pacote é gratuito: use o botão de resgatar.");
+    if (p.mentor.userId === ctx.userId) throw invalid("Você não pode comprar sessões consigo mesmo.");
+    await db.cartItem.upsert({ where: { userId_companyId_mentorshipPackageId: { userId: ctx.userId, companyId, mentorshipPackageId: p.id } }, create: { userId: ctx.userId, companyId, mentorshipPackageId: p.id }, update: {} });
+  } else if (input.groupId) {
+    const g = await db.mentorshipGroup.findFirst({ where: { id: input.groupId, companyId, status: "OPEN" }, include: { mentor: true, _count: { select: { members: { where: { status: "ACTIVE" } } } } } });
+    if (!g) throw notFound("Grupo de mentoria indisponível.");
+    if (g.priceCents <= 0) throw invalid("Este grupo é gratuito: use o botão de participar.");
+    if (g._count.members >= g.capacity) throw conflict("As vagas deste grupo estão esgotadas.");
+    if (await db.groupMember.findFirst({ where: { groupId: g.id, userId: ctx.userId, status: "ACTIVE" } })) throw conflict("Você já participa deste grupo.");
+    await db.cartItem.upsert({ where: { userId_companyId_mentorshipGroupId: { userId: ctx.userId, companyId, mentorshipGroupId: g.id } }, create: { userId: ctx.userId, companyId, mentorshipGroupId: g.id }, update: {} });
   } else throw invalid("Item inválido.");
 }
 
@@ -99,24 +114,46 @@ export async function cartCount(ctx: AuthContext) {
   return db.cartItem.count({ where: { userId: ctx.userId, companyId: ctx.companyId } });
 }
 
-type Line = { cartItemId: string; courseId: string | null; comboId: string | null; title: string; unitCents: number; listCents: number; courseIds: string[]; problem: string | null; slug: string };
+type Line = { cartItemId: string; courseId: string | null; comboId: string | null; packageId: string | null; groupId: string | null; kind: "course" | "combo" | "package" | "group"; title: string; unitCents: number; listCents: number; courseIds: string[]; problem: string | null; slug: string };
 
 /** Monta as linhas do carrinho com preços atuais e eventuais impedimentos. */
 async function cartLines(ctx: AuthContext): Promise<Line[]> {
   const companyId = buyer(ctx);
   const items = await db.cartItem.findMany({
     where: { userId: ctx.userId, companyId }, orderBy: { createdAt: "asc" },
-    include: { course: true, combo: { include: { courses: { include: { course: true } } } } },
+    include: {
+      course: true, combo: { include: { courses: { include: { course: true } } } },
+      mentorshipPackage: { include: { mentor: { include: { user: { select: { name: true } } } } } },
+      mentorshipGroup: { include: { mentor: { include: { user: { select: { name: true } } } }, _count: { select: { members: { where: { status: "ACTIVE" } } } } } },
+    },
   });
+  const memberOf = new Set((await db.groupMember.findMany({ where: { userId: ctx.userId, status: "ACTIVE", groupId: { in: items.flatMap((i) => (i.mentorshipGroupId ? [i.mentorshipGroupId] : [])) } }, select: { groupId: true } })).map((m) => m.groupId));
   const allIds = items.flatMap((i) => (i.course ? [i.course.id] : i.combo?.courses.map((c) => c.courseId) ?? []));
   const owned = await activeCourseIds(ctx.userId, allIds);
   const t = now();
-  return items.map((i) => {
+  const none = { courseId: null, comboId: null, packageId: null, groupId: null };
+  return items.map((i): Line => {
+    if (i.mentorshipPackage) {
+      const p = i.mentorshipPackage;
+      return {
+        ...none, cartItemId: i.id, packageId: p.id, kind: "package", title: `Mentoria com ${p.mentor.user.name}: ${p.title} (${p.sessions} sessão${p.sessions > 1 ? "ões" : ""})`,
+        slug: `/mentorias/${p.mentorId}`, unitCents: p.priceCents, listCents: p.priceCents, courseIds: [],
+        problem: !p.active || p.mentor.status !== "ACTIVE" ? "Pacote indisponível" : p.priceCents <= 0 ? "Pacote gratuito" : null,
+      };
+    }
+    if (i.mentorshipGroup) {
+      const g = i.mentorshipGroup;
+      return {
+        ...none, cartItemId: i.id, groupId: g.id, kind: "group", title: `Mentoria em grupo: ${g.title}`,
+        slug: `/mentorias/grupos/${g.id}`, unitCents: g.priceCents, listCents: g.priceCents, courseIds: [],
+        problem: g.status !== "OPEN" ? "Inscrições encerradas" : g._count.members >= g.capacity ? "Vagas esgotadas" : memberOf.has(g.id) ? "Você já participa" : null,
+      };
+    }
     if (i.course) {
       const c = i.course;
       const ok = c.status === "PUBLISHED" && !c.isTemplate && c.companyId === companyId && (!c.publishAt || c.publishAt <= t);
       return {
-        cartItemId: i.id, courseId: c.id, comboId: null, title: c.title, slug: `/cursos/${c.slug}`, unitCents: coursePrice(c), listCents: c.priceCents, courseIds: [c.id],
+        ...none, kind: "course", cartItemId: i.id, courseId: c.id, title: c.title, slug: `/cursos/${c.slug}`, unitCents: coursePrice(c), listCents: c.priceCents, courseIds: [c.id],
         problem: !ok ? "Curso indisponível" : c.closeAt && c.closeAt < t ? "Matrículas encerradas" : owned.has(c.id) ? "Você já tem acesso" : coursePrice(c) <= 0 ? "Curso gratuito" : null,
       };
     }
@@ -124,7 +161,7 @@ async function cartLines(ctx: AuthContext): Promise<Line[]> {
     const ids = k.courses.filter((c) => c.course.status === "PUBLISHED").map((c) => c.courseId);
     const list = k.courses.filter((c) => c.course.status === "PUBLISHED").reduce((s, c) => s + coursePrice(c.course), 0);
     return {
-      cartItemId: i.id, courseId: null, comboId: k.id, title: k.title, slug: `/combos/${k.slug}`, unitCents: k.priceCents, listCents: Math.max(list, k.priceCents), courseIds: ids,
+      ...none, kind: "combo", cartItemId: i.id, comboId: k.id, title: k.title, slug: `/combos/${k.slug}`, unitCents: k.priceCents, listCents: Math.max(list, k.priceCents), courseIds: ids,
       problem: k.status !== "ACTIVE" || ids.length === 0 ? "Combo indisponível" : ids.every((id) => owned.has(id)) ? "Você já tem todos os cursos" : null,
     };
   });
@@ -243,7 +280,7 @@ export async function checkout(ctx: AuthContext, couponCode: string | null, base
       couponId: c?.coupon.id ?? null, couponCode: c?.coupon.code ?? null,
       provider: provider?.name ?? "free", testMode: provider?.testMode ?? false,
       buyerName: user.name, buyerEmail: user.email, expiresAt: new Date(Date.now() + ORDER_TTL_MS),
-      items: { create: lines.map((l, i) => ({ courseId: l.courseId, comboId: l.comboId, title: l.title, unitCents: l.unitCents, discountCents: shares[i], courseIds: l.courseIds })) },
+      items: { create: lines.map((l, i) => ({ courseId: l.courseId, comboId: l.comboId, mentorshipPackageId: l.packageId, mentorshipGroupId: l.groupId, title: l.title, unitCents: l.unitCents, discountCents: shares[i], courseIds: l.courseIds })) },
     },
     include: { items: true },
   });
@@ -339,7 +376,11 @@ export async function applyPayment(providerName: string, p: ProviderPayment) {
   });
 }
 
-async function grantAccess(tx: Tx, order: { id: string; companyId: string; userId: string; items: { courseIds: string[] }[] }) {
+async function grantAccess(tx: Tx, order: { id: string; companyId: string; userId: string; items: { courseIds: string[]; mentorshipPackageId: string | null; mentorshipGroupId: string | null }[] }) {
+  for (const it of order.items) {
+    if (it.mentorshipPackageId) await grantCreditsForOrder(tx, order, it.mentorshipPackageId);
+    if (it.mentorshipGroupId) await addMember(tx, it.mentorshipGroupId, order.userId, order.id);
+  }
   const ids = [...new Set(order.items.flatMap((i) => i.courseIds))];
   const courses = await tx.course.findMany({ where: { id: { in: ids }, companyId: order.companyId }, select: { id: true, accessDays: true } });
   for (const c of courses) {
@@ -356,6 +397,8 @@ async function grantAccess(tx: Tx, order: { id: string; companyId: string; userI
 }
 
 async function revokeAccess(tx: Tx, orderId: string) {
+  await revokeCreditsForOrder(tx, orderId);
+  await removeMembersForOrder(tx, orderId);
   await tx.enrollment.updateMany({ where: { orderId, status: { in: ["ACTIVE", "COMPLETED"] } }, data: { status: "CANCELLED", cancelledAt: now() } });
 }
 
