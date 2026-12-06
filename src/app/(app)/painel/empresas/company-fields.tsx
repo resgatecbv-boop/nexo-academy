@@ -14,7 +14,7 @@ export function CompanyFields({ c = {}, errors, platform }: { c?: C; errors?: Re
       <Field label="Telefone" name="phone" error={errors?.phone}><Input name="phone" type="tel" defaultValue={c.phone ?? ""} /></Field>
       <Field label="Município" name="city" error={errors?.city}><Input name="city" defaultValue={c.city ?? ""} /></Field>
       <Field label="Estado" name="state" error={errors?.state}><Select name="state" defaultValue={c.state ?? ""}><option value="">—</option>{BR_STATES.map((s) => <option key={s}>{s}</option>)}</Select></Field>
-      {platform && <div className="sm:col-span-2"><Field label="Domínio personalizado (opcional)" name="customDomain" error={errors?.customDomain} hint="Ex.: cursos.suaempresa.com.br. O DNS precisa apontar para a plataforma; a ativação de domínios é concluída na Etapa 9."><Input name="customDomain" defaultValue={c.customDomain ?? ""} /></Field></div>}
+      {platform && <div className="sm:col-span-2"><Field label="Domínio personalizado (opcional)" name="customDomain" error={errors?.customDomain} hint="Definido aqui pela plataforma, sem verificação. O caminho recomendado é a empresa cadastrar em Domínios, com verificação por DNS."><Input name="customDomain" defaultValue={c.customDomain ?? ""} /></Field></div>}
     </div>
   );
 }

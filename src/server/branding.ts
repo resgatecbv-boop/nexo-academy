@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
-import { invalid } from "@/lib/errors";
+import { forbidden, invalid } from "@/lib/errors";
 import { assertCan, type AuthContext } from "@/lib/rbac/context";
 import { sniffImage, storage } from "@/lib/storage";
 import { hexColor } from "@/server/validation";
@@ -34,6 +34,7 @@ const brandingSchema = z.object({
   secondaryColor: hexColor,
   accentColor: hexColor,
   defaultTheme: z.enum(["LIGHT", "DARK", "SYSTEM"]),
+  hidePlatformBrand: z.string().optional().transform((v) => v === "on"),
 });
 
 export async function updateBranding(ctx: AuthContext, input: unknown) {
@@ -41,6 +42,10 @@ export async function updateBranding(ctx: AuthContext, input: unknown) {
   const companyId = ctx.companyId!;
   const data = brandingSchema.parse(input);
   await getBranding(companyId);
+  if (data.hidePlatformBrand) {
+    const sub = await db.companySubscription.findUnique({ where: { companyId }, include: { plan: true } });
+    if (sub && (sub.status === "CANCELLED" || !sub.plan.whiteLabel)) throw forbidden(`O plano ${sub.plan.name} não inclui white-label (ocultar a marca da plataforma).`);
+  }
   await db.$transaction(async (tx) => {
     await tx.branding.update({ where: { companyId }, data });
     await audit({ action: "branding.updated", companyId, actorUserId: ctx.userId, entityType: "branding", entityId: companyId, metadata: data, ip: ctx.ip, userAgent: ctx.userAgent }, tx);

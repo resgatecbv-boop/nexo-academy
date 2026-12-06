@@ -18,7 +18,7 @@ export async function listCompanies(ctx: AuthContext, q?: string) {
   return db.company.findMany({
     where: q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { slug: { contains: q.toLowerCase() } }] } : {},
     orderBy: { createdAt: "asc" },
-    include: { _count: { select: { memberships: true } } },
+    include: { _count: { select: { memberships: true } }, subscription: { select: { status: true, plan: { select: { name: true } } } } },
   });
 }
 

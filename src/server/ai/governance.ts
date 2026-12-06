@@ -5,6 +5,7 @@ import { audit } from "@/lib/audit";
 import { AppError, invalid } from "@/lib/errors";
 import { assertCan, type AuthContext } from "@/lib/rbac/context";
 import { aiStatus, estimateCostMicros, getAiProvider, AiConfigError, AiRefusalError, type CompleteInput, type CompleteResult } from "@/lib/ai";
+import { assertLimit } from "@/server/saas/limits";
 
 export async function getAiSettings(companyId: string) {
   return (await db.aiSettings.findUnique({ where: { companyId } }))
@@ -46,6 +47,7 @@ export async function assertAiAllowed(ctx: AuthContext, agent: AiAgent) {
   if (!s.enabled || !s[FEATURE_FLAG[agent]]) throw new AppError("FORBIDDEN", "Este recurso de IA está desativado pela administração.");
   const usage = await monthlyUsage(ctx.companyId);
   if (usage.tokens >= s.monthlyTokenLimit) throw new AppError("RATE_LIMITED", "O limite mensal de uso de IA da empresa foi atingido.");
+  await assertLimit(ctx.companyId, "ai", 1);
   const since = new Date(Date.now() - 24 * 3600_000);
   const today = await db.aiUsage.count({ where: { userId: ctx.userId, createdAt: { gte: since } } });
   if (today >= s.userDailyMessages) throw new AppError("RATE_LIMITED", "Você atingiu o limite diário de solicitações à IA. Tente novamente amanhã.");

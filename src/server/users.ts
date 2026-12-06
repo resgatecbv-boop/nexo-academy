@@ -9,6 +9,7 @@ import { revokeAllUserSessions } from "@/lib/auth/session";
 import { appUrl, sendMail } from "@/lib/mail";
 import { assertCanGrant, assignableRolesWhere } from "@/server/roles";
 import { emailSchema, nameSchema, profileSchema } from "@/server/validation";
+import { assertLimit, isLearnerRole } from "@/server/saas/limits";
 
 const PAGE_SIZE = 20;
 
@@ -74,6 +75,7 @@ export async function createUser(ctx: AuthContext, input: unknown) {
   if (existing?.memberships.length) throw conflict("Este e-mail já está cadastrado nesta empresa.");
 
   const user = await db.$transaction(async (tx) => {
+    if (isLearnerRole(role.permissions)) await assertLimit(companyId, "students", 1, tx);
     const u = existing
       ? existing
       : await tx.user.create({ data: { name: data.name, email: data.email, status: "PENDING" } });
@@ -133,6 +135,7 @@ export async function changeUserRole(ctx: AuthContext, userId: string, roleId: s
   assertCanGrant(ctx, m.role.permissions);
   const role = await loadAssignableRole(ctx, roleId);
   await db.$transaction(async (tx) => {
+    if (isLearnerRole(role.permissions) && !isLearnerRole(m.role.permissions) && m.status === "ACTIVE") await assertLimit(ctx.companyId!, "students", 1, tx);
     await tx.membership.update({ where: { id: m.id }, data: { roleId: role.id } });
     await audit({ action: "user.role_changed", companyId: ctx.companyId, actorUserId: ctx.userId, entityType: "user", entityId: userId, metadata: { from: m.role.key, to: role.key }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
@@ -146,6 +149,7 @@ export async function setMembershipStatus(ctx: AuthContext, userId: string, stat
   if (m.user.platformRoleId && !ctx.platform) throw forbidden("Este usuário é administrado pela plataforma.");
   assertCanGrant(ctx, m.role.permissions);
   await db.$transaction(async (tx) => {
+    if (status === "ACTIVE" && m.status !== "ACTIVE" && isLearnerRole(m.role.permissions)) await assertLimit(ctx.companyId!, "students", 1, tx);
     await tx.membership.update({ where: { id: m.id }, data: { status } });
     await audit({ action: status === "SUSPENDED" ? "user.suspended" : "user.reactivated", companyId: ctx.companyId, actorUserId: ctx.userId, entityType: "user", entityId: userId, metadata: { scope: "company" }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });

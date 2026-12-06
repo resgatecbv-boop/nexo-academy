@@ -7,7 +7,7 @@ import { Card, Field, Input, Select } from "@/components/ui";
 import { removeLogoAction, updateBrandingAction, uploadLogoAction } from "@/app/actions/admin";
 import { contrastRatio, readableOn } from "@/lib/color";
 
-type B = { displayName: string; tagline: string; primaryColor: string; secondaryColor: string; accentColor: string; defaultTheme: string; logo: string | null };
+type B = { displayName: string; tagline: string; primaryColor: string; secondaryColor: string; accentColor: string; defaultTheme: string; logo: string | null; hidePlatformBrand: boolean; whiteLabel: boolean };
 
 const PRESETS = [
   { name: "Nexo (laranja)", primary: "#E0600A", secondary: "#1F1A17", accent: "#F28C28" },
@@ -84,6 +84,9 @@ export function BrandingEditor({ b }: { b: B }) {
                 <Field label="Tema padrão" name="defaultTheme" hint="Cada usuário ainda pode trocar o tema no próprio dispositivo.">
                   <Select name="defaultTheme" defaultValue={b.defaultTheme}><option value="SYSTEM">Seguir o sistema</option><option value="LIGHT">Claro</option><option value="DARK">Escuro</option></Select>
                 </Field>
+                {b.whiteLabel ? (
+                  <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="hidePlatformBrand" defaultChecked={b.hidePlatformBrand} className="mt-0.5 size-4 accent-[var(--brand)]" /> <span><span className="font-medium">White-label:</span> ocultar a marca da plataforma no rodapé do site e do painel.</span></label>
+                ) : <p className="text-xs text-muted">Ocultar a marca da plataforma (white-label) depende de um plano que inclua esse recurso.</p>}
                 <SubmitButton>Salvar identidade visual</SubmitButton>
               </>
             )}

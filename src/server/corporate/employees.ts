@@ -8,6 +8,7 @@ import { appUrl, sendMail } from "@/lib/mail";
 import { emailSchema, nameSchema } from "@/server/validation";
 import { assertOrgWide, employeeScope, orgAccess, type OrgScope } from "./orgs";
 import { applyMatrix } from "./licenses";
+import { assertLimit } from "@/server/saas/limits";
 
 /**
  * Garante a conta e o vínculo com a escola. Contas novas recebem convite para criar a senha.
@@ -19,9 +20,16 @@ async function ensureMember(companyId: string, orgName: string, d: { name: strin
   const company = await db.company.findUniqueOrThrow({ where: { id: companyId }, select: { name: true } });
   let user = await db.user.findUnique({ where: { email: d.email }, include: { memberships: { where: { companyId }, include: { role: true } } } });
   const isNew = !user;
+  // Confere o limite de alunos do plano antes de criar a conta (e de novo, com trava, ao criar o vínculo).
+  if (roleKey === "employee" && !user?.memberships[0]) await assertLimit(companyId, "students", 1);
   if (!user) user = await db.user.create({ data: { name: d.name, email: d.email, status: "PENDING" }, include: { memberships: { where: { companyId }, include: { role: true } } } });
   const m = user.memberships[0];
-  if (!m) await db.membership.create({ data: { userId: user.id, companyId, roleId: role.id } });
+  if (!m) {
+    await db.$transaction(async (tx) => {
+      if (roleKey === "employee") await assertLimit(companyId, "students", 1, tx);
+      await tx.membership.create({ data: { userId: user.id, companyId, roleId: role.id } });
+    });
+  }
   // Promoções só para perfis que são subconjunto do novo (aluno ⊂ colaborador ⊂ gestor empresarial).
   else if ((roleKey === "business_manager" && (m.role.key === "student" || m.role.key === "employee")) || (roleKey === "employee" && m.role.key === "student")) await db.membership.update({ where: { id: m.id }, data: { roleId: role.id } });
   const what = roleKey === "business_manager" ? `responsável pelos treinamentos de ${orgName}` : `colaborador(a) de ${orgName}`;

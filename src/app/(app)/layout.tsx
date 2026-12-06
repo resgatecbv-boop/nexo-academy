@@ -6,6 +6,7 @@ import { BrandLogo, BrandStyle, PlatformMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { logoutAction, switchCompanyAction } from "@/app/actions/auth";
 import { myCompanies } from "@/server/companies";
+import { showPlatformBrand } from "@/server/tenant";
 import { NAV } from "./nav";
 import { BottomNav, SideNav } from "./shell-nav";
 
@@ -17,9 +18,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     : i.anyPerm ? i.anyPerm.some((p) => perms.has(p))
     : !i.perm || perms.has(i.perm))
     .map(({ href, label, icon, mobile, short, section }) => ({ href, label, icon, mobile, short, section }));
-  const [branding, companies] = await Promise.all([
+  const [branding, companies, platformBrand, sub] = await Promise.all([
     ctx.companyId ? db.branding.findUnique({ where: { companyId: ctx.companyId } }) : null,
     myCompanies(ctx),
+    showPlatformBrand(ctx.companyId),
+    ctx.companyId && can(ctx, "company.settings") ? db.companySubscription.findUnique({ where: { companyId: ctx.companyId }, select: { status: true } }) : null,
   ]);
   const current = companies.find((c) => c.id === ctx.companyId);
   const roleLabel = ctx.platform?.roleName ?? ctx.membership?.roleName ?? "Sem cargo";
@@ -39,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <form action={logoutAction}><button className="rounded-lg px-3 py-2 text-sm text-muted hover:bg-surface-2 hover:text-ink">Sair</button></form>
             <ThemeToggle />
           </div>
-          <div className="flex items-center gap-2 px-2 text-[11px] text-muted">Plataforma <PlatformMark className="h-4" /></div>
+          {platformBrand && <div className="flex items-center gap-2 px-2 text-[11px] text-muted">Plataforma <PlatformMark className="h-4" /></div>}
         </div>
       </aside>
 
@@ -62,6 +65,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <form action={logoutAction}><button className="min-h-11 rounded-lg px-3 text-sm text-muted">Sair</button></form>
           </div>
         </header>
+        {(sub?.status === "PAST_DUE" || sub?.status === "CANCELLED") && (
+          <div role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+            {sub.status === "PAST_DUE" ? "A fatura da plataforma está em atraso." : "A assinatura da plataforma está cancelada; novos cadastros estão bloqueados."} <Link href="/painel/meu-plano" className="font-semibold underline">Ver meu plano</Link>
+          </div>
+        )}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 lg:pb-10 fade-in">{children}</main>
       </div>
       <BottomNav items={items} />

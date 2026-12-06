@@ -10,6 +10,7 @@ import { audit } from "@/lib/audit";
 import { forbidden, invalid, notFound } from "@/lib/errors";
 import { can, type AuthContext } from "@/lib/rbac/context";
 import { sniffFile, storage, storagePath, TooLargeError } from "@/lib/storage";
+import { assertLimit } from "@/server/saas/limits";
 
 const run = promisify(execFile);
 
@@ -44,6 +45,7 @@ export async function createUpload(ctx: AuthContext, input: unknown) {
   const rule = KIND_RULES[kind];
   if (d.size > rule.maxBytes) throw invalid(`${rule.label}: o limite é ${Math.round(rule.maxBytes / MB)} MB.`);
   const ext = d.name.toLowerCase().split(".").pop()!;
+  await assertLimit(ctx.companyId!, "storage", d.size);
   const asset = await db.mediaAsset.create({
     data: {
       companyId: ctx.companyId!, uploadedById: ctx.userId, kind, originalName: d.name.replace(/[\r\n"]/g, ""),

@@ -12,6 +12,7 @@ import { clearRateLimit, rateLimit } from "@/lib/ratelimit";
 import { DEFAULT_SIGNUP_ROLE_KEY } from "@/lib/rbac/permissions";
 import { emailSchema, nameSchema } from "@/server/validation";
 import type { AuthContext } from "@/lib/rbac/context";
+import { assertLimit } from "@/server/saas/limits";
 
 export const TERMS_VERSION = "2026-12";
 
@@ -49,6 +50,7 @@ export async function signup(input: unknown, companyId: string, meta: RequestMet
   const passwordHash = await hashPassword(data.password);
   const verify = requireVerification();
   const user = await db.$transaction(async (tx) => {
+    await assertLimit(companyId, "students", 1, tx);
     const u = await tx.user.create({
       data: {
         name: data.name,

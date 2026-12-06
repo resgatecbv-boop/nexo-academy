@@ -89,21 +89,25 @@ model Company {
   commissions         Commission[]
   payouts             Payout[]
   clientOrgs          ClientOrg[]
+  subscription        CompanySubscription?
+  saasInvoices        SaasInvoice[]
+  domains             CompanyDomain[]
 }
 
 model Branding {
-  id             String    @id @default(cuid())
-  companyId      String    @unique
-  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  displayName    String
-  tagline        String?
-  logoKey        String? // chave no armazenamento privado
-  logoVersion    Int       @default(0)
-  primaryColor   String    @default("#E0600A")
-  secondaryColor String    @default("#1F1A17")
-  accentColor    String    @default("#F28C28")
-  defaultTheme   ThemeMode @default(SYSTEM)
-  updatedAt      DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  companyId         String    @unique
+  company           Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  displayName       String
+  tagline           String?
+  logoKey           String? // chave no armazenamento privado
+  logoVersion       Int       @default(0)
+  primaryColor      String    @default("#E0600A")
+  secondaryColor    String    @default("#1F1A17")
+  accentColor       String    @default("#F28C28")
+  defaultTheme      ThemeMode @default(SYSTEM)
+  hidePlatformBrand Boolean   @default(false) // white-label: só vale se o plano permitir
+  updatedAt         DateTime  @updatedAt
 }
 
 model User {
@@ -1719,4 +1723,116 @@ model ComplianceAlert {
   sentAt     DateTime @default(now())
 
   @@unique([employeeId, courseId, key])
+}
+
+// ============================================================ SaaS (Etapa 9)
+
+enum SaasInterval {
+  MONTHLY
+  QUARTERLY
+  SEMIANNUAL
+  YEARLY
+}
+
+enum SaasSubStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+enum SaasInvoiceStatus {
+  OPEN
+  PAID
+  VOID
+}
+
+enum DomainStatus {
+  PENDING
+  VERIFIED
+}
+
+/**
+ * Plano comercial da plataforma. Limites nulos = sem limite.
+ */
+model SaasPlan {
+  id              String       @id @default(cuid())
+  slug            String       @unique
+  name            String
+  description     String?
+  priceCents      Int
+  interval        SaasInterval @default(MONTHLY)
+  trialDays       Int          @default(0)
+  maxStudents     Int?
+  maxCourses      Int?
+  storageMb       Int?
+  aiTokensMonthly Int?
+  customDomain    Boolean      @default(false)
+  whiteLabel      Boolean      @default(false)
+  active          Boolean      @default(true)
+  sortOrder       Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  subscriptions CompanySubscription[]
+  invoices      SaasInvoice[]
+}
+
+/**
+ * Contrato da empresa com a plataforma. Empresa sem registro = uso interno, sem limites.
+ */
+model CompanySubscription {
+  companyId          String        @id
+  company            Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  planId             String
+  plan               SaasPlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  status             SaasSubStatus
+  trialEndsAt        DateTime?
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelledAt        DateTime?
+  requestedPlanId    String? // pedido de troca feito pela empresa, aguardando o proprietário
+  notes              String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  @@index([status, currentPeriodEnd])
+}
+
+model SaasInvoice {
+  id          String            @id @default(cuid())
+  number      Int               @unique @default(autoincrement())
+  companyId   String
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  planId      String
+  plan        SaasPlan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+  periodStart DateTime
+  periodEnd   DateTime
+  amountCents Int
+  status      SaasInvoiceStatus @default(OPEN)
+  dueAt       DateTime
+  paidAt      DateTime?
+  paidNote    String?
+  createdAt   DateTime          @default(now())
+
+  @@unique([companyId, periodStart])
+  @@index([status, dueAt])
+}
+
+/**
+ * Domínio próprio: só passa a responder pela empresa depois da verificação por DNS (TXT).
+ */
+model CompanyDomain {
+  id          String       @id @default(cuid())
+  companyId   String
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  domain      String       @unique
+  token       String
+  status      DomainStatus @default(PENDING)
+  verifiedAt  DateTime?
+  lastCheckAt DateTime?
+  lastError   String?
+  createdAt   DateTime     @default(now())
+
+  @@index([companyId])
 }

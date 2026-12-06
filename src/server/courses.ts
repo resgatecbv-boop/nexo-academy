@@ -5,6 +5,7 @@ import { audit } from "@/lib/audit";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, loadManagedCourse } from "@/server/course-access";
+import { assertLimit } from "@/server/saas/limits";
 
 export const MODALITIES = {
   ONLINE: "Curso online", PRESENCIAL: "Curso presencial", HIBRIDO: "Curso híbrido", GRAVADO: "Curso gravado",
@@ -121,6 +122,7 @@ export async function createCourse(ctx: AuthContext, input: unknown) {
   const categoryId = await validCategory(ctx, d.categoryId);
   try {
     return await db.$transaction(async (tx) => {
+      await assertLimit(companyId, "courses", 1, tx);
       const c = await tx.course.create({
         data: { ...toData(d), companyId, ownerId, categoryId, slug: await uniqueSlug(companyId, d.title), status: "DRAFT",
           modules: { create: { title: "Módulo 1", position: 1 } } },
@@ -164,6 +166,7 @@ export async function setCourseStatus(ctx: AuthContext, id: string, status: "DRA
     if (processing) throw invalid("Há arquivos ainda em processamento ou com falha. Aguarde ou substitua antes de publicar.");
   }
   await db.$transaction(async (tx) => {
+    if (course.status === "ARCHIVED" && status !== "ARCHIVED" && !course.isTemplate) await assertLimit(course.companyId, "courses", 1, tx);
     await tx.course.update({ where: { id }, data: { status } });
     await audit({ action: `course.${status.toLowerCase()}`, companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
@@ -178,6 +181,7 @@ export async function duplicateCourse(ctx: AuthContext, id: string) {
   let code = `${full.code}-C`.slice(0, 20), n = 2;
   while (await db.course.findFirst({ where: { companyId: full.companyId, code } })) code = `${full.code.slice(0, 16)}-C${n++}`;
   return db.$transaction(async (tx) => {
+    await assertLimit(full.companyId, "courses", 1, tx);
     const { id: _id, createdAt: _c, updatedAt: _u, modules, ...rest } = full;
     void _id; void _c; void _u;
     const copy = await tx.course.create({

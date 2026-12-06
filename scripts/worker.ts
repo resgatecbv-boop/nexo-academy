@@ -12,6 +12,7 @@ import { sendBookingReminders } from "../src/server/mentorship/bookings";
 import { sendGroupReminders } from "../src/server/mentorship/groups";
 import { releaseCommissions } from "../src/server/marketplace/ledger";
 import { sendComplianceAlerts } from "../src/server/corporate/compliance";
+import { billingCycle } from "../src/server/saas/plans";
 
 let lastExpire = 0;
 let lastCertCheck = 0;
@@ -31,6 +32,8 @@ async function loop() {
         if (n) console.log(`[worker] ${n} aviso(s) de certificado vencendo enviados.`);
         const c = await sendComplianceAlerts();
         if (c) console.log(`[worker] ${c} aviso(s) da matriz de treinamentos enviados.`);
+        const b = await billingCycle();
+        if (b.invoices || b.renewed || b.overdue) console.log(`[worker] SaaS: ${b.invoices} fatura(s) gerada(s), ${b.renewed} renovação(ões), ${b.overdue} em atraso.`);
         lastCertCheck = Date.now();
       }
       if (Date.now() - lastKb > 5 * 60_000) {
@@ -53,5 +56,5 @@ async function loop() {
     }
   }
 }
-console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias e matriz corporativa).");
+console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias e matriz corporativa e faturas SaaS).");
 void loop();

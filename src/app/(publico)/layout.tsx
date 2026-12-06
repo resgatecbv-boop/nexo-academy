@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { resolvePublicCompany } from "@/server/tenant";
+import { resolvePublicCompany, showPlatformBrand } from "@/server/tenant";
 import { BrandLogo, BrandStyle, PlatformMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getAuth } from "@/lib/auth/current";
@@ -11,6 +11,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const b = company?.branding ?? null;
   const ctx = await getAuth();
   const cart = ctx ? await cartCount(ctx) : 0;
+  const platformBrand = await showPlatformBrand(company?.id);
   return (
     <div className="flex min-h-dvh flex-col">
       <BrandStyle branding={b} />
@@ -41,7 +42,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <div className="flex items-center gap-4">
             <Link href="/termos" className="hover:text-ink">Termos de uso</Link>
             <Link href="/privacidade" className="hover:text-ink">Privacidade</Link>
-            <span className="flex items-center gap-2">Plataforma <PlatformMark className="h-5" /></span>
+            {platformBrand && <span className="flex items-center gap-2">Plataforma <PlatformMark className="h-5" /></span>}
           </div>
         </div>
       </footer>
