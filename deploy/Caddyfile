@@ -1,0 +1,25 @@
+# Proxy reverso com HTTPS automático (Let's Encrypt), usado pelo docker-compose.yml.
+# APP_DOMAIN e ACME_EMAIL vêm do .env.producao.
+{
+	email {$ACME_EMAIL}
+	# Certificados sob demanda para domínios próprios das empresas e subdomínios:
+	# o Caddy pergunta à aplicação se o domínio é desta instalação antes de pedir o certificado.
+	on_demand_tls {
+		ask http://app:3000/api/tls/permitir
+	}
+}
+
+# Endereço principal da plataforma
+{$APP_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+# Domínios próprios verificados e subdomínios de empresas
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy app:3000
+}

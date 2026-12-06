@@ -7,3 +7,4 @@ node_modules
 storage
 coverage
 *.tar.gz
+backups

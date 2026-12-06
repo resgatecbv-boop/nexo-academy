@@ -1,6 +1,6 @@
-# Referência para implantação em um servidor (VPS) com Docker.
-# Na frente, use um proxy reverso com HTTPS (Caddy, Nginx, Traefik ou o balanceador da nuvem).
-# Copie .env.example para .env.producao e preencha. Nunca use credenciais de teste em produção.
+# Implantação em um servidor (VPS) com Docker. Passo a passo: deploy/LEIAME.md
+# Use sempre pelo script deploy/nexo.sh, que carrega o .env.producao.
+# Nunca use credenciais de teste em produção.
 services:
   db:
     image: postgres:16
@@ -22,8 +22,8 @@ services:
     build: { context: ., target: app }
     restart: unless-stopped
     env_file: .env.producao
-    ports: ["127.0.0.1:3000:3000"]
-    volumes: [storage:/data/storage]
+    expose: ["3000"]
+    volumes: [storage:/data/storage, backups:/data/backups:ro]
     depends_on: { migrate: { condition: service_completed_successfully } }
 
   worker:
@@ -33,7 +33,20 @@ services:
     volumes: [storage:/data/storage, backups:/data/backups]
     depends_on: { migrate: { condition: service_completed_successfully } }
 
+  # HTTPS automático na frente da aplicação (portas 80 e 443 do servidor)
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?defina APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?defina ACME_EMAIL}
+    volumes: [./deploy/Caddyfile:/etc/caddy/Caddyfile:ro, caddy_data:/data, caddy_config:/config]
+    depends_on: [app]
+
 volumes:
   db:
   storage:
   backups:
+  caddy_data:
+  caddy_config:
