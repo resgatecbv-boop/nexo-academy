@@ -1,0 +1,62 @@
+import type { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+
+export type AuditInput = {
+  action: string;
+  companyId?: string | null;
+  actorUserId?: string | null;
+  entityType?: string;
+  entityId?: string;
+  metadata?: Prisma.InputJsonValue;
+  ip?: string | null;
+  userAgent?: string | null;
+};
+
+type Tx = Prisma.TransactionClient | typeof db;
+
+/** Registra um evento de auditoria. Use dentro da mesma transação da operação. */
+export async function audit(input: AuditInput, tx: Tx = db) {
+  await tx.auditLog.create({
+    data: {
+      action: input.action,
+      companyId: input.companyId ?? null,
+      actorUserId: input.actorUserId ?? null,
+      entityType: input.entityType,
+      entityId: input.entityId,
+      metadata: input.metadata,
+      ip: input.ip ?? null,
+      userAgent: input.userAgent?.slice(0, 300) ?? null,
+    },
+  });
+}
+
+export const AUDIT_LABELS: Record<string, string> = {
+  "auth.signup": "Cadastro realizado",
+  "auth.login": "Login",
+  "auth.login_failed": "Tentativa de login falhou",
+  "auth.logout": "Logout",
+  "auth.email_verified": "E-mail confirmado",
+  "auth.password_reset_requested": "Recuperação de senha solicitada",
+  "auth.password_reset": "Senha redefinida",
+  "auth.password_changed": "Senha alterada",
+  "auth.mfa_enabled": "MFA ativado",
+  "auth.mfa_disabled": "MFA desativado",
+  "auth.mfa_failed": "Código MFA inválido",
+  "auth.session_revoked": "Sessão encerrada",
+  "user.created": "Usuário cadastrado",
+  "user.updated": "Usuário atualizado",
+  "user.suspended": "Usuário suspenso",
+  "user.reactivated": "Usuário reativado",
+  "user.role_changed": "Cargo alterado",
+  "user.membership_removed": "Vínculo com a empresa removido",
+  "user.data_exported": "Dados pessoais exportados",
+  "role.created": "Cargo criado",
+  "role.updated": "Cargo atualizado",
+  "role.deleted": "Cargo excluído",
+  "company.created": "Empresa criada",
+  "company.updated": "Empresa atualizada",
+  "company.suspended": "Empresa suspensa",
+  "company.reactivated": "Empresa reativada",
+  "company.settings_updated": "Configurações atualizadas",
+  "branding.updated": "Identidade visual atualizada",
+};

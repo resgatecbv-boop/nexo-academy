@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand: #E0600A;
+  --brand-strong: #B84E07;
+  --brand-soft: #FDF3E7;
+  --brand-fg: #FFFFFF;
+  --brand-secondary: #1F1A17;
+  --brand-accent: #F28C28;
+
+  --bg: #FBF8F5;
+  --surface: #FFFFFF;
+  --surface-2: #F5EFE9;
+  --border: #E8DFD6;
+  --text: #1F1A17;
+  --muted: #6B625B;
+}
+
+.dark {
+  --bg: #121010;
+  --surface: #1B1817;
+  --surface-2: #24201E;
+  --border: #36302C;
+  --text: #F4EFEA;
+  --muted: #A89E96;
+  --brand-soft: #2A1C12;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-accent: var(--brand-accent);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--text); }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-in { animation: fade-in 180ms ease-out; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+}
+
+.dark .logo-on-dark { filter: brightness(1.12); }

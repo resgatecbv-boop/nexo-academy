@@ -1,0 +1,229 @@
+// Nexo Academy — Etapa 1 (Fundação)
+// Entidades das etapas seguintes (cursos, pedidos, certificados...) serão
+// adicionadas por novas migrações, sempre com companyId para isolamento.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CompanyStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum UserStatus {
+  PENDING   // aguardando confirmação de e-mail ou definição de senha
+  ACTIVE
+  SUSPENDED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RoleScope {
+  PLATFORM  // age sobre todas as empresas (Proprietário, Superadministrador)
+  COMPANY   // age apenas dentro da empresa do vínculo
+}
+
+enum TokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  INVITE
+}
+
+enum ThemeMode {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+model Company {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  legalName    String?
+  cnpj         String?       @unique
+  email        String?
+  phone        String?
+  city         String?
+  state        String?       @db.VarChar(2)
+  status       CompanyStatus @default(ACTIVE)
+  customDomain String?       @unique
+  enabledModes String[]      @default([])
+  locale       String        @default("pt-BR")
+  currency     String        @default("BRL")
+  timezone     String        @default("America/Sao_Paulo")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  branding    Branding?
+  memberships Membership[]
+  roles       Role[]
+  auditLogs   AuditLog[]
+}
+
+model Branding {
+  id             String    @id @default(cuid())
+  companyId      String    @unique
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  displayName    String
+  tagline        String?
+  logoKey        String?   // chave no armazenamento privado
+  logoVersion    Int       @default(0)
+  primaryColor   String    @default("#E0600A")
+  secondaryColor String    @default("#1F1A17")
+  accentColor    String    @default("#F28C28")
+  defaultTheme   ThemeMode @default(SYSTEM)
+  updatedAt      DateTime  @updatedAt
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique // sempre em minúsculas
+  passwordHash      String?
+  name              String
+  // Dados pessoais opcionais: coletar somente quando necessário (LGPD)
+  cpf               String?    @unique
+  birthDate         DateTime?  @db.Date
+  phone             String?
+  whatsapp          String?
+  city              String?
+  state             String?    @db.VarChar(2)
+  education         String?
+  profession        String?
+  jobTitle          String?
+  status            UserStatus @default(PENDING)
+  emailVerifiedAt   DateTime?
+  mfaEnabled        Boolean    @default(false)
+  mfaSecretEnc      String?    // segredo TOTP criptografado (AES-256-GCM)
+  mfaRecoveryHashes String[]   @default([])
+  platformRoleId    String?
+  platformRole      Role?      @relation("PlatformRole", fields: [platformRoleId], references: [id])
+  lastLoginAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  memberships Membership[]
+  sessions    Session[]
+  tokens      VerificationToken[]
+  consents    Consent[]
+  auditLogs   AuditLog[]          @relation("AuditActor")
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Role {
+  id          String    @id @default(cuid())
+  companyId   String?   // nulo = cargo de sistema, disponível para todas as empresas
+  company     Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  key         String
+  name        String
+  description String?
+  scope       RoleScope @default(COMPANY)
+  isSystem    Boolean   @default(false)
+  permissions String[]  @default([])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  memberships   Membership[]
+  platformUsers User[]       @relation("PlatformRole")
+
+  @@unique([companyId, key])
+  @@index([companyId])
+}
+
+model Membership {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId  String
+  company    Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  roleId     String
+  role       Role             @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  status     MembershipStatus @default(ACTIVE)
+  department String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([userId, companyId])
+  @@index([companyId, status])
+  @@index([roleId])
+}
+
+model Session {
+  id              String    @id @default(cuid())
+  tokenHash       String    @unique
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeCompanyId String?
+  mfaVerified     Boolean   @default(false)
+  ip              String?
+  userAgent       String?
+  createdAt       DateTime  @default(now())
+  lastSeenAt      DateTime  @default(now())
+  expiresAt       DateTime
+  revokedAt       DateTime?
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  type      TokenType
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, type])
+}
+
+model Consent {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String    // TERMS, PRIVACY, MARKETING_EMAIL, MARKETING_WHATSAPP
+  version   String
+  grantedAt DateTime  @default(now())
+  revokedAt DateTime?
+  ip        String?
+
+  @@index([userId, type])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  companyId   String?
+  company     Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  actorUserId String?
+  actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String?
+  entityId    String?
+  metadata    Json?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([action])
+}
+
+model RateLimitHit {
+  id        BigInt   @id @default(autoincrement())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}

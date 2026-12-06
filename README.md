@@ -1,0 +1,82 @@
+# Nexo Academy — Etapa 1 (Fundação)
+
+Plataforma de cursos, mentorias e treinamentos corporativos. Esta entrega cobre a **Etapa 1** do plano:
+autenticação, banco de dados, usuários, empresas (multi-tenant), cargos e permissões no backend,
+painel administrativo, auditoria e identidade visual personalizável.
+
+> **Não está pronta para produção.** Isso só acontece após a Etapa 10, com validação dos serviços reais
+> (SMTP, armazenamento, pagamentos, IA), revisão jurídica (LGPD, termos) e testes dos fluxos críticos.
+
+## Requisitos
+
+- Node.js 20.9 ou superior (testado com 22)
+- PostgreSQL 14 ou superior (testado com 16)
+
+## Como rodar
+
+```bash
+cp .env.example .env          # preencha DATABASE_URL, APP_ENCRYPTION_KEY e o Proprietário inicial
+npm install
+npx prisma migrate deploy     # cria as tabelas
+npm run db:seed               # 16 cargos padrão + empresa Resgate e Combate + Proprietário
+npm run dev                   # http://localhost:3000
+```
+
+Gere a chave de criptografia com:
+`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+
+Sem `SMTP_HOST`, os e-mails (confirmação, convite, recuperação de senha) são **impressos no terminal**
+do servidor, com o link. Configure um SMTP real para enviá-los.
+
+## Testes
+
+```bash
+createdb nexo_test            # banco separado; o nome precisa terminar em _test
+npm test                      # 31 testes de integração contra PostgreSQL real
+```
+
+Cobrem: cadastro, confirmação de e-mail, login, senha errada, limite de tentativas, conta suspensa,
+recuperação de senha (uso único, expiração, encerramento de sessões), MFA com códigos de recuperação,
+isolamento entre empresas, permissões por cargo, prevenção de escalada de privilégios, proteção do último
+Proprietário, criação de empresas, auditoria e utilitários (CPF/CNPJ, cores, upload, criptografia).
+
+## O que existe
+
+| Área | Rotas |
+| --- | --- |
+| Site público | `/`, `/entrar`, `/cadastro`, `/recuperar-senha`, `/redefinir-senha/[token]`, `/definir-senha/[token]`, `/confirmar-email/[token]`, `/verificar-mfa`, `/termos`, `/privacidade` |
+| Painel | `/painel` (dashboard), `/painel/usuarios`, `/painel/cargos`, `/painel/empresas` (plataforma), `/painel/empresa` (configurações), `/painel/identidade-visual`, `/painel/auditoria` |
+| Conta | `/conta` (perfil, senha, MFA, sessões, exportação de dados LGPD) |
+| API | `/api/marca/[companyId]/logo`, `/api/conta/exportar` |
+
+## Arquitetura
+
+```
+prisma/schema.prisma      modelo relacional (Company, Branding, User, Role, Membership, Session, ...)
+src/lib/rbac/             catálogo de permissões, 16 cargos padrão e função can() de autorização
+src/lib/auth/             senhas (bcrypt), sessões no banco, tokens de uso único, MFA (TOTP)
+src/server/               regras de negócio: cada função recebe o contexto do usuário e checa permissão,
+                          empresa e posse antes de agir; toda alteração grava auditoria na mesma transação
+src/app/actions/          Server Actions finas que chamam src/server
+src/app/(publico)/        site e telas de autenticação, com a identidade da empresa do domínio
+src/app/(app)/            painel com menu lateral (computador) e menu inferior (celular)
+tests/                    testes de integração (Vitest)
+```
+
+Regras de segurança aplicadas no servidor:
+
+- Toda permissão é checada no backend; a interface só esconde botões.
+- Usuários comuns só agem na empresa ativa da sessão e só se tiverem vínculo ativo nela.
+- Ninguém concede permissão que não possui, altera o próprio cargo ou remove o último Proprietário.
+- Cargos padrão só são editados pela plataforma; o de Proprietário é imutável.
+- Senhas com bcrypt (custo 12); tokens guardados apenas como hash SHA-256; segredo do MFA cifrado com AES-256-GCM.
+- Limite de tentativas em login, cadastro, recuperação de senha e MFA.
+- Logotipos: só PNG, JPEG ou WebP até 1 MB, tipo verificado pelo conteúdo (SVG recusado).
+- Cabeçalhos de segurança (HSTS, X-Frame-Options, nosniff, Referrer-Policy).
+- Coleta mínima de dados: só nome, e-mail e senha no cadastro; consentimentos registrados com versão e IP.
+
+## Observações
+
+- `npm audit` aponta uma vulnerabilidade na dependência `effect`, usada apenas pela CLI do Prisma
+  (desenvolvimento). A correção exige migrar para Prisma 7, prevista antes da produção.
+- Login com Google e Apple, domínio personalizado ativo e PWA completo pertencem às etapas seguintes.
