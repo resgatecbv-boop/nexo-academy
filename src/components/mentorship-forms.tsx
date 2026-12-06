@@ -110,7 +110,7 @@ export function RateForm({ id }: { id: string }) {
 
 // ───── mentor
 
-type Profile = { headline: string; bio: string | null; specialties: string[]; sessionMinutes: number; bufferMinutes: number; minNoticeHours: number; cancelHours: number; meetingUrl: string | null };
+type Profile = { headline: string; bio: string | null; specialties: string[]; sessionMinutes: number; bufferMinutes: number; minNoticeHours: number; cancelHours: number; meetingUrl: string | null; highlights?: string[] };
 
 export function ProfileForm({ p }: { p: Profile | null }) {
   return (
@@ -120,6 +120,7 @@ export function ProfileForm({ p }: { p: Profile | null }) {
           <Field label="Título profissional" name="headline" error={s?.fieldErrors?.headline}><Input id="headline" name="headline" defaultValue={p?.headline} maxLength={160} placeholder="Ex.: Bombeiro civil e instrutor de brigada há 15 anos" /></Field>
           <Field label="Apresentação" name="bio"><Textarea id="bio" name="bio" rows={4} defaultValue={p?.bio ?? ""} maxLength={5000} /></Field>
           <Field label="Especialidades" name="specialties" hint="Separe por vírgula."><Input id="specialties" name="specialties" defaultValue={p?.specialties.join(", ")} /></Field>
+          <Field label="Destaques da página de venda (até 4)" name="highlights" hint="Um por linha, no formato Título: texto. Ex.: 15 anos de experiência: Atuação em indústria e construção civil."><Textarea id="highlights" name="highlights" rows={4} defaultValue={p?.highlights?.join("\n") ?? ""} maxLength={1200} /></Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Duração da sessão" name="sessionMinutes"><Select id="sessionMinutes" name="sessionMinutes" defaultValue={String(p?.sessionMinutes ?? 60)}>{[30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m} min</option>)}</Select></Field>
             <Field label="Intervalo entre sessões (min)" name="bufferMinutes"><Input id="bufferMinutes" name="bufferMinutes" type="number" min={0} max={60} defaultValue={p?.bufferMinutes ?? 0} /></Field>

@@ -8,7 +8,7 @@ export type CourseFormValues = {
   id?: string; title?: string; code?: string; subtitle?: string | null; description?: string | null; objectives?: string | null;
   targetAudience?: string | null; prerequisitesText?: string | null; syllabus?: string | null; workloadMinutes?: number; modality?: string; level?: string;
   categoryId?: string | null; ownerId?: string; introVideoUrl?: string | null; priceCents?: number; promoPriceCents?: number | null; accessDays?: number | null;
-  publishAt?: Date | null; closeAt?: Date | null; minGrade?: number | null; minAttendance?: number | null; requiresPractical?: boolean; certificateEnabled?: boolean; certificateValidityMonths?: number | null; isTemplate?: boolean;
+  publishAt?: Date | null; closeAt?: Date | null; offerEndsAt?: Date | null; minGrade?: number | null; minAttendance?: number | null; requiresPractical?: boolean; certificateEnabled?: boolean; certificateValidityMonths?: number | null; isTemplate?: boolean;
   instructorIds?: string[];
 };
 
@@ -78,6 +78,7 @@ export function CourseForm({ action, values = {}, categories, teachers, modaliti
                 <Field label="Data de publicação" name="publishAt" error={e?.publishAt}><Input name="publishAt" type="datetime-local" defaultValue={dt(v.publishAt)} /></Field>
                 <Field label="Encerramento das matrículas" name="closeAt" error={e?.closeAt}><Input name="closeAt" type="datetime-local" defaultValue={dt(v.closeAt)} /></Field>
               </div>
+              <div className="sm:max-w-sm"><Field label="Fim da oferta (contador da página de venda)" name="offerEndsAt" error={e?.offerEndsAt} hint="Vazio = usa o contador geral de Identidade visual › Páginas de venda."><Input name="offerEndsAt" type="datetime-local" defaultValue={dt(v.offerEndsAt)} /></Field></div>
             </Section>
 
             <Section title="Critérios de conclusão">

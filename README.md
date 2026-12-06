@@ -96,3 +96,18 @@ Regras de segurança aplicadas no servidor:
 - `npm audit` aponta uma vulnerabilidade na dependência `effect`, usada apenas pela CLI do Prisma
   (desenvolvimento). A correção exige migrar para Prisma 7, prevista antes da produção.
 - Login com Google e Apple, domínio personalizado ativo e PWA completo pertencem às etapas seguintes.
+
+## Páginas de venda (visual de campanha)
+
+Vitrine de cursos, página do curso, vitrine de mentorias, perfil do mentor e página da turma usam um visual
+de venda: fundo escuro, fotos reais, cor de destaque, contador regressivo e botão “Tirar dúvidas” pelo WhatsApp.
+
+- **Identidade visual › Páginas de venda**: cor de destaque, cor de fundo, número e mensagem do WhatsApp
+  (`{item}` vira o nome do curso/mentoria) e data de fim do contador geral.
+- **Fotos**: capa do curso (editar curso), foto e foto de fundo do mentor (Mentoria › Perfil),
+  foto de cada pacote (Mentoria › Pacotes) e da turma (página da turma › Editar grupo). JPEG, PNG ou WebP até 3 MB,
+  tipo conferido pelo conteúdo; servidas por `/api/imagens/[tipo]/[id]`.
+- **Contador por curso**: campo “Fim da oferta” no curso; vazio usa o contador geral.
+- **Destaques do mentor**: até 4 linhas “Título: texto”, exibidas em círculos na página do mentor.
+- **Demonstração** (desenvolvimento): `npx tsx --env-file=.env --tsconfig tsconfig.json scripts/demo-vendas/seed.ts`
+  cria a mentoria fictícia de Segurança do Trabalho com fotos reais (créditos em `scripts/demo-vendas/fotos/CREDITOS.md`).

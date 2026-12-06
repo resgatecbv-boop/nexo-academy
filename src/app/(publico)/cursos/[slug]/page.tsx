@@ -9,7 +9,10 @@ import { AppError } from "@/lib/errors";
 import { parseEmbedUrl } from "@/lib/embed";
 import { paymentsAvailable } from "@/lib/payments";
 import { Alert, ButtonLink } from "@/components/ui";
-import { CourseCover, PriceTag } from "@/components/course-card";
+import { PriceTag } from "@/components/course-card";
+import { salesConfig } from "@/server/branding";
+import { imageUrl } from "@/server/sales-images";
+import { AccentLink, HighlightCircle, SalesHero, SalesPrice, SalesTheme, WhatsAppButton, whatsappLink } from "@/components/sales";
 import { BuyButtons } from "../buy";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ adicionado?: string }> };
@@ -27,7 +30,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 function Section({ title, text }: { title: string; text: string | null }) {
   if (!text) return null;
-  return <section className="mt-8"><h2 className="text-xl font-bold">{title}</h2><p className="mt-2 whitespace-pre-line leading-relaxed text-ink/90">{text}</p></section>;
+  return <section className="mt-10"><h2 className="text-2xl font-extrabold text-brand">{title}</h2><p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-white/85 sm:text-base">{text}</p></section>;
 }
 
 export default async function SalesPage({ params, searchParams }: P) {
@@ -42,23 +45,39 @@ export default async function SalesPage({ params, searchParams }: P) {
   const video = course.introVideoUrl ? parseEmbedUrl(course.introVideoUrl) : null;
   const lessons = course.modules.reduce((s, m) => s + m.lessons.length, 0);
   const team = [course.owner.name, ...course.instructors.map((i) => i.user.name)].filter((v, i, a) => a.indexOf(v) === i);
+  const cfg = await salesConfig(course.companyId);
+  const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion);
+  const wa = whatsappLink(cfg, `o curso ${course.title}`);
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
+    <SalesTheme cfg={cfg}>
+      <SalesHero
+        image={cover}
+        eyebrow={course.category?.name ?? MODALITIES[course.modality]}
+        title={course.title}
+        price={<SalesPrice price={course.priceCents} promo={course.promoPriceCents} className="text-xl text-white" />}
+        subtitle={course.subtitle}
+        offerEnd={closed || owned ? null : course.offerEndsAt ?? cfg.offerEndsAt} offerLabel={cfg.offerLabel}
+        actions={<>
+          {owned ? <AccentLink href={`/aprender/${course.id}`}>Ir para o curso</AccentLink> : <a href="#inscricao" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-bold text-brand-fg hover:brightness-110">Quero me inscrever</a>}
+          <WhatsAppButton href={wa} />
+        </>}
+      />
+    <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 lg:grid-cols-[1fr_360px]">
       <div className="min-w-0">
-        <Link href="/cursos" className="text-sm text-brand hover:underline">← Todos os cursos</Link>
-        <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-brand">{course.category?.name ?? MODALITIES[course.modality]}</p>
-        <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{course.title}</h1>
-        {course.subtitle && <p className="mt-3 text-lg text-muted">{course.subtitle}</p>}
-        <div className="mt-6">
-          {video ? <div className="aspect-video overflow-hidden rounded-xl bg-black"><iframe src={video.embed} title="Vídeo de apresentação" className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>
-            : <CourseCover title={course.title} label={course.category?.name} />}
+        <Link href="/cursos" className="text-sm font-semibold text-brand hover:underline">← Todos os cursos</Link>
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
+          <HighlightCircle icon="star" title={MODALITIES[course.modality]} text={`Nível ${LEVELS[course.level].toLowerCase()}`} />
+          <HighlightCircle icon="clock" title={course.workloadMinutes > 0 ? `${Math.round(course.workloadMinutes / 60)} h de conteúdo` : `${lessons} aula${lessons === 1 ? "" : "s"}`} text={course.accessDays ? `Acesso por ${course.accessDays} dias` : "Acesso sem prazo de expiração"} />
+          <HighlightCircle icon="shield" title={course.certificateEnabled ? "Certificado" : "Conteúdo prático"} text={course.certificateEnabled ? "Emitido ao concluir, com código de validação." : "Aulas objetivas para aplicar no dia a dia."} />
+          <HighlightCircle icon="users" title={team.length > 1 ? "Professores" : "Professor"} text={team.join(", ")} />
         </div>
+        {video && <div className="mt-10 aspect-video overflow-hidden rounded-2xl bg-black"><iframe src={video.embed} title="Vídeo de apresentação" className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen /></div>}
         <Section title="Sobre o curso" text={course.description} />
         <Section title="O que você vai aprender" text={course.objectives} />
         <Section title="Para quem é" text={course.targetAudience} />
         <Section title="Pré-requisitos" text={course.prerequisitesText} />
-        <section className="mt-8">
-          <h2 className="text-xl font-bold">Conteúdo do curso</h2>
+        <section className="mt-10">
+          <h2 className="text-2xl font-extrabold text-brand">Conteúdo do curso</h2>
           <p className="mt-1 text-sm text-muted">{course.modules.length} módulo(s) · {lessons} aula(s)</p>
           <div className="mt-3 space-y-3">
             {course.modules.filter((m) => m.lessons.length).map((m) => (
@@ -74,7 +93,7 @@ export default async function SalesPage({ params, searchParams }: P) {
         <Section title="Conteúdo programático" text={course.syllabus} />
       </div>
 
-      <aside className="lg:sticky lg:top-6 lg:self-start">
+      <aside id="inscricao" className="scroll-mt-6 lg:sticky lg:top-6 lg:self-start">
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <PriceTag price={course.priceCents} promo={course.promoPriceCents} className="text-3xl" />
           {sp.adicionado && <div className="mt-3"><Alert tone="success">Curso adicionado ao carrinho. <Link href="/carrinho" className="font-semibold underline">Ver carrinho</Link></Alert></div>}
@@ -82,6 +101,7 @@ export default async function SalesPage({ params, searchParams }: P) {
             {owned ? <ButtonLink href={`/aprender/${course.id}`} className="w-full">Ir para o curso</ButtonLink>
               : closed ? <Alert>As matrículas deste curso estão encerradas.</Alert>
               : <BuyButtons courseId={course.id} back={`/cursos/${course.slug}`} free={price <= 0} paymentsOn={paymentsAvailable()} />}
+            <WhatsAppButton href={wa} className="mt-2 w-full" />
           </div>
           <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
             <div className="flex justify-between gap-2"><dt className="text-muted">Modalidade</dt><dd>{MODALITIES[course.modality]}</dd></div>
@@ -95,5 +115,6 @@ export default async function SalesPage({ params, searchParams }: P) {
         </div>
       </aside>
     </div>
+    </SalesTheme>
   );
 }

@@ -107,6 +107,13 @@ model Branding {
   accentColor       String    @default("#F28C28")
   defaultTheme      ThemeMode @default(SYSTEM)
   hidePlatformBrand Boolean   @default(false) // white-label: só vale se o plano permitir
+  // Páginas de venda (vitrine, curso, mentor): visual escuro com cor de destaque, contador e WhatsApp
+  salesHighlight    String    @default("#B8F34B")
+  salesBackground   String    @default("#0B0F0C")
+  salesWhatsapp     String? // só dígitos, com DDI (ex.: 5511999990000)
+  salesWhatsappText String? // mensagem inicial; {item} é trocado pelo nome do curso/mentoria
+  offerEndsAt       DateTime? // contador regressivo geral (nulo = sem contador)
+  offerLabel        String    @default("Finaliza em")
   updatedAt         DateTime  @updatedAt
 }
 
@@ -398,6 +405,9 @@ model Course {
   ownerId                   String // professor responsável
   owner                     User           @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   coverAssetId              String?
+  coverKey                  String? // foto de capa (armazenamento privado, servida por /api/imagens)
+  coverVersion              Int            @default(0)
+  offerEndsAt               DateTime? // contador da oferta deste curso (nulo = usa o contador geral)
   introVideoUrl             String?
   priceCents                Int            @default(0)
   promoPriceCents           Int?
@@ -1166,6 +1176,10 @@ model MentorProfile {
   minNoticeHours Int          @default(12) // antecedência mínima para reservar
   cancelHours    Int          @default(24) // cancelamento/reagendamento pelo aluno com devolução do crédito
   meetingUrl     String? // sala fixa (Google Meet, Zoom, Teams...)
+  photoKey       String? // foto do mentor
+  coverKey       String? // foto de fundo do perfil
+  imageVersion   Int          @default(0)
+  highlights     String[]     @default([]) // destaques "Título: texto" (até 4)
   status         MentorStatus @default(PENDING)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -1216,6 +1230,8 @@ model MentorshipPackage {
   sessions     Int
   priceCents   Int
   validityDays Int? // prazo para usar as sessões (nulo = sem prazo)
+  coverKey     String? // foto do card do pacote (nulo = usa a capa do mentor)
+  coverVersion Int           @default(0)
   active       Boolean       @default(true)
   createdAt    DateTime      @default(now())
 
@@ -1323,6 +1339,8 @@ model MentorshipGroup {
   priceCents           Int           @default(0)
   meetingUrl           String?
   minAttendancePercent Int           @default(75)
+  coverKey             String? // foto de capa do grupo
+  coverVersion         Int           @default(0)
   status               GroupStatus   @default(DRAFT)
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt

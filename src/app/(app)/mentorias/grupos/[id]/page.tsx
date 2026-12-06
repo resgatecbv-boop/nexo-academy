@@ -7,7 +7,11 @@ import { GROUP_STATUS, getGroup } from "@/server/mentorship/groups";
 import { tzFormat } from "@/server/mentorship/view";
 import { deleteGroupSessionAction, deletePostAction, removeMemberAction } from "@/app/actions/mentorship";
 import { formatCurrency } from "@/lib/format";
-import { Alert, Badge, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card } from "@/components/ui";
+import { salesConfig } from "@/server/branding";
+import { ImageUpload } from "@/components/image-upload";
+import { imageUrl } from "@/server/sales-images";
+import { SalesHero, SalesPrice, SalesTheme, WhatsAppButton, whatsappLink } from "@/components/sales";
 import { AttendanceForm, GroupForm, GroupStatusButtons, JoinGroup, PostForm, SessionForm, SessionUpdateForm } from "@/components/mentorship-forms";
 
 export const metadata = { title: "Grupo de mentoria" };
@@ -37,13 +41,22 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const now = new Date();
   const inside = d.isMentor || d.isMember;
 
+  const cfg = await salesConfig(g.companyId);
+  const selling = !inside && g.status === "OPEN" && d.seatsLeft > 0;
   return (
-    <>
-      <PageHeader title={g.title} description={<>Mentoria em grupo com <Link href={`/mentorias/${g.mentorId}`} className="text-brand hover:underline">{g.mentor.user.name}</Link></>}
-        actions={<span className="self-center"><Badge tone={g.status === "OPEN" ? "green" : g.status === "DRAFT" ? "amber" : "gray"}>{GROUP_STATUS[g.status]}</Badge></span>} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <SalesTheme cfg={cfg} bleed>
+      <SalesHero
+        image={imageUrl("grupo", g.id, g.coverKey, g.coverVersion) ?? imageUrl("mentor-capa", g.mentorId, g.mentor.coverKey, g.mentor.imageVersion)}
+        eyebrow={`Turma · ${GROUP_STATUS[g.status]}`}
+        title={g.title}
+        subtitle={<>Mentoria em grupo com <Link href={`/mentorias/${g.mentorId}`} className="font-bold text-brand hover:underline">{g.mentor.user.name}</Link> · {d.sessions.length} encontro{d.sessions.length === 1 ? "" : "s"} ao vivo · {d.seatsLeft} de {g.capacity} vagas livres</>}
+        price={<SalesPrice price={g.priceCents} className="text-xl text-white" />}
+        offerEnd={selling ? cfg.offerEndsAt : null} offerLabel={cfg.offerLabel}
+        actions={selling ? <><JoinGroup groupId={g.id} priceCents={g.priceCents} /><WhatsAppButton href={whatsappLink(cfg, `a turma ${g.title}`)} /></> : null}
+      />
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-5 pb-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
-          {g.description && <Card><p className="whitespace-pre-line text-sm leading-relaxed">{g.description}</p></Card>}
+          {g.description && <Card><h2 className="mb-2 text-xl font-extrabold text-brand">Sobre a turma</h2><p className="whitespace-pre-line text-sm leading-relaxed">{g.description}</p></Card>}
 
           <Card className="space-y-3">
             <h2 className="text-lg font-semibold">Encontros</h2>
@@ -154,12 +167,12 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
                 <p className="text-xs text-muted">Participantes que pagaram saem do grupo pelo reembolso do pedido, em Vendas.</p>
               </Card>
               <Card className="space-y-3">
-                <details><summary className="cursor-pointer text-lg font-semibold">Editar grupo</summary><div className="mt-3"><GroupForm g={g} /></div></details>
+                <details><summary className="cursor-pointer text-lg font-semibold">Editar grupo</summary><div className="mt-3 space-y-4"><GroupForm g={g} /><ImageUpload kind="grupo" id={g.id} current={imageUrl("grupo", g.id, g.coverKey, g.coverVersion)} label="Foto de capa da turma" /></div></details>
               </Card>
             </>
           )}
         </div>
       </div>
-    </>
+    </SalesTheme>
   );
 }

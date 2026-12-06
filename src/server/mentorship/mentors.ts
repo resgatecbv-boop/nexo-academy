@@ -38,6 +38,7 @@ const profileSchema = z.object({
   minNoticeHours: z.coerce.number().int().min(0).max(168),
   cancelHours: z.coerce.number().int().min(0).max(168),
   meetingUrl: httpsUrl,
+  highlights: z.string().trim().max(1200).optional().transform((v) => (v ? v.split("\n").map((s) => s.trim().slice(0, 240)).filter(Boolean).slice(0, 4) : [])),
 });
 
 function requireMentorRole(ctx: AuthContext) {
