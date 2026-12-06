@@ -48,3 +48,8 @@ export function maskCpf(cpf: string | null | undefined) {
 }
 
 export const BR_STATES = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+
+export function formatCnpj(v: string | null | undefined) {
+  const d = onlyDigits(v ?? "");
+  return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5") : (v ?? "");
+}

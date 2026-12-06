@@ -12,6 +12,8 @@ import { createCommissions, reverseCommissions } from "@/server/marketplace/ledg
 import { resolveAffiliate } from "@/server/marketplace/affiliates";
 import { grantCreditsForOrder, revokeCreditsForOrder } from "@/server/mentorship/bookings";
 import { addMember, removeMembersForOrder } from "@/server/mentorship/groups";
+import { grantLicensesForOrder, revokeLicensesForOrder } from "@/server/corporate/licenses";
+import { orgAccess, assertOrgWide } from "@/server/corporate/orgs";
 
 type Tx = Prisma.TransactionClient;
 const now = () => new Date();
@@ -304,6 +306,63 @@ export async function checkout(ctx: AuthContext, couponCode: string | null, base
   }
 }
 
+// ============================================================ licenças corporativas (compra em lote)
+
+const licenseOrderSchema = z.object({
+  courseId: z.string().min(1, "Escolha o curso."),
+  quantity: z.coerce.number().int().min(1, "Mínimo 1 licença.").max(5000, "Máximo 5.000 licenças por pedido."),
+});
+
+/**
+ * Compra de licenças em lote para uma empresa cliente. O pedido fica vinculado à
+ * empresa; quando o pagamento é confirmado, as licenças entram no saldo dela
+ * (ninguém é matriculado automaticamente: a distribuição é feita pelo portal).
+ */
+export async function buyLicenses(ctx: AuthContext, orgId: string, input: unknown, baseUrl: string) {
+  const s = await orgAccess(ctx, orgId);
+  assertOrgWide(s);
+  if (s.org.status !== "ACTIVE") throw invalid("Empresa cliente inativa.");
+  const d = licenseOrderSchema.parse(input);
+  await rateLimit(`licenses:${ctx.userId}`, 20, 3600_000);
+  const course = await db.course.findFirst({ where: { id: d.courseId, ...sellableCourse(s.org.companyId) }, select: { id: true, title: true, priceCents: true, promoPriceCents: true } });
+  if (!course) throw invalid("Curso indisponível para venda.");
+  const unit = coursePrice(course);
+  const total = unit * d.quantity;
+  let provider: PaymentProvider | null = null;
+  if (total > 0) {
+    try { provider = getPaymentProvider(); }
+    catch (e) { if (e instanceof PaymentConfigError) throw invalid("Os pagamentos on-line ainda não estão configurados nesta plataforma. Fale com a escola."); throw e; }
+  }
+  const user = await db.user.findUniqueOrThrow({ where: { id: ctx.userId }, select: { name: true, email: true } });
+  const title = `${d.quantity} licença${d.quantity > 1 ? "s" : ""}: ${course.title} (${s.org.name})`;
+  const order = await db.order.create({
+    data: {
+      companyId: s.org.companyId, userId: ctx.userId, clientOrgId: orgId, status: "PENDING", subtotalCents: total, discountCents: 0, totalCents: total,
+      provider: provider?.name ?? "free", testMode: provider?.testMode ?? false,
+      buyerName: user.name, buyerEmail: user.email, expiresAt: new Date(Date.now() + ORDER_TTL_MS),
+      items: { create: [{ courseId: course.id, title, unitCents: unit, quantity: d.quantity, discountCents: 0, courseIds: [] }] },
+    },
+  });
+  await audit({ action: "order.created", companyId: s.org.companyId, actorUserId: ctx.userId, entityType: "order", entityId: order.id, metadata: { number: order.number, total, clientOrgId: orgId, licenses: d.quantity }, ip: ctx.ip, userAgent: ctx.userAgent });
+  if (!provider) {
+    await applyPayment("free", { providerPaymentId: `free-${order.id}`, orderId: order.id, status: "APPROVED", statusDetail: "sem cobrança", method: "free", amountCents: 0 });
+    return { orderId: order.id, url: `/pedidos/${order.id}` };
+  }
+  try {
+    const r = await provider.createCheckout({
+      orderId: order.id, number: order.number, totalCents: total, buyer: { name: user.name, email: user.email },
+      items: [{ id: order.id, title, unitCents: total }],
+      returnUrl: `${baseUrl}/pedidos/${order.id}`, notificationUrl: `${baseUrl}/api/pagamentos/webhook/${provider.name}`, expiresAt: order.expiresAt!,
+    });
+    await db.order.update({ where: { id: order.id }, data: { providerRef: r.ref, checkoutUrl: r.url } });
+    return { orderId: order.id, url: r.url };
+  } catch (e) {
+    await db.order.update({ where: { id: order.id }, data: { status: "FAILED" } });
+    console.error("[licenses]", (e as Error).message);
+    throw invalid("Não foi possível iniciar o pagamento agora. Tente novamente em instantes.");
+  }
+}
+
 export async function myOrders(ctx: AuthContext) {
   return db.order.findMany({ where: { userId: ctx.userId, companyId: ctx.companyId ?? undefined }, orderBy: { createdAt: "desc" }, include: { items: true } });
 }
@@ -374,7 +433,8 @@ export async function applyPayment(providerName: string, p: ProviderPayment) {
   });
 }
 
-async function grantAccess(tx: Tx, order: { id: string; companyId: string; userId: string; items: { courseIds: string[]; mentorshipPackageId: string | null; mentorshipGroupId: string | null }[] }) {
+async function grantAccess(tx: Tx, order: { id: string; companyId: string; userId: string; clientOrgId: string | null; items: { courseId: string | null; quantity: number; courseIds: string[]; mentorshipPackageId: string | null; mentorshipGroupId: string | null }[] }) {
+  if (order.clientOrgId) return grantLicensesForOrder(tx, order);
   for (const it of order.items) {
     if (it.mentorshipPackageId) await grantCreditsForOrder(tx, order, it.mentorshipPackageId);
     if (it.mentorshipGroupId) await addMember(tx, it.mentorshipGroupId, order.userId, order.id);
@@ -397,6 +457,7 @@ async function grantAccess(tx: Tx, order: { id: string; companyId: string; userI
 async function revokeAccess(tx: Tx, orderId: string) {
   await revokeCreditsForOrder(tx, orderId);
   await removeMembersForOrder(tx, orderId);
+  await revokeLicensesForOrder(tx, orderId);
   await tx.enrollment.updateMany({ where: { orderId, status: { in: ["ACTIVE", "COMPLETED"] } }, data: { status: "CANCELLED", cancelledAt: now() } });
 }
 

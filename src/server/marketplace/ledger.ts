@@ -29,7 +29,7 @@ export async function createCommissions(tx: Tx, orderId: string) {
     const s = await tx.marketplaceSettings.findUnique({ where: { companyId: order.companyId } });
     return s ?? (await getSettings(order.companyId));
   })();
-  const bases = order.items.map((i) => i.unitCents - i.discountCents);
+  const bases = order.items.map((i) => i.unitCents * i.quantity - i.discountCents);
   const fees = allocateDiscount(bases, Math.min(order.feeCents, bases.reduce((s, v) => s + v, 0)));
   const availableAt = new Date(Date.now() + st.releaseDays * 86_400_000);
   const affiliate = order.affiliate && order.affiliate.affiliateStatus === "APPROVED" ? order.affiliate : null;

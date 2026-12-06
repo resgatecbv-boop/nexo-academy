@@ -108,10 +108,14 @@ describe("prevenção de escalada de privilégios", () => {
     await expect(users.changeUserRole(admin, admin.userId, (await role("student")).id)).rejects.toThrow(/próprio cargo/);
     // gestor empresarial não tem users.assign_role
     await expect(users.changeUserRole(bmCtx, aluno.id, adminRole.id)).rejects.toThrow();
-    // gestor pode criar usuários, mas só com cargos cujas permissões ele possui
-    await expect(users.createUser(bmCtx, { name: "Novo", email: `n-${uid()}@t.com`, roleId: adminRole.id })).rejects.toThrow(/não possui/);
-    await expect(users.createUser(bmCtx, { name: "Colab", email: `c-${uid()}@t.com`, roleId: (await role("employee")).id })).resolves.toBeTruthy();
-    void bm;
+    // gestor empresarial não cadastra usuários da escola (usa o portal da própria empresa)
+    await expect(users.createUser(bmCtx, { name: "Novo", email: `n-${uid()}@t.com`, roleId: (await role("employee")).id })).rejects.toThrow();
+    // quem cria usuários só atribui cargos cujas permissões possui
+    const rec = await db.role.create({ data: { companyId: a.id, key: `rec_${uid()}`, name: "Recrutador", permissions: ["users.read", "users.create", "corporate.self", "learning.self"] } });
+    await db.membership.update({ where: { userId_companyId: { userId: bm.id, companyId: a.id } }, data: { roleId: rec.id } });
+    const recCtx = await contextFor(bm.id, a.id);
+    await expect(users.createUser(recCtx, { name: "Novo", email: `n-${uid()}@t.com`, roleId: adminRole.id })).rejects.toThrow(/não possui/);
+    await expect(users.createUser(recCtx, { name: "Colab", email: `c-${uid()}@t.com`, roleId: (await role("employee")).id })).resolves.toBeTruthy();
   });
 
   it("cargos de sistema e cargos de plataforma são protegidos", async () => {

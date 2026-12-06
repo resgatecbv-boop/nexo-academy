@@ -11,6 +11,7 @@ import { reindexStaleCourses } from "../src/server/ai/knowledge";
 import { sendBookingReminders } from "../src/server/mentorship/bookings";
 import { sendGroupReminders } from "../src/server/mentorship/groups";
 import { releaseCommissions } from "../src/server/marketplace/ledger";
+import { sendComplianceAlerts } from "../src/server/corporate/compliance";
 
 let lastExpire = 0;
 let lastCertCheck = 0;
@@ -28,6 +29,8 @@ async function loop() {
       if (Date.now() - lastCertCheck > 6 * 3600_000) {
         const n = await notifyExpiring();
         if (n) console.log(`[worker] ${n} aviso(s) de certificado vencendo enviados.`);
+        const c = await sendComplianceAlerts();
+        if (c) console.log(`[worker] ${c} aviso(s) da matriz de treinamentos enviados.`);
         lastCertCheck = Date.now();
       }
       if (Date.now() - lastKb > 5 * 60_000) {
@@ -50,5 +53,5 @@ async function loop() {
     }
   }
 }
-console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento e mentorias).");
+console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias e matriz corporativa).");
 void loop();

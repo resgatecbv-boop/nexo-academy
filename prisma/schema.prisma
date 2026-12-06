@@ -88,6 +88,7 @@ model Company {
   marketplaceSettings MarketplaceSettings?
   commissions         Commission[]
   payouts             Payout[]
+  clientOrgs          ClientOrg[]
 }
 
 model Branding {
@@ -155,6 +156,8 @@ model User {
   groupMembers    GroupMember[]
   groupPosts      GroupPost[]
   partners        Partner[]
+  employments     Employee[]
+  orgManagerships OrgManager[]
 
   @@index([status])
   @@index([createdAt])
@@ -428,6 +431,11 @@ model Course {
   coproducers CourseCoproducer[]
   affClicks   AffiliateClick[]
 
+  // Educação corporativa (Etapa 8)
+  requirements JobRoleRequirement[] @relation("ReqCourse")
+  recycleFor   JobRoleRequirement[] @relation("ReqRecycle")
+  orgLicenses  OrgLicense[]
+
   @@unique([companyId, code])
   @@unique([companyId, slug])
   @@index([companyId, status])
@@ -564,6 +572,8 @@ model Enrollment {
   flaggedEvents   Int              @default(0) // inconsistências de progresso detectadas
   orderId         String?
   order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  licenseId       String? // licença corporativa consumida nesta matrícula
+  license         OrgLicense?      @relation(fields: [licenseId], references: [id], onDelete: SetNull)
 
   lessons     LessonProgress[]
   items       ItemProgress[]
@@ -730,10 +740,13 @@ model Order {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  feeCents      Int      @default(0) // tarifas informadas pelo provedor no pagamento aprovado
+  feeCents      Int          @default(0) // tarifas informadas pelo provedor no pagamento aprovado
   affiliateId   String?
-  affiliate     Partner? @relation("OrderAffiliate", fields: [affiliateId], references: [id], onDelete: SetNull)
+  affiliate     Partner?     @relation("OrderAffiliate", fields: [affiliateId], references: [id], onDelete: SetNull)
   affiliateNote String? // motivo quando a indicação foi recusada (ex.: autoindicação)
+  clientOrgId   String? // compra de licenças em lote por empresa cliente
+  clientOrg     ClientOrg?   @relation(fields: [clientOrgId], references: [id], onDelete: SetNull)
+  licenses      OrgLicense[]
 
   items       OrderItem[]
   payments    Payment[]
@@ -760,6 +773,7 @@ model OrderItem {
   unitCents           Int
   discountCents       Int                @default(0)
   courseIds           String[] // cursos liberados por este item (instantâneo da compra)
+  quantity            Int                @default(1) // licenças em compras corporativas
   commissions         Commission[]
 }
 
@@ -1548,4 +1562,161 @@ model Payout {
 
   @@index([companyId, status])
   @@index([partnerId])
+}
+
+// ============================================================ Etapa 8: educação corporativa
+
+enum OrgStatus {
+  ACTIVE
+  INACTIVE
+}
+
+/// Empresa cliente (contratante) atendida pela escola.
+model ClientOrg {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name         String
+  cnpj         String?
+  contactEmail String?
+  status       OrgStatus @default(ACTIVE)
+  alertDays    Int[]     @default([90, 60, 30, 15, 7, 0]) // avisos antes do vencimento
+  warnDays     Int       @default(60) // janela de "próximo do vencimento"
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  units       OrgUnit[]
+  departments OrgDepartment[]
+  jobRoles    OrgJobRole[]
+  employees   Employee[]
+  managers    OrgManager[]
+  licenses    OrgLicense[]
+  orders      Order[]
+
+  @@unique([companyId, name])
+}
+
+model OrgUnit {
+  id          String          @id @default(cuid())
+  orgId       String
+  org         ClientOrg       @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name        String
+  city        String?
+  state       String?         @db.VarChar(2)
+  departments OrgDepartment[]
+  employees   Employee[]
+  managers    OrgManager[]
+
+  @@unique([orgId, name])
+}
+
+model OrgDepartment {
+  id        String       @id @default(cuid())
+  orgId     String
+  org       ClientOrg    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  unitId    String?
+  unit      OrgUnit?     @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  name      String
+  employees Employee[]
+  managers  OrgManager[]
+
+  @@unique([orgId, name])
+}
+
+model OrgJobRole {
+  id           String               @id @default(cuid())
+  orgId        String
+  org          ClientOrg            @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  risks        String? // riscos ocupacionais relacionados
+  requirements JobRoleRequirement[]
+  employees    Employee[]
+
+  @@unique([orgId, name])
+}
+
+/// Linha da matriz de treinamentos: função × curso exigido.
+model JobRoleRequirement {
+  id              String     @id @default(cuid())
+  jobRoleId       String
+  jobRole         OrgJobRole @relation(fields: [jobRoleId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course     @relation("ReqCourse", fields: [courseId], references: [id], onDelete: Restrict)
+  recycleCourseId String? // curso de reciclagem aceito para renovar
+  recycleCourse   Course?    @relation("ReqRecycle", fields: [recycleCourseId], references: [id], onDelete: SetNull)
+  validityMonths  Int? // periodicidade; nulo = validade do certificado do curso
+  normRef         String? // referência normativa (ex.: NR-35 item 35.3.3)
+  notes           String? // carga horária, modalidade permitida, pré-requisitos
+  createdAt       DateTime   @default(now())
+
+  @@unique([jobRoleId, courseId])
+}
+
+model Employee {
+  id           String            @id @default(cuid())
+  orgId        String
+  org          ClientOrg         @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  registration String? // matrícula interna
+  unitId       String?
+  unit         OrgUnit?          @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  departmentId String?
+  department   OrgDepartment?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  jobRoleId    String?
+  jobRole      OrgJobRole?       @relation(fields: [jobRoleId], references: [id], onDelete: SetNull)
+  status       OrgStatus         @default(ACTIVE)
+  createdAt    DateTime          @default(now())
+  alerts       ComplianceAlert[]
+
+  @@unique([orgId, userId])
+  @@index([orgId, status])
+}
+
+/// Responsável da empresa cliente; unidade/setor limitam o que ele vê.
+model OrgManager {
+  id           String         @id @default(cuid())
+  orgId        String
+  org          ClientOrg      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unitId       String?
+  unit         OrgUnit?       @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  departmentId String?
+  department   OrgDepartment? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+
+  @@unique([orgId, userId])
+}
+
+model OrgLicense {
+  id          String       @id @default(cuid())
+  orgId       String
+  org         ClientOrg    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  total       Int
+  used        Int          @default(0)
+  orderId     String?
+  order       Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  note        String? // contrato ou observação quando concedida pela escola
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  enrollments Enrollment[]
+
+  @@index([orgId, courseId])
+}
+
+/// Aviso já enviado (evita repetir o mesmo aviso).
+model ComplianceAlert {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  courseId   String
+  key        String // ex.: "exp:2027-03-01:30" ou "pending"
+  sentAt     DateTime @default(now())
+
+  @@unique([employeeId, courseId, key])
 }

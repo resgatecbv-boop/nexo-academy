@@ -23,7 +23,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           <Table>
             <thead><tr><Th>Item</Th><Th>Preço</Th><Th>Desconto</Th><Th>Valor</Th></tr></thead>
             <tbody>
-              {o.items.map((i) => <tr key={i.id}><Td>{i.title}</Td><Td>{formatCurrency(i.unitCents)}</Td><Td>{i.discountCents ? formatCurrency(i.discountCents) : "—"}</Td><Td>{formatCurrency(i.unitCents - i.discountCents)}</Td></tr>)}
+              {o.items.map((i) => <tr key={i.id}><Td>{i.title}</Td><Td>{i.quantity > 1 ? `${i.quantity} × ${formatCurrency(i.unitCents)}` : formatCurrency(i.unitCents)}</Td><Td>{i.discountCents ? formatCurrency(i.discountCents) : "—"}</Td><Td>{formatCurrency(i.unitCents * i.quantity - i.discountCents)}</Td></tr>)}
             </tbody>
           </Table>
           <Card>

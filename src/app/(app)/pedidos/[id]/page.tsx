@@ -22,7 +22,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_340px]">
         <Card className="space-y-4">
           {o.status === "PAID" && (
-            <Alert tone="success">Pagamento confirmado em {formatDateTime(o.paidAt)}. {courseIds.length === 1 ? "O curso já está liberado." : "Os cursos já estão liberados."}</Alert>
+            <Alert tone="success">Pagamento confirmado em {formatDateTime(o.paidAt)}. {o.clientOrgId ? "As licenças já estão no saldo da empresa." : courseIds.length === 1 ? "O curso já está liberado." : "Os cursos já estão liberados."}</Alert>
           )}
           {o.status === "PENDING" && (
             <>
@@ -32,12 +32,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           )}
           {o.status === "FAILED" && <Alert tone="error">O pagamento não foi aprovado. Você pode tentar novamente com outro meio de pagamento.</Alert>}
           {o.status === "EXPIRED" && <Alert>Este pedido expirou sem pagamento. Monte um novo pedido pelo carrinho.</Alert>}
-          {o.status === "REFUNDED" && <Alert>Este pedido foi reembolsado em {formatDateTime(o.refundedAt)} e o acesso aos cursos foi encerrado.</Alert>}
+          {o.status === "REFUNDED" && <Alert>Este pedido foi reembolsado em {formatDateTime(o.refundedAt)} e {o.clientOrgId ? "as licenças foram revogadas" : "o acesso aos cursos foi encerrado"}.</Alert>}
           <ul className="divide-y divide-line">
             {o.items.map((i) => (
               <li key={i.id} className="flex justify-between gap-3 py-2 text-sm">
-                <span>{i.title}</span>
-                <span>{i.discountCents ? <s className="mr-1 text-muted">{formatCurrency(i.unitCents)}</s> : null}{formatCurrency(i.unitCents - i.discountCents)}</span>
+                <span>{i.title}{i.quantity > 1 && <span className="block text-xs text-muted">{i.quantity} × {formatCurrency(i.unitCents)}</span>}</span>
+                <span>{i.discountCents ? <s className="mr-1 text-muted">{formatCurrency(i.unitCents * i.quantity)}</s> : null}{formatCurrency(i.unitCents * i.quantity - i.discountCents)}</span>
               </li>
             ))}
           </ul>
