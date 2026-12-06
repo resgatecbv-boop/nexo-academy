@@ -1,0 +1,39 @@
+# Referência para implantação em um servidor (VPS) com Docker.
+# Na frente, use um proxy reverso com HTTPS (Caddy, Nginx, Traefik ou o balanceador da nuvem).
+# Copie .env.example para .env.producao e preencha. Nunca use credenciais de teste em produção.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nexo
+      POSTGRES_USER: nexo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U nexo"], interval: 10s, retries: 10 }
+
+  migrate:
+    build: { context: ., target: worker }
+    env_file: .env.producao
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on: { db: { condition: service_healthy } }
+
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    env_file: .env.producao
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [storage:/data/storage]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  worker:
+    build: { context: ., target: worker }
+    restart: unless-stopped
+    env_file: .env.producao
+    volumes: [storage:/data/storage, backups:/data/backups]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+volumes:
+  db:
+  storage:
+  backups:

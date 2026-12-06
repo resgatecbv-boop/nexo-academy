@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { loadSession, SESSION_COOKIE, SESSION_TTL_MS } from "@/lib/auth/session";
 import { buildContext, can, type AuthContext } from "@/lib/rbac/context";
 import type { Permission } from "@/lib/rbac/permissions";
+import { clientIp } from "@/lib/ip";
 
 export async function requestMeta() {
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+  const ip = clientIp(h);
   return { ip, userAgent: h.get("user-agent") };
 }
 

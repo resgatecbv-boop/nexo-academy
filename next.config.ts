@@ -14,8 +14,27 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
+  // Produção em contêiner: servidor Node mínimo (Dockerfile).
+  output: "standalone",
+  async rewrites() {
+    return [
+      { source: "/.well-known/assetlinks.json", destination: "/api/app-links/android" },
+      { source: "/.well-known/apple-app-site-association", destination: "/api/app-links/ios" },
+    ];
+  },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
   },
 };
 

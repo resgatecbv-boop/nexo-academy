@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { logoutAction, switchCompanyAction } from "@/app/actions/auth";
 import { myCompanies } from "@/server/companies";
 import { showPlatformBrand } from "@/server/tenant";
+import { InstallPrompt } from "@/components/pwa";
 import { NAV } from "./nav";
 import { BottomNav, SideNav } from "./shell-nav";
 
@@ -70,7 +71,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {sub.status === "PAST_DUE" ? "A fatura da plataforma está em atraso." : "A assinatura da plataforma está cancelada; novos cadastros estão bloqueados."} <Link href="/painel/meu-plano" className="font-semibold underline">Ver meu plano</Link>
           </div>
         )}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 lg:pb-10 fade-in">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 lg:pb-10 fade-in"><InstallPrompt name={branding?.displayName ?? "Nexo Academy"} />{children}</main>
       </div>
       <BottomNav items={items} />
     </div>

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolvePublicCompany } from "@/server/tenant";
 import { AFF_COOKIE, recordClick } from "@/server/marketplace/affiliates";
+import { clientIp } from "@/lib/ip";
 
 /** Link de afiliado: /a/CODIGO?c=slug-do-curso. Registra o clique e guarda a indicação em cookie. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
   const safeCode = /^[A-Za-z0-9]{4,20}$/.test(code) ? code : "";
   const safeSlug = slug && /^[a-z0-9-]{1,120}$/.test(slug) ? slug : null;
   if (!company || !safeCode) return NextResponse.redirect(new URL("/cursos", req.url));
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null;
+  const ip = clientIp(req.headers);
   const r = await recordClick(company.id, safeCode, safeSlug, ip, req.headers.get("user-agent"));
   const res = NextResponse.redirect(new URL(r.target, req.url));
   if (r.partnerCode) {

@@ -2,7 +2,7 @@
   "name": "nexo-academy",
   "version": "0.1.0",
   "private": true,
-  "description": "Nexo Academy — plataforma de cursos, mentorias e treinamentos (Etapa 1: Fundação)",
+  "description": "Nexo Academy — plataforma de cursos, mentorias e treinamentos",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +12,10 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
     "test": "vitest run",
-    "worker": "tsx --env-file=.env --tsconfig tsconfig.json scripts/worker.ts"
+    "worker": "tsx --env-file=.env --tsconfig tsconfig.json scripts/worker.ts",
+    "verificar:producao": "tsx --tsconfig tsconfig.json scripts/check-config.ts",
+    "backup": "bash scripts/backup.sh",
+    "restaurar": "bash scripts/restore.sh"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

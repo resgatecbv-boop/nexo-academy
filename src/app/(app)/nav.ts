@@ -34,6 +34,7 @@ export const NAV: NavItem[] = [
   { href: "/painel/cargos", label: "Cargos e permissões", icon: "🛡", perm: "roles.read", section: "Administração" },
   { href: "/painel/empresas", label: "Empresas", icon: "🏢", platform: true, section: "Administração" },
   { href: "/painel/planos", label: "Planos SaaS", icon: "📈", platform: true, section: "Administração" },
+  { href: "/painel/producao", label: "Prontidão para produção", icon: "🚦", perm: "platform.owner", section: "Administração" },
   { href: "/painel/meu-plano", label: "Meu plano", icon: "🧾", perm: "company.settings", section: "Administração" },
   { href: "/painel/dominios", label: "Domínios", icon: "🌐", perm: "company.settings", section: "Administração" },
   { href: "/painel/empresa", label: "Configurações", short: "Ajustes", icon: "⚙", perm: "company.settings", section: "Administração" },

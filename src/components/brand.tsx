@@ -1,18 +1,20 @@
 /* eslint-disable @next/next/no-img-element */
+import { headers } from "next/headers";
 import { brandCss, THEME_COOKIE, type BrandColors } from "@/lib/theme";
 import { logoUrl, PLATFORM_BRAND } from "@/server/branding";
 
 type B = BrandColors & { companyId: string; displayName: string; logoKey: string | null; logoVersion: number; defaultTheme: string };
 
 /** Injeta as cores da empresa e aplica o tema padrão dela quando o usuário não escolheu outro. */
-export function BrandStyle({ branding }: { branding: B | null }) {
+export async function BrandStyle({ branding }: { branding: B | null }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const css = brandCss(branding ?? PLATFORM_BRAND);
   const def = branding?.defaultTheme ?? "SYSTEM";
   const script = `(function(){try{var r=document.documentElement;r.dataset.default='${def}';if(!/(?:^|; )${THEME_COOKIE}=/.test(document.cookie)){var d='${def}'==='DARK'||('${def}'==='SYSTEM'&&matchMedia('(prefers-color-scheme: dark)').matches);r.classList.toggle('dark',d);}}catch(e){}})();`;
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <script dangerouslySetInnerHTML={{ __html: script }} />
+      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: script }} />
     </>
   );
 }
