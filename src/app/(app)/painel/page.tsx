@@ -6,6 +6,8 @@ import { AUDIT_LABELS } from "@/lib/audit";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { myLearning } from "@/server/learning";
+import { salesSummary } from "@/server/commerce";
+import { formatCurrency } from "@/lib/format";
 import { ProgressBar, studyTime } from "@/components/progress";
 
 async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof requireAuth>>; full: boolean }) {
@@ -80,10 +82,17 @@ export default async function Dashboard() {
   }
 
   const d = await companyDashboard(ctx);
+  const sales = can(ctx, "finance.read") ? await salesSummary(ctx) : null;
   return (
     <>
       <PageHeader title={`Olá, ${first}!`} description="Visão geral da empresa ativa. Todos os números vêm do banco de dados." />
       <StudentSummary ctx={ctx} full={false} />
+      {sales && (
+        <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Link href="/painel/vendas"><Card className="h-full min-w-0 transition-shadow hover:shadow-md"><p className="text-sm text-muted">Receita (30 dias)</p><p className="mt-2 text-3xl font-bold tracking-tight">{formatCurrency(sales.revenue30)}</p><p className="mt-1 text-xs text-muted">{sales.orders30} pedido(s) pago(s)</p></Card></Link>
+          <Stat label="Aguardando pagamento" value={sales.pending} href="/painel/vendas?status=PENDING" />
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Cursos publicados" value={d.learning.published} hint={`${d.learning.drafts} em rascunho`} href="/painel/cursos" />
         <Stat label="Matrículas ativas" value={d.learning.enrollActive} hint={`${d.learning.enrollNew} nos últimos 30 dias`} />
@@ -131,7 +140,7 @@ export default async function Dashboard() {
           </Card>
         )}
       </div>
-      <p className="mt-6 text-xs text-muted">Indicadores de vendas, certificados e IA serão incluídos quando esses módulos forem implantados (Etapas 3 a 5).</p>
+      <p className="mt-6 text-xs text-muted">Indicadores de certificados e IA serão incluídos quando esses módulos forem implantados (Etapas 4 e 5).</p>
     </>
   );
 }

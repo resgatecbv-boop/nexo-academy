@@ -10,7 +10,7 @@ import { pipeline } from "node:stream/promises";
  * temporários (src/lib/signed-url.ts). Para produção em várias instâncias,
  * trocar por um driver S3 compatível com a mesma interface.
  */
-const root = () => path.resolve(process.env.STORAGE_DIR ?? "./storage");
+const root = () => path.resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR ?? "./storage");
 
 export function storagePath(key: string) {
   if (!/^[a-zA-Z0-9/_.-]+$/.test(key) || key.includes("..")) throw new Error("Chave de arquivo inválida.");

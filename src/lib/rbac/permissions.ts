@@ -21,7 +21,7 @@ export const PERMISSIONS = {
   "company.branding": "Alterar a identidade visual",
   "audit.read": "Consultar a auditoria",
 
-  // Reservadas para as próximas etapas (já atribuíveis a cargos)
+  // Educacional, comercial e próximas etapas
   "courses.read": "Ver cursos",
   "courses.manage_own": "Gerenciar os próprios cursos",
   "courses.manage_all": "Gerenciar todos os cursos da empresa",
@@ -29,9 +29,10 @@ export const PERMISSIONS = {
   "enrollments.manage": "Matricular e cancelar matrículas de alunos",
   "students.read_own": "Acompanhar os alunos dos próprios cursos",
   "students.read_all": "Acompanhar todos os alunos da empresa",
-  "sales.read_own": "Ver as próprias vendas e comissões (Etapas 3 e 7)",
-  "finance.read": "Ver relatórios financeiros (Etapa 3)",
-  "finance.manage": "Gerenciar reembolsos e repasses (Etapas 3 e 7)",
+  "sales.manage": "Gerenciar vitrine, combos e cupons",
+  "sales.read_own": "Ver as vendas dos próprios cursos",
+  "finance.read": "Ver pedidos, pagamentos e relatórios de vendas",
+  "finance.manage": "Reembolsar e cancelar pedidos",
   "mentorships.manage_own": "Gerenciar a própria agenda de mentorias (Etapa 6)",
   "affiliate.self": "Painel de afiliado (Etapa 7)",
   "corporate.manage": "Gerenciar colaboradores e matriz de treinamentos (Etapa 8)",
@@ -91,7 +92,7 @@ export const SYSTEM_ROLES: SystemRoleDef[] = [
     permissions: ["dashboard.view", "users.read", "courses.read", "courses.manage_all", "categories.manage", "enrollments.manage", "students.read_all", "students.read_own", "learning.self"] },
   { key: "finance_manager", name: "Gestor financeiro", scope: "COMPANY",
     description: "Acompanha vendas, recebíveis, reembolsos e repasses.",
-    permissions: ["dashboard.view", "users.read", "finance.read", "finance.manage", "learning.self"] },
+    permissions: ["dashboard.view", "users.read", "sales.manage", "finance.read", "finance.manage", "learning.self"] },
   { key: "teacher", name: "Professor", scope: "COMPANY",
     description: "Acessa apenas os cursos e alunos sob sua responsabilidade.",
     permissions: ["courses.manage_own", "students.read_own", "sales.read_own", "learning.self"] },

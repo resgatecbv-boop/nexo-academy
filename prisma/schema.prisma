@@ -71,6 +71,10 @@ model Company {
   courses     Course[]
   assets      MediaAsset[]
   enrollments Enrollment[]
+  combos      Combo[]
+  coupons     Coupon[]
+  carts       CartItem[]
+  orders      Order[]
 }
 
 model Branding {
@@ -123,6 +127,8 @@ model User {
   instructing    CourseInstructor[]
   uploadedAssets MediaAsset[]
   enrollments    Enrollment[]
+  cartItems      CartItem[]
+  orders         Order[]
 
   @@index([status])
   @@index([createdAt])
@@ -378,6 +384,9 @@ model Course {
   modules     Module[]
   lessons     Lesson[]
   enrollments Enrollment[]
+  comboItems  ComboCourse[]
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
 
   @@unique([companyId, code])
   @@unique([companyId, slug])
@@ -471,7 +480,7 @@ model MediaAsset {
   error           String?
   conversionNotes String? // limitações informadas ao professor
   lockedAt        DateTime? // processamento em andamento (fila)
-  attempts        Int       @default(0)
+  attempts        Int         @default(0)
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -513,6 +522,8 @@ model Enrollment {
   progressPercent Int              @default(0)
   secondsStudied  Int              @default(0)
   flaggedEvents   Int              @default(0) // inconsistências de progresso detectadas
+  orderId         String?
+  order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
 
   lessons LessonProgress[]
   items   ItemProgress[]
@@ -552,4 +563,183 @@ model ItemProgress {
   updatedAt       DateTime   @updatedAt
 
   @@unique([enrollmentId, itemId])
+}
+
+// ============================================================ Etapa 3 — comercialização
+
+enum ComboStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model Combo {
+  id          String      @id @default(cuid())
+  companyId   String
+  company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title       String
+  slug        String
+  description String?
+  priceCents  Int
+  status      ComboStatus @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  courses    ComboCourse[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([companyId, slug])
+}
+
+model ComboCourse {
+  comboId  String
+  combo    Combo  @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([comboId, courseId])
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+model Coupon {
+  id               String     @id @default(cuid())
+  companyId        String
+  company          Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  code             String // sempre em maiúsculas
+  type             CouponType
+  value            Int // PERCENT: 1–100; FIXED: centavos
+  minSubtotalCents Int        @default(0)
+  maxUses          Int?
+  usedCount        Int        @default(0)
+  validFrom        DateTime?
+  validUntil       DateTime?
+  active           Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+
+  orders Order[]
+
+  @@unique([companyId, code])
+}
+
+/**
+ * Carrinho do usuário logado, por empresa. Ou curso, ou combo.
+ */
+model CartItem {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId  String?
+  course    Course?  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  comboId   String?
+  combo     Combo?   @relation(fields: [comboId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, companyId, courseId])
+  @@unique([userId, companyId, comboId])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  number        Int         @default(autoincrement())
+  companyId     String
+  company       Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status        OrderStatus @default(PENDING)
+  subtotalCents Int
+  discountCents Int         @default(0)
+  totalCents    Int
+  couponId      String?
+  coupon        Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponCode    String?
+  provider      String // mercadopago | simulador | free
+  providerRef   String? // id da preferência/checkout no provedor
+  checkoutUrl   String?
+  testMode      Boolean     @default(true)
+  buyerName     String
+  buyerEmail    String
+  paidAt        DateTime?
+  refundedAt    DateTime?
+  cancelledAt   DateTime?
+  expiresAt     DateTime?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  items       OrderItem[]
+  payments    Payment[]
+  enrollments Enrollment[]
+
+  @@index([companyId, status, createdAt])
+  @@index([userId])
+}
+
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courseId      String?
+  course        Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  comboId       String?
+  combo         Combo?   @relation(fields: [comboId], references: [id], onDelete: SetNull)
+  title         String
+  unitCents     Int
+  discountCents Int      @default(0)
+  courseIds     String[] // cursos liberados por este item (instantâneo da compra)
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+  REFUNDED
+  CHARGED_BACK
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider          String
+  providerPaymentId String
+  method            String? // pix, credit_card, debit_card, ticket...
+  status            PaymentStatus
+  statusDetail      String?
+  amountCents       Int
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@unique([provider, providerPaymentId])
+}
+
+/**
+ * Registro de webhooks recebidos: garante processamento idempotente.
+ */
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventKey    String
+  payload     Json
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  attempts    Int       @default(0)
+  error       String?
+
+  @@unique([provider, eventKey])
 }

@@ -16,7 +16,7 @@ export default async function CatalogPage() {
   const rows = await catalog(ctx);
   return (
     <>
-      <PageHeader title="Catálogo" description="Cursos publicados pela empresa. Cursos gratuitos podem ser iniciados agora." />
+      <PageHeader title="Catálogo" description="Cursos publicados pela empresa. Os gratuitos podem ser iniciados agora; os pagos são comprados pela página do curso." />
       {rows.length === 0 ? <EmptyState title="Nenhum curso publicado">Quando a empresa publicar cursos, eles aparecerão aqui.</EmptyState> : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rows.map((c) => {
@@ -37,7 +37,7 @@ export default async function CatalogPage() {
                   </span>
                   {c.enrolled ? <Link href={`/aprender/${c.id}`} className="text-sm font-semibold text-brand hover:underline">Ir para o curso →</Link>
                     : !c.open ? <span className="text-sm text-muted">Matrículas encerradas</span>
-                    : price ? <span className="text-right text-xs text-muted">Compra on-line disponível<br />na etapa de comercialização</span>
+                    : price ? <Link href={`/cursos/${c.slug}`} className="text-sm font-semibold text-brand hover:underline">Ver curso e comprar →</Link>
                     : <EnrollButton courseId={c.id} />}
                 </div>
               </Card>

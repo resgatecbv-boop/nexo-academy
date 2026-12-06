@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <LoginForm next={sp.next} />
       <div className="mt-6 flex flex-col gap-2 text-center text-sm">
         <Link href="/recuperar-senha" className="text-brand hover:underline">Esqueci minha senha</Link>
-        <span className="text-muted">Ainda não tem conta? <Link href="/cadastro" className="font-semibold text-brand hover:underline">Cadastre-se</Link></span>
+        <span className="text-muted">Ainda não tem conta? <Link href={sp.next ? `/cadastro?next=${encodeURIComponent(sp.next)}` : "/cadastro"} className="font-semibold text-brand hover:underline">Cadastre-se</Link></span>
       </div>
     </AuthCard>
   );

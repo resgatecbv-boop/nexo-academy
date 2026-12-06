@@ -3,10 +3,14 @@ import { headers } from "next/headers";
 import { resolvePublicCompany } from "@/server/tenant";
 import { BrandLogo, BrandStyle, PlatformMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getAuth } from "@/lib/auth/current";
+import { cartCount } from "@/server/commerce";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const company = await resolvePublicCompany((await headers()).get("host"));
   const b = company?.branding ?? null;
+  const ctx = await getAuth();
+  const cart = ctx ? await cartCount(ctx) : 0;
   return (
     <div className="flex min-h-dvh flex-col">
       <BrandStyle branding={b} />
@@ -14,9 +18,19 @@ export default async function PublicLayout({ children }: { children: React.React
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link href="/" aria-label="Página inicial"><BrandLogo branding={b} /></Link>
           <nav className="flex items-center gap-1 text-sm">
+            <Link href="/cursos" className="rounded-lg px-3 py-2 font-medium hover:bg-surface-2">Cursos</Link>
             <ThemeToggle />
-            <Link href="/entrar" className="rounded-lg px-3 py-2 font-medium hover:bg-surface-2">Entrar</Link>
-            <Link href="/cadastro" className="hidden rounded-lg bg-brand px-3 py-2 font-semibold text-brand-fg hover:bg-brand-strong sm:inline-block">Criar conta</Link>
+            {ctx ? (
+              <>
+                <Link href="/carrinho" className="rounded-lg px-3 py-2 font-medium hover:bg-surface-2" aria-label={`Carrinho com ${cart} item(ns)`}>Carrinho{cart ? <span className="ml-1 rounded-full bg-brand px-1.5 text-xs text-brand-fg">{cart}</span> : null}</Link>
+                <Link href="/painel" className="rounded-lg bg-brand px-3 py-2 font-semibold text-brand-fg hover:bg-brand-strong">Meu painel</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/entrar" className="rounded-lg px-3 py-2 font-medium hover:bg-surface-2">Entrar</Link>
+                <Link href="/cadastro" className="hidden rounded-lg bg-brand px-3 py-2 font-semibold text-brand-fg hover:bg-brand-strong sm:inline-block">Criar conta</Link>
+              </>
+            )}
           </nav>
         </div>
       </header>

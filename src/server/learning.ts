@@ -33,7 +33,7 @@ export async function selfEnroll(ctx: AuthContext, courseId: string) {
   const now = new Date();
   if ((course.publishAt && course.publishAt > now) || (course.closeAt && course.closeAt < now)) throw invalid("As matrículas deste curso não estão abertas.");
   const price = course.promoPriceCents ?? course.priceCents;
-  if (price > 0) throw invalid("Este curso é pago. A compra on-line será liberada na etapa de comercialização.");
+  if (price > 0) throw invalid("Este curso é pago: finalize a compra pela página do curso.");
   return upsertEnrollment(ctx, course, ctx.userId, "SELF");
 }
 

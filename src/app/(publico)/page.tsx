@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { resolvePublicCompany } from "@/server/tenant";
 import { ButtonLink } from "@/components/ui";
@@ -26,7 +27,7 @@ export default async function Home() {
               </>
             )}
           </div>
-          <p className="mt-6 text-sm text-muted">O catálogo de cursos será publicado aqui assim que os primeiros cursos forem cadastrados.</p>
+          <p className="mt-6"><Link href="/cursos" className="font-semibold text-brand hover:underline">Ver todos os cursos →</Link></p>
         </div>
         <div className="hidden lg:block" aria-hidden>
           <div className="grid grid-cols-2 gap-4">
