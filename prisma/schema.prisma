@@ -84,6 +84,10 @@ model Company {
   coupons             Coupon[]
   carts               CartItem[]
   orders              Order[]
+  partners            Partner[]
+  marketplaceSettings MarketplaceSettings?
+  commissions         Commission[]
+  payouts             Payout[]
 }
 
 model Branding {
@@ -150,6 +154,7 @@ model User {
   mentorGoals     MentorshipGoal[]      @relation("GoalStudent")
   groupMembers    GroupMember[]
   groupPosts      GroupPost[]
+  partners        Partner[]
 
   @@index([status])
   @@index([createdAt])
@@ -415,6 +420,13 @@ model Course {
   knowledge       KnowledgeChunk[]
   aiConversations AiConversation[]
   kbIndexedAt     DateTime? // última indexação da base de conhecimento
+
+  // Marketplace (Etapa 7)
+  sellerId    String? // parceiro vendedor/produtor dono comercial do curso (nulo = produto da própria escola)
+  seller      Partner?           @relation("PartnerCourses", fields: [sellerId], references: [id], onDelete: SetNull)
+  affiliateBp Int? // comissão de afiliado em pontos-base (500 = 5%); nulo = não liberado para afiliados
+  coproducers CourseCoproducer[]
+  affClicks   AffiliateClick[]
 
   @@unique([companyId, code])
   @@unique([companyId, slug])
@@ -718,9 +730,15 @@ model Order {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
+  feeCents      Int      @default(0) // tarifas informadas pelo provedor no pagamento aprovado
+  affiliateId   String?
+  affiliate     Partner? @relation("OrderAffiliate", fields: [affiliateId], references: [id], onDelete: SetNull)
+  affiliateNote String? // motivo quando a indicação foi recusada (ex.: autoindicação)
+
   items       OrderItem[]
   payments    Payment[]
   enrollments Enrollment[]
+  commissions Commission[]
 
   @@index([companyId, status, createdAt])
   @@index([userId])
@@ -742,6 +760,7 @@ model OrderItem {
   unitCents           Int
   discountCents       Int                @default(0)
   courseIds           String[] // cursos liberados por este item (instantâneo da compra)
+  commissions         Commission[]
 }
 
 enum PaymentStatus {
@@ -1363,4 +1382,170 @@ model GroupPost {
   createdAt DateTime        @default(now())
 
   @@index([groupId, createdAt])
+}
+
+// ============================================================ Etapa 7: marketplace
+
+enum PartnerStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  REJECTED
+}
+
+enum PayoutAccountStatus {
+  NOT_CONNECTED
+  PENDING
+  ACTIVE
+}
+
+/// Parceiro comercial: vendedor/produtor e/ou afiliado. Uma conta de recebimento por parceiro, no provedor.
+model Partner {
+  id              String              @id @default(cuid())
+  companyId       String
+  company         Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tradeName       String
+  documentType    String // CPF | CNPJ
+  documentEnc     String // documento cifrado (AES-256-GCM); exibido mascarado
+  documentLast4   String
+  phone           String?
+  area            String?
+  bio             String?
+  sellerStatus    PartnerStatus?
+  sellerShareBp   Int? // participação do vendedor sobrescrita (nulo = regra padrão da empresa)
+  affiliateStatus PartnerStatus?
+  affiliateCode   String?
+  statusNote      String?
+  payoutProvider  String?
+  payoutAccountId String? // identificador da conta/subconta no provedor (nunca dados bancários ou de cartão)
+  payoutStatus    PayoutAccountStatus @default(NOT_CONNECTED)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  courses         Course[]           @relation("PartnerCourses")
+  coproductions   CourseCoproducer[]
+  affiliateOrders Order[]            @relation("OrderAffiliate")
+  clicks          AffiliateClick[]
+  commissions     Commission[]
+  payouts         Payout[]
+
+  @@unique([companyId, userId])
+  @@unique([companyId, affiliateCode])
+}
+
+model CourseCoproducer {
+  id        String  @id @default(cuid())
+  courseId  String
+  course    Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  partnerId String
+  partner   Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  shareBp   Int // percentual da parte do vendedor destinado ao coprodutor
+
+  @@unique([courseId, partnerId])
+}
+
+enum FeePolicy {
+  PROPORTIONAL
+  PLATFORM
+  SELLER
+}
+
+model MarketplaceSettings {
+  id                  String    @id @default(cuid())
+  companyId           String    @unique
+  company             Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  platformShareBp     Int       @default(1500)
+  feePolicy           FeePolicy @default(PROPORTIONAL)
+  releaseDays         Int       @default(14)
+  affiliateCookieDays Int       @default(30)
+  minPayoutCents      Int       @default(5000)
+  sellersEnabled      Boolean   @default(false)
+  affiliatesEnabled   Boolean   @default(false)
+  updatedAt           DateTime  @updatedAt
+}
+
+model AffiliateClick {
+  id          String   @id @default(cuid())
+  partnerId   String
+  partner     Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  courseId    String?
+  course      Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  visitorHash String // HMAC de IP + navegador + dia (sem guardar IP)
+  createdAt   DateTime @default(now())
+
+  @@index([partnerId, createdAt])
+  @@index([partnerId, visitorHash, createdAt])
+}
+
+enum CommissionRole {
+  SELLER
+  COPRODUCER
+  AFFILIATE
+  PLATFORM
+}
+
+enum CommissionStatus {
+  PENDING
+  AVAILABLE
+  PAID
+  REVERSED
+}
+
+model Commission {
+  id          String           @id @default(cuid())
+  companyId   String
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  orderId     String
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItemId String?
+  orderItem   OrderItem?       @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  role        CommissionRole
+  partnerId   String?
+  partner     Partner?         @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  baseCents   Int // valor do item após desconto
+  feeCents    Int              @default(0) // parte das tarifas atribuída a este lançamento
+  shareBp     Int
+  amountCents Int // pode ser negativo (ajuste de estorno após repasse)
+  status      CommissionStatus @default(PENDING)
+  availableAt DateTime
+  adjustsId   String? // lançamento original que este ajuste compensa
+  payoutId    String?
+  payout      Payout?          @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+  reversedAt  DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([companyId, role, status])
+  @@index([partnerId, status])
+  @@index([orderId])
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PROCESSING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+model Payout {
+  id            String       @id @default(cuid())
+  companyId     String
+  company       Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  partnerId     String
+  partner       Partner      @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  amountCents   Int
+  status        PayoutStatus @default(REQUESTED)
+  method        String? // provider | manual
+  provider      String?
+  transferRef   String? // identificador da transferência no provedor ou comprovante informado
+  failureReason String?
+  requestedAt   DateTime     @default(now())
+  processedAt   DateTime?
+  processedById String?
+  entries       Commission[]
+
+  @@index([companyId, status])
+  @@index([partnerId])
 }

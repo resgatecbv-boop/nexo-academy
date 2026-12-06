@@ -52,7 +52,7 @@ export class MercadoPagoProvider implements PaymentProvider {
 
   async fetchPayment(id: string): Promise<ProviderPayment> {
     if (!/^\d{1,30}$/.test(id)) throw new Error("Identificador de pagamento inválido.");
-    const p = await this.call<{ id: number; status: string; status_detail?: string; payment_method_id?: string; payment_type_id?: string; transaction_amount: number; external_reference?: string }>(`/v1/payments/${id}`);
+    const p = await this.call<{ id: number; status: string; status_detail?: string; payment_method_id?: string; payment_type_id?: string; transaction_amount: number; external_reference?: string; fee_details?: { amount: number; fee_payer?: string }[] }>(`/v1/payments/${id}`);
     return {
       providerPaymentId: String(p.id),
       orderId: p.external_reference ?? null,
@@ -60,6 +60,8 @@ export class MercadoPagoProvider implements PaymentProvider {
       statusDetail: p.status_detail ?? null,
       method: p.payment_method_id === "pix" ? "pix" : p.payment_type_id ?? p.payment_method_id ?? null,
       amountCents: Math.round(p.transaction_amount * 100),
+      // Tarifas pagas pelo recebedor (fee_payer = collector), conforme o detalhamento do provedor.
+      feeCents: Math.round((p.fee_details ?? []).filter((f) => !f.fee_payer || f.fee_payer === "collector").reduce((s, f) => s + f.amount, 0) * 100),
     };
   }
 

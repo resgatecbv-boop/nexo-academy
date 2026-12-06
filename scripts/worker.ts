@@ -10,6 +10,7 @@ import { notifyExpiring } from "../src/server/certificates";
 import { reindexStaleCourses } from "../src/server/ai/knowledge";
 import { sendBookingReminders } from "../src/server/mentorship/bookings";
 import { sendGroupReminders } from "../src/server/mentorship/groups";
+import { releaseCommissions } from "../src/server/marketplace/ledger";
 
 let lastExpire = 0;
 let lastCertCheck = 0;
@@ -37,6 +38,8 @@ async function loop() {
       if (Date.now() - lastReminders > 5 * 60_000) {
         const n = (await sendBookingReminders()) + (await sendGroupReminders());
         if (n) console.log(`[worker] ${n} lembrete(s) de mentoria enviados.`);
+        const r = await releaseCommissions();
+        if (r) console.log(`[worker] ${r} comissão(ões) liberada(s) para repasse.`);
         lastReminders = Date.now();
       }
       const n = await processPendingAssets(3);

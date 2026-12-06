@@ -7,6 +7,9 @@ import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { getPaymentProvider, PaymentConfigError, providerByName, type PaymentProvider, type ProviderPayment } from "@/lib/payments";
 import { rateLimit } from "@/lib/ratelimit";
 import { slugify } from "@/server/courses";
+import { allocateDiscount } from "@/lib/money";
+import { createCommissions, reverseCommissions } from "@/server/marketplace/ledger";
+import { resolveAffiliate } from "@/server/marketplace/affiliates";
 import { grantCreditsForOrder, revokeCreditsForOrder } from "@/server/mentorship/bookings";
 import { addMember, removeMembersForOrder } from "@/server/mentorship/groups";
 
@@ -225,16 +228,7 @@ async function resolveCoupon(companyId: string, code: string | null | undefined,
 }
 
 /** Distribui o desconto entre os itens, proporcionalmente; a soma bate exatamente. */
-export function allocateDiscount(prices: number[], discount: number) {
-  const total = prices.reduce((s, p) => s + p, 0);
-  if (!total || !discount) return prices.map(() => 0);
-  const out = prices.map((p) => Math.floor((p * discount) / total));
-  let rest = discount - out.reduce((s, v) => s + v, 0);
-  for (let i = 0; rest > 0 && i < out.length; i = (i + 1) % out.length) {
-    if (out[i] < prices[i]) { out[i]++; rest--; }
-  }
-  return out;
-}
+export { allocateDiscount };
 
 export async function cartView(ctx: AuthContext, couponCode?: string | null) {
   const lines = await cartLines(ctx);
@@ -255,7 +249,7 @@ export async function cartView(ctx: AuthContext, couponCode?: string | null) {
 
 const ORDER_TTL_MS = 3 * 24 * 3600_000;
 
-export async function checkout(ctx: AuthContext, couponCode: string | null, baseUrl: string) {
+export async function checkout(ctx: AuthContext, couponCode: string | null, baseUrl: string, affiliateCode?: string | null) {
   const companyId = buyer(ctx);
   await rateLimit(`checkout:${ctx.userId}`, 10, 3600_000);
   const lines = await cartLines(ctx);
@@ -274,12 +268,14 @@ export async function checkout(ctx: AuthContext, couponCode: string | null, base
     catch (e) { if (e instanceof PaymentConfigError) throw invalid("Os pagamentos on-line ainda não estão configurados nesta plataforma. Fale com a escola."); throw e; }
   }
   const user = await db.user.findUniqueOrThrow({ where: { id: ctx.userId }, select: { name: true, email: true } });
+  const aff = await resolveAffiliate(companyId, affiliateCode ?? null, ctx.userId);
   const order = await db.order.create({
     data: {
       companyId, userId: ctx.userId, status: "PENDING", subtotalCents: subtotal, discountCents: discount, totalCents: total,
       couponId: c?.coupon.id ?? null, couponCode: c?.coupon.code ?? null,
       provider: provider?.name ?? "free", testMode: provider?.testMode ?? false,
       buyerName: user.name, buyerEmail: user.email, expiresAt: new Date(Date.now() + ORDER_TTL_MS),
+      affiliateId: aff.partnerId, affiliateNote: aff.note,
       items: { create: lines.map((l, i) => ({ courseId: l.courseId, comboId: l.comboId, mentorshipPackageId: l.packageId, mentorshipGroupId: l.groupId, title: l.title, unitCents: l.unitCents, discountCents: shares[i], courseIds: l.courseIds })) },
     },
     include: { items: true },
@@ -355,9 +351,10 @@ export async function applyPayment(providerName: string, p: ProviderPayment) {
         await audit({ ...base, action: "payment.amount_mismatch", metadata: { paid: p.amountCents, expected: order.totalCents, paymentId: p.providerPaymentId } }, tx);
         return { status: order.status, mismatch: true };
       }
-      await tx.order.update({ where: { id: order.id }, data: { status: "PAID", paidAt: now() } });
+      await tx.order.update({ where: { id: order.id }, data: { status: "PAID", paidAt: now(), feeCents: Math.max(0, p.feeCents ?? 0) } });
       if (order.couponId) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { increment: 1 } } });
       await grantAccess(tx, order);
+      await createCommissions(tx, order.id);
       await audit({ ...base, action: "order.paid", actorUserId: order.userId, metadata: { number: order.number, total: order.totalCents, method: p.method } }, tx);
       return { status: "PAID" };
     }
@@ -365,6 +362,7 @@ export async function applyPayment(providerName: string, p: ProviderPayment) {
       if (order.status !== "PAID") return { status: order.status };
       await tx.order.update({ where: { id: order.id }, data: { status: "REFUNDED", refundedAt: now() } });
       await revokeAccess(tx, order.id);
+      await reverseCommissions(tx, order.id);
       await audit({ ...base, action: p.status === "CHARGED_BACK" ? "order.charged_back" : "order.refunded", metadata: { number: order.number } }, tx);
       return { status: "REFUNDED" };
     }

@@ -95,7 +95,7 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "error" | "
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
       <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
     </div>
   );

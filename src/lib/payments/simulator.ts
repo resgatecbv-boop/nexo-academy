@@ -34,10 +34,10 @@ export class SimulatorProvider implements PaymentProvider {
   async parseWebhook(req: { headers: Headers; body: string }): Promise<WebhookParse> {
     const sig = req.headers.get("x-sim-signature") ?? "";
     if (!sig || !safeEqual(SimulatorProvider.sign(req.body), sig)) return { ok: false, reason: "Assinatura inválida." };
-    const b = JSON.parse(req.body) as { eventId: string; paymentId: string; orderId: string; status: PaymentStatusCode; method: string; amountCents: number };
+    const b = JSON.parse(req.body) as { eventId: string; paymentId: string; orderId: string; status: PaymentStatusCode; method: string; amountCents: number; feeCents?: number };
     return {
       ok: true, eventKey: b.eventId,
-      payment: { providerPaymentId: b.paymentId, orderId: b.orderId, status: b.status, statusDetail: "simulado", method: b.method, amountCents: b.amountCents },
+      payment: { providerPaymentId: b.paymentId, orderId: b.orderId, status: b.status, statusDetail: "simulado", method: b.method, amountCents: b.amountCents, feeCents: b.feeCents ?? 0 },
     };
   }
 

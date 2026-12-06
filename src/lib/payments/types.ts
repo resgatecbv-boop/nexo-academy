@@ -18,6 +18,8 @@ export type ProviderPayment = {
   statusDetail: string | null;
   method: string | null;
   amountCents: number;
+  /** Tarifas cobradas pelo provedor neste pagamento, quando ele informa. */
+  feeCents?: number;
 };
 
 export type WebhookParse =

@@ -1,5 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { AFF_COOKIE } from "@/server/marketplace/affiliates";
+
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { toActionState, type ActionState } from "@/lib/errors";
@@ -45,7 +48,8 @@ export async function checkoutAction(_: ActionState, fd: FormData): Promise<Acti
   let url: string;
   try {
     const ctx = await requireAuth();
-    url = (await commerce.checkout(ctx, str(fd, "coupon") || null, baseUrl())).url;
+    const aff = (await cookies()).get(AFF_COOKIE)?.value ?? null;
+    url = (await commerce.checkout(ctx, str(fd, "coupon") || null, baseUrl(), aff)).url;
   } catch (e) { return toActionState(e); }
   redirect(url);
 }
