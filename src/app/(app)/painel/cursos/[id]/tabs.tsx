@@ -12,6 +12,7 @@ export function CourseTabs({ courseId }: { courseId: string }) {
   const tabs = [
     { href: base, label: "Dados do curso", match: (p: string) => p === base },
     { href: `${base}/conteudo`, label: "Módulos e aulas", match: (p: string) => p.startsWith(`${base}/conteudo`) || p.startsWith(`${base}/aulas`) },
+    { href: `${base}/avaliacoes`, label: "Avaliações", match: (p: string) => p.startsWith(`${base}/avaliacoes`) },
     { href: `${base}/alunos`, label: "Alunos", match: (p: string) => p.startsWith(`${base}/alunos`) },
   ];
   return (

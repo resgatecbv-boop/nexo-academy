@@ -54,6 +54,7 @@ export const courseSchema = z.object({
   minAttendance: intOpt(0, 100),
   requiresPractical: z.string().optional().transform((v) => v === "on"),
   certificateEnabled: z.string().optional().transform((v) => v === "on"),
+  certificateValidityMonths: intOpt(1, 240),
   isTemplate: z.string().optional().transform((v) => v === "on"),
 }).refine((d) => d.promoPrice === null || d.price === null || d.promoPrice < d.price, { path: ["promoPrice"], message: "O preço promocional deve ser menor que o preço." })
   .refine((d) => !d.publishAt || !d.closeAt || d.closeAt > d.publishAt, { path: ["closeAt"], message: "O encerramento deve ser depois da publicação." });
@@ -81,7 +82,7 @@ function toData(d: z.infer<typeof courseSchema>) {
     workloadMinutes: Math.round(d.workloadHours * 60), modality: d.modality, level: d.level,
     introVideoUrl: d.introVideoUrl, priceCents: d.price ?? 0, promoPriceCents: d.promoPrice, accessDays: d.accessDays,
     publishAt: d.publishAt, closeAt: d.closeAt, minGrade: d.minGrade, minAttendance: d.minAttendance,
-    requiresPractical: d.requiresPractical, certificateEnabled: d.certificateEnabled, isTemplate: d.isTemplate,
+    requiresPractical: d.requiresPractical, certificateEnabled: d.certificateEnabled, certificateValidityMonths: d.certificateValidityMonths, isTemplate: d.isTemplate,
   };
 }
 

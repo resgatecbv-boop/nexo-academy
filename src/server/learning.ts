@@ -6,6 +6,7 @@ import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, canViewCourseStudents } from "@/server/course-access";
 import { emailSchema } from "@/server/validation";
+import { refreshCompletion } from "@/server/completion";
 
 // ============================================================ matrículas
 
@@ -67,7 +68,12 @@ export async function listCourseStudents(ctx: AuthContext, courseId: string) {
   if (!canViewCourseStudents(ctx, course)) throw forbidden();
   return db.enrollment.findMany({
     where: { courseId }, orderBy: { enrolledAt: "desc" },
-    include: { user: { select: { id: true, name: true, email: true } } },
+    include: {
+      user: { select: { id: true, name: true, email: true } },
+      attempts: { where: { status: { not: "IN_PROGRESS" } }, select: { score: true, passed: true, exam: { select: { kind: true } } } },
+      practicals: { orderBy: { assessedAt: "desc" }, take: 1, include: { evaluator: { select: { name: true } } } },
+      certificate: { select: { code: true, status: true } },
+    },
   });
 }
 
@@ -295,17 +301,13 @@ async function maybeCompleteLesson(enrollmentId: string, lessonId: string) {
 }
 
 export async function recomputeEnrollment(enrollmentId: string) {
-  const e = await db.enrollment.findUniqueOrThrow({ where: { id: enrollmentId }, include: { course: { select: { requiresPractical: true, minGrade: true } } } });
+  const e = await db.enrollment.findUniqueOrThrow({ where: { id: enrollmentId }, select: { courseId: true } });
   const total = await db.lesson.count({ where: { courseId: e.courseId } });
   const done = await db.lessonProgress.count({ where: { enrollmentId, status: "COMPLETED", lesson: { courseId: e.courseId } } });
   const percent = total ? Math.floor((done / total) * 100) : 0;
-  // Conclusão do conteúdo. Requisitos de certificação (prova, prática) são verificados na Etapa 4.
-  const completeNow = percent === 100 && e.status === "ACTIVE";
-  await db.enrollment.update({
-    where: { id: enrollmentId },
-    data: { progressPercent: percent, ...(completeNow ? { status: "COMPLETED", completedAt: new Date() } : {}) },
-  });
-  if (completeNow) await audit({ action: "enrollment.completed", companyId: e.companyId, actorUserId: e.userId, entityType: "enrollment", entityId: e.id });
+  await db.enrollment.update({ where: { id: enrollmentId }, data: { progressPercent: percent } });
+  // Conclusão = conteúdo 100% + provas finais aprovadas + avaliação prática (quando exigida).
+  await refreshCompletion(enrollmentId);
 }
 
 // ============================================================ painel do aluno
@@ -327,6 +329,8 @@ export async function myLearning(ctx: AuthContext) {
     secondsStudied: list.reduce((s, r) => s + r.secondsStudied, 0),
     continueAt: last && lastLesson ? { courseId: last.courseId, lessonId: lastLesson.id, lessonTitle: lastLesson.title, courseTitle: last.course.title } : null,
     expiringSoon: list.filter((r) => r.expiresAt && !r.expired && r.expiresAt.getTime() - now.getTime() < 15 * 86_400_000),
+    certificates: await db.certificate.count({ where: { userId: ctx.userId, status: "VALID" } }),
+    certificatesExpiring: await db.certificate.count({ where: { userId: ctx.userId, status: "VALID", expiresAt: { gte: now, lte: new Date(now.getTime() + 60 * 86_400_000) } } }),
   };
 }
 

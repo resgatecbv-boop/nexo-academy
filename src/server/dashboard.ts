@@ -41,7 +41,11 @@ export async function companyDashboard(ctx: AuthContext) {
     db.enrollment.count({ where: { companyId, enrolledAt: { gte: since30 } } }),
     db.enrollment.aggregate({ where: { companyId }, _sum: { secondsStudied: true } }),
   ]);
-  const learning = { published, drafts, enrollActive, enrollCompleted, enrollNew, hoursStudied: Math.floor((studied._sum.secondsStudied ?? 0) / 3600) };
+  const [certs30, certsExpiring] = await Promise.all([
+    db.certificate.count({ where: { companyId, issuedAt: { gte: since30 } } }),
+    db.certificate.count({ where: { companyId, status: "VALID", expiresAt: { gte: new Date(), lte: new Date(Date.now() + 60 * 86_400_000) } } }),
+  ]);
+  const learning = { certs30, certsExpiring, published, drafts, enrollActive, enrollCompleted, enrollNew, hoursStudied: Math.floor((studied._sum.secondsStudied ?? 0) / 3600) };
 
   return { members, active, pending, suspended, newMembers, activeLast7, customRoles, roleCounts, recent, platform, learning };
 }

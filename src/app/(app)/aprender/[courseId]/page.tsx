@@ -6,6 +6,10 @@ import { LEVELS, MODALITIES } from "@/server/courses";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { ProgressBar, studyTime } from "@/components/progress";
+import { studentExams } from "@/server/assessments";
+import { completionStatus } from "@/server/completion";
+import { db } from "@/lib/db";
+import { ExamList } from "./exams";
 
 export const metadata = { title: "Curso" };
 
@@ -20,6 +24,11 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
     throw e;
   }
   const { course, modules, enrollment, preview, nextLessonId } = view;
+  const [exams, status, cert] = await Promise.all([
+    studentExams(ctx, course.id),
+    enrollment && !preview ? completionStatus(enrollment.id) : Promise.resolve(null),
+    enrollment ? db.certificate.findUnique({ where: { enrollmentId: enrollment.id }, select: { code: true, status: true } }) : Promise.resolve(null),
+  ]);
   const total = modules.reduce((s, m) => s + m.lessons.length, 0);
   const done = modules.reduce((s, m) => s + m.lessons.filter((l) => l.completed).length, 0);
   return (
@@ -65,8 +74,17 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
               {enrollment && !preview && <div className="flex justify-between gap-2"><dt className="text-muted">Tempo de estudo</dt><dd>{studyTime(enrollment.secondsStudied)}</dd></div>}
               {enrollment?.expiresAt && <div className="flex justify-between gap-2"><dt className="text-muted">Acesso até</dt><dd>{formatDate(enrollment.expiresAt)}</dd></div>}
             </dl>
-            {enrollment?.status === "COMPLETED" && <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">Conteúdo concluído. A emissão de certificado será habilitada em uma próxima etapa.</p>}
+            {status && (
+              <ul className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
+                <li>{status.contentDone ? "✓" : "○"} Conteúdo concluído</li>
+                {status.exams.map((x) => <li key={x.examId}>{x.passed ? "✓" : "○"} {x.title} (mínimo {x.passing}%)</li>)}
+                {status.practical.required && <li>{status.practical.passed ? "✓" : "○"} Avaliação prática {status.practical.last && !status.practical.passed ? "(não apto na última avaliação)" : ""}</li>}
+              </ul>
+            )}
+            {enrollment?.status === "COMPLETED" && <p className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400">Curso concluído.</p>}
+            {cert && cert.status === "VALID" && <ButtonLink href={`/api/certificados/${cert.code}/pdf`} variant="secondary" className="mt-3 w-full">Baixar certificado</ButtonLink>}
           </Card>
+          {exams.length > 0 && <Card><h2 className="mb-3 font-semibold">Avaliações</h2><ExamList exams={exams} preview={preview} /></Card>}
           <Card>
             <h2 className="mb-3 font-semibold">Sobre o curso</h2>
             <div className="mb-3 flex flex-wrap gap-1.5"><Badge tone="brand">{MODALITIES[course.modality]}</Badge><Badge>{LEVELS[course.level]}</Badge></div>

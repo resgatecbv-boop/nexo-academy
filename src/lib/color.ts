@@ -23,3 +23,8 @@ export function shade(hex: string, f: number) {
   const out = rgb(hex).map((v) => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f));
   return "#" + out.map((v) => v.toString(16).padStart(2, "0")).join("");
 }
+
+export function hexToRgb(hex: string) {
+  const [r, g, b] = /^#[0-9a-f]{6}$/i.test(hex) ? rgb(hex) : [224, 96, 10];
+  return { r, g, b };
+}

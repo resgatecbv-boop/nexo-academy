@@ -8,7 +8,7 @@ export type CourseFormValues = {
   id?: string; title?: string; code?: string; subtitle?: string | null; description?: string | null; objectives?: string | null;
   targetAudience?: string | null; prerequisitesText?: string | null; syllabus?: string | null; workloadMinutes?: number; modality?: string; level?: string;
   categoryId?: string | null; ownerId?: string; introVideoUrl?: string | null; priceCents?: number; promoPriceCents?: number | null; accessDays?: number | null;
-  publishAt?: Date | null; closeAt?: Date | null; minGrade?: number | null; minAttendance?: number | null; requiresPractical?: boolean; certificateEnabled?: boolean; isTemplate?: boolean;
+  publishAt?: Date | null; closeAt?: Date | null; minGrade?: number | null; minAttendance?: number | null; requiresPractical?: boolean; certificateEnabled?: boolean; certificateValidityMonths?: number | null; isTemplate?: boolean;
   instructorIds?: string[];
 };
 
@@ -82,11 +82,12 @@ export function CourseForm({ action, values = {}, categories, teachers, modaliti
 
             <Section title="Critérios de conclusão">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Nota mínima (0 a 100)" name="minGrade" error={e?.minGrade} hint="Aplicada quando as provas entrarem (Etapa 4)."><Input name="minGrade" inputMode="numeric" defaultValue={v.minGrade ?? ""} /></Field>
+                <Field label="Nota mínima (0 a 100)" name="minGrade" error={e?.minGrade} hint="Nas provas finais, quando a prova não define a sua. Padrão: 70."><Input name="minGrade" inputMode="numeric" defaultValue={v.minGrade ?? ""} /></Field>
                 <Field label="Frequência mínima (%)" name="minAttendance" error={e?.minAttendance} hint="Para cursos presenciais e híbridos."><Input name="minAttendance" inputMode="numeric" defaultValue={v.minAttendance ?? ""} /></Field>
               </div>
               <Check name="requiresPractical" checked={v.requiresPractical} label="Exige avaliação prática registrada por instrutor" />
-              <Check name="certificateEnabled" checked={v.certificateEnabled} label="Emite certificado (configurado na Etapa 4)" />
+              <Check name="certificateEnabled" checked={v.certificateEnabled} label="Emite certificado automaticamente ao concluir" />
+              <div className="sm:max-w-xs"><Field label="Validade do certificado (meses)" name="certificateValidityMonths" error={e?.certificateValidityMonths} hint="Vazio = sem vencimento. Ex.: 12 para reciclagem anual."><Input name="certificateValidityMonths" inputMode="numeric" defaultValue={v.certificateValidityMonths ?? ""} /></Field></div>
               <Check name="isTemplate" checked={v.isTemplate} label="Usar como modelo reutilizável (não aparece no catálogo)" />
             </Section>
             <SubmitButton>{submitLabel}</SubmitButton>

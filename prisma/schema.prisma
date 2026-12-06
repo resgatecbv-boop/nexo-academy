@@ -63,18 +63,21 @@ model Company {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
-  branding    Branding?
-  memberships Membership[]
-  roles       Role[]
-  auditLogs   AuditLog[]
-  categories  Category[]
-  courses     Course[]
-  assets      MediaAsset[]
-  enrollments Enrollment[]
-  combos      Combo[]
-  coupons     Coupon[]
-  carts       CartItem[]
-  orders      Order[]
+  branding            Branding?
+  memberships         Membership[]
+  roles               Role[]
+  auditLogs           AuditLog[]
+  categories          Category[]
+  courses             Course[]
+  assets              MediaAsset[]
+  enrollments         Enrollment[]
+  combos              Combo[]
+  questions           Question[]
+  certificates        Certificate[]
+  certificateSettings CertificateSettings?
+  coupons             Coupon[]
+  carts               CartItem[]
+  orders              Order[]
 }
 
 model Branding {
@@ -118,17 +121,20 @@ model User {
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 
-  memberships    Membership[]
-  sessions       Session[]
-  tokens         VerificationToken[]
-  consents       Consent[]
-  auditLogs      AuditLog[]          @relation("AuditActor")
-  ownedCourses   Course[]            @relation("CourseOwner")
-  instructing    CourseInstructor[]
-  uploadedAssets MediaAsset[]
-  enrollments    Enrollment[]
-  cartItems      CartItem[]
-  orders         Order[]
+  memberships     Membership[]
+  sessions        Session[]
+  tokens          VerificationToken[]
+  consents        Consent[]
+  auditLogs       AuditLog[]            @relation("AuditActor")
+  ownedCourses    Course[]              @relation("CourseOwner")
+  instructing     CourseInstructor[]
+  uploadedAssets  MediaAsset[]
+  enrollments     Enrollment[]
+  cartItems       CartItem[]
+  orders          Order[]
+  examAttempts    ExamAttempt[]
+  certificates    Certificate[]
+  practicalsGiven PracticalAssessment[] @relation("PracticalEvaluator")
 
   @@index([status])
   @@index([createdAt])
@@ -345,48 +351,52 @@ model Category {
 }
 
 model Course {
-  id                 String         @id @default(cuid())
-  companyId          String
-  company            Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  code               String
-  title              String
-  slug               String
-  subtitle           String?
-  description        String?
-  objectives         String?
-  targetAudience     String?
-  prerequisitesText  String?
-  syllabus           String? // conteúdo programático
-  workloadMinutes    Int            @default(0)
-  modality           CourseModality @default(ONLINE)
-  level              CourseLevel    @default(INICIANTE)
-  categoryId         String?
-  category           Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  ownerId            String // professor responsável
-  owner              User           @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Restrict)
-  coverAssetId       String?
-  introVideoUrl      String?
-  priceCents         Int            @default(0)
-  promoPriceCents    Int?
-  accessDays         Int? // validade do acesso após a matrícula (nulo = vitalício)
-  publishAt          DateTime?
-  closeAt            DateTime?
-  minGrade           Int? // nota mínima (0–100), usada na Etapa 4
-  minAttendance      Int? // frequência mínima (%), usada em cursos presenciais
-  requiresPractical  Boolean        @default(false)
-  certificateEnabled Boolean        @default(false)
-  status             CourseStatus   @default(DRAFT)
-  isTemplate         Boolean        @default(false)
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  id                        String         @id @default(cuid())
+  companyId                 String
+  company                   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  code                      String
+  title                     String
+  slug                      String
+  subtitle                  String?
+  description               String?
+  objectives                String?
+  targetAudience            String?
+  prerequisitesText         String?
+  syllabus                  String? // conteúdo programático
+  workloadMinutes           Int            @default(0)
+  modality                  CourseModality @default(ONLINE)
+  level                     CourseLevel    @default(INICIANTE)
+  categoryId                String?
+  category                  Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  ownerId                   String // professor responsável
+  owner                     User           @relation("CourseOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  coverAssetId              String?
+  introVideoUrl             String?
+  priceCents                Int            @default(0)
+  promoPriceCents           Int?
+  accessDays                Int? // validade do acesso após a matrícula (nulo = vitalício)
+  publishAt                 DateTime?
+  closeAt                   DateTime?
+  minGrade                  Int? // nota mínima (0–100) nas provas finais
+  minAttendance             Int? // frequência mínima (%), usada em cursos presenciais
+  requiresPractical         Boolean        @default(false)
+  certificateEnabled        Boolean        @default(false)
+  certificateValidityMonths Int? // validade do certificado (nulo = sem vencimento), ex.: reciclagens de NR
+  status                    CourseStatus   @default(DRAFT)
+  isTemplate                Boolean        @default(false)
+  createdAt                 DateTime       @default(now())
+  updatedAt                 DateTime       @updatedAt
 
-  instructors CourseInstructor[]
-  modules     Module[]
-  lessons     Lesson[]
-  enrollments Enrollment[]
-  comboItems  ComboCourse[]
-  cartItems   CartItem[]
-  orderItems  OrderItem[]
+  instructors  CourseInstructor[]
+  modules      Module[]
+  lessons      Lesson[]
+  enrollments  Enrollment[]
+  comboItems   ComboCourse[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  questions    Question[]
+  exams        Exam[]
+  certificates Certificate[]
 
   @@unique([companyId, code])
   @@unique([companyId, slug])
@@ -525,8 +535,11 @@ model Enrollment {
   orderId         String?
   order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
 
-  lessons LessonProgress[]
-  items   ItemProgress[]
+  lessons     LessonProgress[]
+  items       ItemProgress[]
+  attempts    ExamAttempt[]
+  practicals  PracticalAssessment[]
+  certificate Certificate?
 
   @@unique([userId, courseId])
   @@index([companyId, courseId])
@@ -742,4 +755,200 @@ model WebhookEvent {
   error       String?
 
   @@unique([provider, eventKey])
+}
+
+// ============================================================ Etapa 4 — avaliações e certificados
+
+enum QuestionType {
+  SINGLE // uma alternativa correta
+  MULTIPLE // várias alternativas corretas (acerto exato)
+  TRUE_FALSE
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  companyId   String
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  type        QuestionType
+  statement   String
+  explanation String? // comentário mostrado no gabarito
+  difficulty  Int          @default(2) // 1 fácil, 2 média, 3 difícil
+  tags        String[]     @default([])
+  active      Boolean      @default(true)
+  createdById String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  options       QuestionOption[]
+  examQuestions ExamQuestion[]
+
+  @@index([courseId])
+}
+
+model QuestionOption {
+  id         String   @id @default(cuid())
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  correct    Boolean  @default(false)
+  position   Int
+}
+
+enum ExamKind {
+  QUIZ // exercício (não conta para o certificado)
+  FINAL // prova final (exige nota mínima para concluir)
+}
+
+enum ExamStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Exam {
+  id                 String     @id @default(cuid())
+  courseId           String
+  course             Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title              String
+  instructions       String?
+  kind               ExamKind   @default(FINAL)
+  status             ExamStatus @default(DRAFT)
+  timeLimitMinutes   Int? // nulo = sem limite
+  maxAttempts        Int        @default(2)
+  passingGrade       Int? // nulo = usa a nota mínima do curso (ou 70)
+  drawCount          Int? // sortear N questões da lista (nulo = todas)
+  shuffle            Boolean    @default(true)
+  showAnswers        Boolean    @default(true) // gabarito após enviar
+  minProgressPercent Int        @default(0) // progresso mínimo no conteúdo para liberar
+  position           Int        @default(0)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  questions ExamQuestion[]
+  attempts  ExamAttempt[]
+
+  @@index([courseId])
+}
+
+model ExamQuestion {
+  examId     String
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  position   Int
+  points     Int      @default(1)
+
+  @@id([examId, questionId])
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}
+
+model ExamAttempt {
+  id           String        @id @default(cuid())
+  examId       String
+  exam         Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  enrollment   Enrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  number       Int
+  status       AttemptStatus @default(IN_PROGRESS)
+  questionIds  String[] // ordem sorteada para esta tentativa
+  optionOrder  Json // { questionId: [optionId...] }
+  startedAt    DateTime      @default(now())
+  deadline     DateTime?
+  submittedAt  DateTime?
+  score        Int? // 0–100
+  passed       Boolean?
+
+  answers AttemptAnswer[]
+
+  @@unique([examId, enrollmentId, number])
+  @@index([enrollmentId])
+}
+
+model AttemptAnswer {
+  id                String      @id @default(cuid())
+  attemptId         String
+  attempt           ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId        String
+  selectedOptionIds String[]
+  correct           Boolean     @default(false)
+  points            Int         @default(0)
+
+  @@unique([attemptId, questionId])
+}
+
+enum PracticalResult {
+  PASSED
+  FAILED
+}
+
+model PracticalAssessment {
+  id           String          @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment      @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  evaluatorId  String
+  evaluator    User            @relation("PracticalEvaluator", fields: [evaluatorId], references: [id], onDelete: Restrict)
+  result       PracticalResult
+  score        Int? // 0–100, opcional
+  notes        String?
+  assessedAt   DateTime        @default(now())
+  location     String?
+
+  @@index([enrollmentId])
+}
+
+enum CertificateStatus {
+  VALID
+  REVOKED
+}
+
+model Certificate {
+  id               String            @id @default(cuid())
+  code             String            @unique // código público de validação
+  companyId        String
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  courseId         String
+  course           Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  enrollmentId     String            @unique
+  enrollment       Enrollment        @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  // instantâneo no momento da emissão (o certificado não muda se o cadastro mudar)
+  studentName      String
+  courseTitle      String
+  workloadMinutes  Int
+  grade            Int?
+  modality         String
+  companyName      String
+  signerName       String?
+  signerTitle      String?
+  syllabus         String?
+  issuedAt         DateTime          @default(now())
+  completedAt      DateTime
+  expiresAt        DateTime?
+  status           CertificateStatus @default(VALID)
+  revokedAt        DateTime?
+  revokedReason    String?
+  expiryNotifiedAt DateTime?
+
+  @@index([companyId, status])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model CertificateSettings {
+  companyId   String  @id
+  company     Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  signerName  String?
+  signerTitle String?
+  bodyText    String? // texto com {aluno}, {curso}, {carga}, {data}
+  footerText  String? // ex.: base legal, registro, endereço
 }

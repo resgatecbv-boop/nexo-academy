@@ -38,7 +38,7 @@ async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof re
             <Stat label="Cursos em andamento" value={m.inProgress.length} href="/aprender" />
             <Stat label="Cursos concluídos" value={m.completed.length} href="/aprender" />
             <Card className="min-w-0"><p className="text-sm text-muted">Tempo de estudo</p><p className="mt-2 text-3xl font-bold tracking-tight">{studyTime(m.secondsStudied)}</p></Card>
-            <Stat label="Acessos vencendo (15 dias)" value={m.expiringSoon.length} />
+            <Stat label="Certificados" value={m.certificates} hint={m.certificatesExpiring ? `${m.certificatesExpiring} vencendo em 60 dias` : undefined} href="/certificados" />
           </div>
           <Card>
             <h2 className="mb-3 font-semibold">Meus cursos</h2>
@@ -98,6 +98,7 @@ export default async function Dashboard() {
         <Stat label="Matrículas ativas" value={d.learning.enrollActive} hint={`${d.learning.enrollNew} nos últimos 30 dias`} />
         <Stat label="Matrículas concluídas" value={d.learning.enrollCompleted} />
         <Stat label="Horas estudadas" value={d.learning.hoursStudied} hint="Tempo validado pelo servidor" />
+        <Stat label="Certificados (30 dias)" value={d.learning.certs30} hint={`${d.learning.certsExpiring} vencendo em 60 dias`} href={can(ctx, "certificates.manage") ? "/painel/certificados?f=vencendo" : undefined} />
         <Stat label="Usuários vinculados" value={d.members} href="/painel/usuarios" />
         <Stat label="Ativos" value={d.active} href="/painel/usuarios?status=ACTIVE" />
         <Stat label="Novos (30 dias)" value={d.newMembers} />
@@ -140,7 +141,7 @@ export default async function Dashboard() {
           </Card>
         )}
       </div>
-      <p className="mt-6 text-xs text-muted">Indicadores de certificados e IA serão incluídos quando esses módulos forem implantados (Etapas 4 e 5).</p>
+      <p className="mt-6 text-xs text-muted">Indicadores de IA e mentorias serão incluídos quando esses módulos forem implantados (Etapas 5 e 6).</p>
     </>
   );
 }
