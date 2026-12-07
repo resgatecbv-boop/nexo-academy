@@ -65,6 +65,7 @@ model Company {
 
   crmLeads            CrmLead[]
   automationAlerts    AutomationAlert[]
+  integrationKeys     IntegrationKey[]
   branding            Branding?
   memberships         Membership[]
   roles               Role[]
@@ -1899,4 +1900,18 @@ model AutomationAlert {
   createdAt DateTime @default(now())
   @@unique([companyId,kind,entityId,eventDate])
   @@index([companyId,createdAt])
+}
+
+model IntegrationKey {
+  id String @id @default(cuid())
+  companyId String
+  company Company @relation(fields:[companyId],references:[id],onDelete:Cascade)
+  label String
+  prefix String
+  tokenHash String @unique
+  scopes String[]
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  expiresAt DateTime
+  @@index([companyId,revokedAt])
 }
