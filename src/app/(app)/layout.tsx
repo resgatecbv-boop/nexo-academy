@@ -9,6 +9,7 @@ import { myCompanies } from "@/server/companies";
 import { showPlatformBrand } from "@/server/tenant";
 import { InstallPrompt } from "@/components/pwa";
 import { NAV } from "./nav";
+import { DemoBanner } from "@/components/demo-banner";
 import { BottomNav, SideNav } from "./shell-nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -48,6 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-w-0 flex-col overflow-x-clip">
+        <DemoBanner />
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 py-2 backdrop-blur">
           <Link href="/painel" className="lg:hidden"><BrandLogo branding={branding} className="h-8" /></Link>
           {companies.length > 1 ? (
