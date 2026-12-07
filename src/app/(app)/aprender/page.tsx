@@ -6,6 +6,7 @@ import { myLearning } from "@/server/learning";
 import { MODALITIES } from "@/server/courses";
 import { formatDate } from "@/lib/format";
 import { Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
+import { imageUrl } from "@/server/sales-images";
 import { CourseCover } from "@/components/course-card";
 import { ProgressBar, studyTime } from "@/components/progress";
 
@@ -41,7 +42,7 @@ export default async function MyCoursesPage() {
         <section aria-label="Minha biblioteca"><h2 className="mb-4 text-xl font-bold">Minha biblioteca</h2><div className="grid auto-cols-[minmax(245px,32%)] grid-flow-col gap-4 overflow-x-auto overscroll-x-contain pb-4 [scroll-snap-type:x_mandatory]">
           {d.list.map((e) => (
             <Card key={e.id} className="flex min-w-0 flex-col [scroll-snap-align:start]">
-              <CourseCover title={e.course.title} label={MODALITIES[e.course.modality]} className="mb-3" />
+              <CourseCover title={e.course.title} label={MODALITIES[e.course.modality]} image={imageUrl("curso", e.courseId, e.course.coverKey, e.course.coverVersion)} className="mb-3" />
               <div className="mb-3 flex flex-wrap gap-1.5">
                 <Badge tone="brand">{MODALITIES[e.course.modality]}</Badge>
                 {e.status === "COMPLETED" && <Badge tone="green">Concluído</Badge>}
