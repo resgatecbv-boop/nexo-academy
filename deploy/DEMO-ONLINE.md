@@ -8,7 +8,8 @@ que é demonstração. Não use para vender de verdade.
 
 1. Crie uma conta gratuita em https://render.com entrando com o **GitHub** (o mesmo dono do repositório).
 2. No painel do Render: **New › Blueprint**. Autorize o Render a ler o repositório `nexo-academy` e escolha-o.
-3. O Render lê o arquivo `render.yaml` e mostra o banco `nexo-demo-db` e o serviço `nexo-academy-demo`.
+3. O Render lê o arquivo `render.yaml` e mostra o serviço `nexo-academy-demo` (o banco de dados já vem
+   dentro dele, então não ocupa o único banco gratuito da sua conta).
    Ele pede três valores:
    - `SEED_OWNER_EMAIL`: o e-mail com que você vai entrar como administrador;
    - `SEED_OWNER_PASSWORD`: uma senha forte (mínimo 10 caracteres) — anote;
@@ -30,11 +31,20 @@ Para testar uma compra: entre como aluno, abra **Mentorias**, escolha um pacote,
 ## Limites do plano gratuito
 
 - O site "dorme" após 15 minutos sem acesso; o primeiro acesso depois disso demora cerca de 1 minuto.
-- O banco gratuito **expira em 30 dias** (o Render avisa por e-mail). Para continuar, é só criar outro Blueprint ou passar para a VPS.
-- O disco é temporário: fotos que **você** enviar somem quando o site reinicia. As fotos da demonstração são repostas sozinhas.
+- Os dados ficam dentro do próprio site: quando ele dorme ou reinicia, tudo volta ao estado de demonstração
+  (compras, agendamentos e fotos que **você** fez somem; os cursos, mentores e logins de teste são recriados).
+  Faça cada teste do começo ao fim na mesma visita.
+- Não há prazo de validade: sem banco gratuito separado, nada expira em 30 dias.
 - E-mails não são enviados (não há SMTP); convites e recuperação de senha só aparecem no log do serviço.
 
 ## Depois do teste
 
-Apague o serviço e o banco no painel do Render. A instalação real é feita na VPS (`deploy/LEIAME.md`),
+Apague o serviço no painel do Render. A instalação real é feita na VPS (`deploy/LEIAME.md`),
 sem `DEMO_MODE` e com pagamento real.
+
+## Se o Blueprint mostrar "Failed sync"
+
+O Render só deixa ter **um banco gratuito por conta**. Versões antigas deste arquivo criavam um banco
+separado e falhavam quando a conta já tinha outro (por exemplo, de outro projeto). A versão atual não cria
+banco. Abra o Blueprint `nexo-academy-360` no Render e clique em **Manual Sync** (ou **Sync**) para ele
+ler o arquivo novo.
