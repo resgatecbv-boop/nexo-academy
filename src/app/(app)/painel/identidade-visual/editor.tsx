@@ -10,7 +10,7 @@ import { contrastRatio, readableOn } from "@/lib/color";
 type B = { displayName: string; tagline: string; primaryColor: string; secondaryColor: string; accentColor: string; defaultTheme: string; logo: string | null; hidePlatformBrand: boolean; whiteLabel: boolean };
 
 const PRESETS = [
-  { name: "Nexo (laranja)", primary: "#E0600A", secondary: "#1F1A17", accent: "#F28C28" },
+  { name: "Nexo (laranja)", primary: "#D95700", secondary: "#1F1A17", accent: "#FF7900" },
   { name: "Resgate (vermelho)", primary: "#B91C1C", secondary: "#111827", accent: "#F59E0B" },
   { name: "Azul institucional", primary: "#1D4ED8", secondary: "#0F172A", accent: "#38BDF8" },
   { name: "Verde", primary: "#15803D", secondary: "#14211A", accent: "#84CC16" },

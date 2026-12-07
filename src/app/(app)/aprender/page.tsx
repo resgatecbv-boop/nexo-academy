@@ -15,7 +15,7 @@ export const metadata = { title: "Meus cursos" };
 
 export default async function MyCoursesPage() {
   const ctx = await requireAuth();
-  if (!can(ctx, "learning.self")) redirect("/sem-permissao");
+  if (!ctx.companyId || !can(ctx, "learning.self")) redirect("/sem-permissao");
   const [d, brand] = await Promise.all([myLearning(ctx),learningBrand(ctx.companyId)]);
   const cover=brand.featured ? imageUrl("curso",brand.featured.id,brand.featured.coverKey,brand.featured.coverVersion):null;
   return (

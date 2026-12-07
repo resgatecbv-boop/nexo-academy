@@ -12,7 +12,7 @@ import { ProgressBar, studyTime } from "@/components/progress";
 import { monthlyUsage } from "@/server/ai/governance";
 
 async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof requireAuth>>; full: boolean }) {
-  if (!can(ctx, "learning.self")) return null;
+  if (!ctx.companyId || !can(ctx, "learning.self")) return null;
   const m = await myLearning(ctx);
   if (m.list.length === 0) {
     return full ? (
@@ -87,7 +87,7 @@ export default async function Dashboard() {
   const ai = can(ctx, "ai.manage") ? await monthlyUsage(ctx.companyId!) : null;
   return (
     <>
-      <section className="mb-6 rounded-3xl bg-[linear-gradient(120deg,#151316,#80350e)] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Central de gestão</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Olá, {first}!</h1><p className="mt-2 text-white/80">Acompanhe os resultados da sua empresa em um só lugar.</p><div className="mt-5 flex flex-wrap gap-3">{(can(ctx,"courses.manage_all")||can(ctx,"courses.manage_own")) && <ButtonLink href="/painel/cursos/novo">Criar curso</ButtonLink>}{can(ctx,"users.read") && <Link href="/painel/usuarios" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Gerenciar usuários</Link>}{can(ctx,"finance.read") && <Link href="/painel/vendas" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Ver vendas</Link>}</div></section>
+      <section className="mb-6 rounded-3xl bg-[linear-gradient(120deg,#151316,#80350e)] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Central de gestão</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Olá, {first}!</h1><p className="mt-2 text-white/80">Acompanhe os resultados da sua empresa em um só lugar.</p><div className="mt-5 flex flex-wrap gap-3">{(can(ctx,"courses.manage_all")||can(ctx,"courses.manage_own")) && <ButtonLink href="/painel/cursos">Criar curso</ButtonLink>}{can(ctx,"users.read") && <Link href="/painel/usuarios" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Gerenciar usuários</Link>}{can(ctx,"finance.read") && <Link href="/painel/vendas" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Ver vendas</Link>}</div></section>
       <StudentSummary ctx={ctx} full={false} />
       {sales && (
         <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">

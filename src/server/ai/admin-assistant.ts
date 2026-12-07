@@ -110,7 +110,7 @@ const TOOLS: ToolDef[] = [
           by: ["questionId"], where: { attempt: { exam: { courseId: c.id }, status: "SUBMITTED" } },
           _count: { _all: true }, _sum: { points: true },
         });
-        const stats = await Promise.all(wrong.map(async (w) => ({ id: w.questionId, total: w._count._all, errors: await db.attemptAnswer.count({ where: { questionId: w.questionId, correct: false, attempt: { status: "SUBMITTED" } } }) })));
+        const stats = await Promise.all(wrong.map(async (w) => ({ id: w.questionId, total: w._count._all, errors: await db.attemptAnswer.count({ where: { questionId: w.questionId, correct: false, attempt: { status: "SUBMITTED", exam: { courseId: c.id } } } }) })));
         const worst = stats.filter((s) => s.total >= 3).sort((a, b) => b.errors / b.total - a.errors / a.total).slice(0, 3);
         const qs = await db.question.findMany({ where: { id: { in: worst.map((w) => w.id) } }, select: { id: true, statement: true } });
         out.push({

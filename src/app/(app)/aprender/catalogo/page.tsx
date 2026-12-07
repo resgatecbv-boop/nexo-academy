@@ -15,7 +15,7 @@ export const metadata = { title: "Catálogo de cursos" };
 
 export default async function CatalogPage() {
   const ctx = await requireAuth();
-  if (!can(ctx, "learning.self")) redirect("/sem-permissao");
+  if (!ctx.companyId || !can(ctx, "learning.self")) redirect("/sem-permissao");
   const [rows,brand] = await Promise.all([catalog(ctx),learningBrand(ctx.companyId)]);
   const groups=brand.groupByCategory ? Array.from(new Set(rows.map(c=>c.category?.name ?? "Outros cursos"))) : ["Todos os cursos"];
   return (

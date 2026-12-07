@@ -313,8 +313,9 @@ export async function recomputeEnrollment(enrollmentId: string) {
 // ============================================================ painel do aluno
 
 export async function myLearning(ctx: AuthContext) {
+  if (!ctx.companyId) throw forbidden("Selecione uma empresa.");
   const rows = await db.enrollment.findMany({
-    where: { userId: ctx.userId, companyId: ctx.companyId ?? undefined, status: { in: ["ACTIVE", "COMPLETED"] } },
+    where: { userId: ctx.userId, companyId: ctx.companyId, status: { in: ["ACTIVE", "COMPLETED"] } },
     orderBy: [{ lastAccessAt: { sort: "desc", nulls: "last" } }, { enrolledAt: "desc" }],
     include: { course: { select: { id: true, title: true, coverAssetId: true, coverKey: true, coverVersion: true, workloadMinutes: true, modality: true, _count: { select: { lessons: true } } } } },
   });
@@ -329,8 +330,8 @@ export async function myLearning(ctx: AuthContext) {
     secondsStudied: list.reduce((s, r) => s + r.secondsStudied, 0),
     continueAt: last && lastLesson ? { courseId: last.courseId, lessonId: lastLesson.id, lessonTitle: lastLesson.title, courseTitle: last.course.title } : null,
     expiringSoon: list.filter((r) => r.expiresAt && !r.expired && r.expiresAt.getTime() - now.getTime() < 15 * 86_400_000),
-    certificates: await db.certificate.count({ where: { userId: ctx.userId, status: "VALID" } }),
-    certificatesExpiring: await db.certificate.count({ where: { userId: ctx.userId, status: "VALID", expiresAt: { gte: now, lte: new Date(now.getTime() + 60 * 86_400_000) } } }),
+    certificates: await db.certificate.count({ where: { userId: ctx.userId, companyId: ctx.companyId, status: "VALID" } }),
+    certificatesExpiring: await db.certificate.count({ where: { userId: ctx.userId, companyId: ctx.companyId, status: "VALID", expiresAt: { gte: now, lte: new Date(now.getTime() + 60 * 86_400_000) } } }),
   };
 }
 
