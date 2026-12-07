@@ -2,12 +2,13 @@ import Link from "next/link";
 import { formatCurrency } from "@/lib/format";
 
 /** Capa gerada a partir do nome (sem imagem enviada): gradiente na cor da marca. */
-export function CourseCover({ title, label, className = "" }: { title: string; label?: string | null; className?: string }) {
+export function CourseCover({ title, label, image, className = "" }: { title: string; label?: string | null; image?: string | null; className?: string }) {
   return (
-    <div className={`relative flex aspect-[16/9] items-end overflow-hidden rounded-xl bg-gradient-to-br from-brand to-brand-strong p-4 text-brand-fg ${className}`} aria-hidden>
+    <div className={`group relative isolate flex aspect-[16/9] items-end overflow-hidden rounded-xl bg-gradient-to-br from-brand to-brand-strong p-4 text-brand-fg ${className}`} aria-hidden>
+      {image && <><img src={image} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" /><div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/40 to-transparent" /></>}
       <div className="absolute -right-6 -top-6 size-28 rounded-full bg-white/15" />
       <div className="absolute -bottom-10 right-10 size-24 rounded-full bg-white/10" />
-      <div className="relative">
+      <div className={`relative ${image ? "text-white" : ""}`}>
         {label && <p className="text-[11px] font-semibold uppercase tracking-wider opacity-90">{label}</p>}
         <p className="line-clamp-2 text-lg font-bold leading-tight">{title}</p>
       </div>
