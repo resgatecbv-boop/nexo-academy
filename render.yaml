@@ -3,6 +3,7 @@
 databases:
   - name: nexo-demo-db
     plan: free
+    region: virginia # mesma região do serviço web (a conexão interna exige isso)
     databaseName: nexo
     user: nexo
 
