@@ -8,7 +8,7 @@
  * Pode ser executado várias vezes: recria os dados da demonstração (e-mails @demo.nexo).
  * Senha de todos os usuários de demonstração: Demo@123456
  */
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -35,6 +35,16 @@ async function main() {
   const company = await db.company.findUniqueOrThrow({ where: { slug: process.env.DEFAULT_COMPANY_SLUG ?? "resgate-e-combate" } });
   const cid = company.id;
   const hash = await bcrypt.hash("Demo@123456", 10);
+
+  // --manter: no ambiente on-line de demonstração (disco temporário), só repõe as fotos e o contador
+  // se a demonstração já existe, sem apagar o que foi testado.
+  if (process.argv.includes("--manter") && (await db.user.findUnique({ where: { email: "marcos.tavares@demo.nexo" } }))) {
+    for (const f of await readdir(dir)) if (f.endsWith(".jpg")) await photo(cid, f.replace(/\.jpg$/, ""));
+    const b = await db.branding.findUnique({ where: { companyId: cid } });
+    if (b?.offerEndsAt && b.offerEndsAt < new Date()) await db.branding.update({ where: { companyId: cid }, data: { offerEndsAt: new Date(Date.now() + 5 * DAY) } });
+    console.log("✓ Demonstração já existe: fotos repostas.");
+    return;
+  }
 
   // Limpa a demonstração anterior.
   await db.mentorProfile.deleteMany({ where: { companyId: cid, user: { email: { endsWith: "@demo.nexo" } } } });

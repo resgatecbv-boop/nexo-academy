@@ -14,6 +14,7 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   const add = (area: string, item: string, level: Check["level"], message: string) => out.push({ area, item, level, message });
   const prod = process.env.NODE_ENV === "production";
 
+  if (env("DEMO_MODE") === "true") add("Execução", "DEMO_MODE", "erro", "Ambiente de demonstração ligado: pagamentos simulados são aceitos. Desligue (DEMO_MODE vazio) numa instalação real.");
   add("Execução", "NODE_ENV", prod ? "ok" : "aviso", prod ? "Modo produção." : "Modo desenvolvimento: simuladores permitidos e cookies sem a marca Secure.");
 
   // Banco

@@ -1,3 +1,4 @@
+import { simulatorsAllowed } from "@/lib/demo";
 import { AnthropicProvider } from "./anthropic";
 import { TestModeProvider } from "./testmode";
 import { AiConfigError, type AiProvider } from "./types";
@@ -20,7 +21,7 @@ export function getAiProvider(): AiProvider {
     return new AnthropicProvider(key, process.env.AI_MODEL || DEFAULT_AI_MODEL);
   }
   if (p === "teste") {
-    if (process.env.NODE_ENV === "production") throw new AiConfigError("O modo de teste de IA não pode ser usado em produção.");
+    if (!simulatorsAllowed()) throw new AiConfigError("O modo de teste de IA não pode ser usado em produção.");
     return new TestModeProvider();
   }
   throw new AiConfigError("Nenhum provedor de IA configurado.");
