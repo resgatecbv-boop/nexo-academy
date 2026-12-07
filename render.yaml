@@ -1,11 +1,7 @@
 # Ambiente on-line de DEMONSTRAÇÃO no Render (plano gratuito). Passo a passo: deploy/DEMO-ONLINE.md
 # Dados fictícios e pagamentos simulados. Para a instalação real, use a VPS (deploy/LEIAME.md).
-databases:
-  - name: nexo-demo-db
-    plan: free
-    region: virginia # mesma região do serviço web (a conexão interna exige isso)
-    databaseName: nexo
-    user: nexo
+# Sem banco separado: o Render só permite UM banco PostgreSQL gratuito por conta (e ele expira em
+# 30 dias). O contêiner traz o próprio PostgreSQL (scripts/demo-vendas/start.sh).
 
 services:
   - type: web
@@ -17,10 +13,6 @@ services:
     dockerContext: .
     healthCheckPath: /api/saude
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: nexo-demo-db
-          property: connectionString
       - key: APP_ENCRYPTION_KEY
         generateValue: true
       - key: SEED_OWNER_EMAIL
