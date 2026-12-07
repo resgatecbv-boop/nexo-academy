@@ -3,12 +3,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand: #E0600A;
+  --brand: #D95700;
   --brand-strong: #B84E07;
   --brand-soft: #FDF3E7;
   --brand-fg: #FFFFFF;
   --brand-secondary: #1F1A17;
-  --brand-accent: #F28C28;
+  --brand-accent: #FF7900;
 
   --bg: #FBF8F5;
   --surface: #FFFFFF;
@@ -19,10 +19,10 @@
 }
 
 .dark {
-  --bg: #121010;
-  --surface: #1B1817;
-  --surface-2: #24201E;
-  --border: #36302C;
+  --bg: #101114;
+  --surface: #191A1E;
+  --surface-2: #24262B;
+  --border: #35363B;
   --text: #F4EFEA;
   --muted: #A89E96;
   --brand-soft: #2A1C12;
@@ -54,3 +54,7 @@ body { background: var(--bg); color: var(--text); }
 }
 
 .dark .logo-on-dark { filter: brightness(1.12); }
+
+@media (prefers-reduced-motion: no-preference) {
+  a, button { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+}

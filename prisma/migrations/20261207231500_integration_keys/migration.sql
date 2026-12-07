@@ -1,0 +1,3 @@
+CREATE TABLE "IntegrationKey" ("id" TEXT NOT NULL,"companyId" TEXT NOT NULL,"label" TEXT NOT NULL,"prefix" TEXT NOT NULL,"tokenHash" TEXT NOT NULL,"scopes" TEXT[] NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"revokedAt" TIMESTAMP(3),"expiresAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "IntegrationKey_pkey" PRIMARY KEY ("id"),CONSTRAINT "IntegrationKey_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE UNIQUE INDEX "IntegrationKey_tokenHash_key" ON "IntegrationKey"("tokenHash");
+CREATE INDEX "IntegrationKey_companyId_revokedAt_idx" ON "IntegrationKey"("companyId","revokedAt");

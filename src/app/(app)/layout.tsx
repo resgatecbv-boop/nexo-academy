@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/auth/current";
 import { can, effectivePermissions } from "@/lib/rbac/context";
-import { BrandLogo, BrandStyle, PlatformMark } from "@/components/brand";
+import { BrandLogo, BrandStyle, PlatformMark, PlatformIcon } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { logoutAction, switchCompanyAction } from "@/app/actions/auth";
 import { myCompanies } from "@/server/companies";
@@ -30,10 +30,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const roleLabel = ctx.platform?.roleName ?? ctx.membership?.roleName ?? "Sem cargo";
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       <BrandStyle branding={branding} />
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex">
-        <Link href="/painel" className="mb-6 flex items-center px-2 pt-2"><BrandLogo branding={branding} className="h-10" /></Link>
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 shadow-sm lg:flex">
+        <Link href="/painel" className="mb-6 flex items-center justify-center rounded-xl border border-line bg-surface-2 px-3 py-4"><BrandLogo branding={branding} className="h-10" /></Link>
         <div className="-mr-2 overflow-y-auto pr-2"><SideNav items={items} /></div>
         <div className="mt-auto space-y-3 border-t border-line pt-4">
           <div className="px-2 text-sm">
@@ -51,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex min-w-0 flex-col overflow-x-clip">
         <DemoBanner />
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 py-2 backdrop-blur">
-          <Link href="/painel" className="lg:hidden"><BrandLogo branding={branding} className="h-8" /></Link>
+          <Link href="/painel" className="lg:hidden">{branding ? <BrandLogo branding={branding} className="h-8" /> : <PlatformIcon className="h-9" />}</Link>
           {companies.length > 1 ? (
             <form action={switchCompanyAction} className="flex items-center gap-2">
               <label htmlFor="companyId" className="sr-only">Empresa ativa</label>
@@ -73,7 +73,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {sub.status === "PAST_DUE" ? "A fatura da plataforma está em atraso." : "A assinatura da plataforma está cancelada; novos cadastros estão bloqueados."} <Link href="/painel/meu-plano" className="font-semibold underline">Ver meu plano</Link>
           </div>
         )}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 lg:pb-10 fade-in"><InstallPrompt name={branding?.displayName ?? "Nexo Academy"} />{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 pb-24 lg:pb-10 fade-in"><InstallPrompt name={branding?.displayName ?? "Nexo Academy"} />{children}</main>
       </div>
       <BottomNav items={items} />
     </div>

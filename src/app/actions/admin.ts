@@ -233,3 +233,13 @@ export async function removeLogoAction(_: ActionState): Promise<ActionState> {
     return toActionState(e);
   }
 }
+
+export async function updateLearningBrandAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await requireAuth();
+    const { saveLearningBrand } = await import("@/server/learning-brand");
+    await saveLearningBrand(ctx,{learningTitle:fd.get("learningTitle"),learningSubtitle:fd.get("learningSubtitle"),learningFeaturedCourseId:fd.get("learningFeaturedCourseId"),learningGroupByCategory:fd.get("learningGroupByCategory")==="on"});
+    revalidatePath("/aprender"); revalidatePath("/aprender/catalogo"); revalidatePath("/painel/identidade-visual");
+    return {ok:true,message:"Vitrine de aprendizagem salva."};
+  } catch(e){return toActionState(e);}
+}

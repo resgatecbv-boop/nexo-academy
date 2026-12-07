@@ -38,7 +38,7 @@ export default async function AdminAssistantPage({ searchParams }: { searchParam
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Assistente administrativo"
+        title="NEXO Intelligence — Assistente de gestão"
         description="Consultas em linguagem natural sobre os dados da empresa. O assistente só lê dados que o seu cargo pode ver e não altera nada."
         actions={<>
           <ButtonLink variant="secondary" href="/painel/ia">Nova conversa</ButtonLink>
@@ -52,6 +52,13 @@ export default async function AdminAssistantPage({ searchParams }: { searchParam
             <Card>
               {status.testMode && <div className="mb-3"><Alert>Modo de teste: nenhuma IA é chamada; o sistema mostra os dados consultados.</Alert></div>}
               <AiChat key={conversationId ?? "nova"} kind="admin" conversationId={conversationId} initial={initial}
+                quickActions={[
+                  ...(caps.includes("Indicadores gerais")?[{key:"indicadores",label:"Resuma os indicadores gerais"}]:[]),
+                  ...(caps.includes("Resumo de vendas")?[{key:"vendas",label:"Analise as vendas"}]:[]),
+                  ...(caps.includes("Funil comercial CRM")?[{key:"crm",label:"Analise o funil CRM e os retornos"}]:[]),
+                  ...(caps.includes("Automações comerciais")?[{key:"auto",label:"Resuma as automações comerciais"}]:[]),
+                  ...(caps.includes("Alunos que precisam de acompanhamento")?[{key:"alunos",label:"Quais alunos precisam de acompanhamento?"}]:[])
+                ]}
                 placeholder="Ex.: Quais certificados vencem nos próximos 30 dias?" />
             </Card>
             <aside className="space-y-3">

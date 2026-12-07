@@ -9,11 +9,11 @@ import { parseLocalDateTime } from "@/lib/tz";
 
 export const PLATFORM_BRAND = {
   name: "Nexo Academy",
-  logo: "/brand/nexo-logo.webp",
-  icon: "/brand/nexo-icon-192.png",
-  primaryColor: "#E0600A",
+  logo: "/brand/nexo-academy-clean.svg",
+  icon: "/brand/nexo-emblem-clean.svg",
+  primaryColor: "#D95700",
   secondaryColor: "#1F1A17",
-  accentColor: "#F28C28",
+  accentColor: "#FF7900",
 };
 
 export async function getBranding(companyId: string) {

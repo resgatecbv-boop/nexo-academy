@@ -114,7 +114,7 @@ export function AiChat({
   return (
     <div className="space-y-3">
       <div className={cx("space-y-3 overflow-y-auto", compact ? "max-h-96" : "max-h-[60vh]")} aria-live="polite">
-        {messages.length === 0 && <p className="text-sm text-muted">{kind === "tutor" ? "Pergunte sobre o conteúdo do curso. As respostas se baseiam no material das aulas liberadas para você e indicam as fontes." : "Pergunte sobre indicadores, certificados, desempenho dos alunos ou vendas. O assistente só consulta dados; não altera nada."}</p>}
+        {messages.length === 0 && <p className="text-sm text-muted">{kind === "tutor" ? "Pergunte sobre o conteúdo do curso. As respostas se baseiam no material das aulas liberadas para você e indicam as fontes." : "Pergunte sobre indicadores, certificados, desempenho dos alunos, vendas, CRM ou automações. O assistente só consulta dados; não altera nada."}</p>}
         {messages.map((m) => <ChatBubble key={m.id} m={m} courseId={courseId} />)}
         {pending && <p className="text-sm text-muted" role="status">Pensando…</p>}
         <div ref={endRef} />
@@ -123,7 +123,7 @@ export function AiChat({
       {quickActions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {quickActions.map((q) => (
-            <button key={q.key} type="button" disabled={pending} onClick={() => send("", q.key)}
+            <button key={q.key} type="button" disabled={pending} onClick={() => kind === "admin" ? send(q.label) : send("", q.key)}
               className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:border-brand hover:text-brand disabled:opacity-50">
               {q.label}
             </button>

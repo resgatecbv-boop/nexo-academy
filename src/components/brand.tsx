@@ -29,3 +29,8 @@ export function BrandLogo({ branding, className = "h-9" }: { branding: B | null;
 export function PlatformMark({ className = "h-6" }: { className?: string }) {
   return <img src={PLATFORM_BRAND.logo} alt="Nexo Academy" className={`${className} w-auto logo-on-dark`} />;
 }
+
+/** Emblema compacto da plataforma, sem fundo. */
+export function PlatformIcon({ className = "h-8" }: { className?: string }) {
+  return <img src={PLATFORM_BRAND.icon} alt="Nexo Academy" className={`${className} w-auto object-contain`} />;
+}

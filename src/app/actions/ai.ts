@@ -37,7 +37,7 @@ export async function deleteConversationAction(fd: FormData) {
   const ctx = await requireAuth();
   await deleteConversation(ctx, str(fd, "conversationId"));
   const back = str(fd, "back");
-  redirect(back.startsWith("/") ? back : "/aprender");
+  redirect(/^\/(?:aprender|painel\/ia)(?:\/|\?|$)/.test(back) && !back.includes("\\") ? back : "/aprender");
 }
 
 export async function reindexCourseAction(_: ActionState, fd: FormData): Promise<ActionState> {

@@ -52,7 +52,7 @@ export default async function TutorPage({ params, searchParams }: { params: Prom
       </nav>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tutor de IA</h1>
+          <h1 className="text-2xl font-bold tracking-tight">NEXO Intelligence · Tutor de IA</h1>
           <p className="text-sm text-muted">{lesson ? <>Sobre a aula <strong>{lesson.label}</strong> · <Link className="text-brand hover:underline" href={`/aprender/${courseId}/tutor`}>perguntar sobre o curso todo</Link></> : "Pergunte sobre qualquer aula liberada deste curso."}</p>
         </div>
         <ButtonLink variant="secondary" href={`/aprender/${courseId}/tutor${lesson ? `?aula=${lesson.id}` : ""}`}>Nova conversa</ButtonLink>

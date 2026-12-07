@@ -24,6 +24,8 @@ export const NAV: NavItem[] = [
   { href: "/painel/corporativo", label: "Portal da empresa", icon: "🏭", anyPerm: ["corporate.manage", "corporate.admin"], section: "Educação corporativa" },
   { href: "/painel/empresas-clientes", label: "Empresas clientes", icon: "🏬", perm: "corporate.admin", section: "Educação corporativa" },
   { href: "/painel/vendas", label: "Vendas", icon: "💰", anyPerm: ["finance.read", "sales.read_own"], section: "Comercial" },
+  { href: "/painel/crm", label: "CRM comercial", icon: "▥", perm: "sales.manage", section: "Comercial" },
+  { href: "/painel/automacoes", label: "Automações", icon: "⚡", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/combos", label: "Combos", icon: "📦", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/cupons", label: "Cupons", icon: "🏷", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/vendedor", label: "Painel do vendedor", icon: "🏪", perm: "marketplace.sell", section: "Marketplace" },
@@ -39,6 +41,7 @@ export const NAV: NavItem[] = [
   { href: "/painel/dominios", label: "Domínios", icon: "🌐", perm: "company.settings", section: "Administração" },
   { href: "/painel/empresa", label: "Configurações", short: "Ajustes", icon: "⚙", perm: "company.settings", section: "Administração" },
   { href: "/painel/identidade-visual", label: "Identidade visual", icon: "🎨", perm: "company.branding", section: "Administração" },
+  { href: "/painel/integracoes", label: "Integrações e API", icon: "⇄", perm: "company.settings", section: "Administração" },
   { href: "/painel/auditoria", label: "Auditoria", icon: "📜", perm: "audit.read", section: "Administração" },
   { href: "/conta", label: "Minha conta", short: "Conta", icon: "👤", mobile: true },
 ];

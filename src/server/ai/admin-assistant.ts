@@ -21,6 +21,20 @@ const money = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currenc
 
 const TOOLS: ToolDef[] = [
   {
+    name: "crm_funil", description: "Resumo agregado do funil de oportunidades comerciais, valores estimados por etapa e retornos vencidos. Não representa receita confirmada.",
+    inputSchema: {type:"object",properties:{},required:[],additionalProperties:false}, permission:"sales.manage",
+    run:async(ctx)=>{
+      const companyId=ctx.companyId!;
+      const [groups,retornos]=await Promise.all([db.crmLead.groupBy({by:["stage"],where:{companyId},_count:{_all:true},_sum:{valueCents:true}}),db.crmLead.count({where:{companyId,stage:{notIn:["WON","LOST"]},followUp:{lt:new Date(new Date().toISOString().slice(0,10)+"T00:00:00Z")}}})]);
+      return {etapas:groups.map(g=>({etapa:g.stage,quantidade:g._count._all,valorEstimado:money(g._sum.valueCents??0)})),retornosVencidos:retornos,observacao:"Valores estimados, não são pagamentos. Datas de corte em UTC."};
+    },
+  },
+  {
+    name:"automacoes_resumo",description:"Situação dos lembretes internos do CRM e quantidade de alertas registrados nos últimos 7 dias, não quantidade de mensagens enviadas.",
+    inputSchema:{type:"object",properties:{},required:[],additionalProperties:false},permission:"sales.manage",
+    run:async(ctx)=>{const companyId=ctx.companyId!;const [b,total]=await Promise.all([db.branding.findUnique({where:{companyId},select:{crmReminderEnabled:true}}),db.automationAlert.count({where:{companyId,kind:"CRM_FOLLOWUP",createdAt:{gte:days(-7)}}})]);return {lembretesAtivos:b?.crmReminderEnabled??false,alertasRegistrados7dias:total};},
+  },
+  {
     name: "indicadores_gerais",
     description: "Indicadores atuais da empresa: usuários, cursos publicados, matrículas ativas e concluídas, horas estudadas e certificados.",
     inputSchema: { type: "object", properties: {}, required: [], additionalProperties: false },
@@ -96,7 +110,7 @@ const TOOLS: ToolDef[] = [
           by: ["questionId"], where: { attempt: { exam: { courseId: c.id }, status: "SUBMITTED" } },
           _count: { _all: true }, _sum: { points: true },
         });
-        const stats = await Promise.all(wrong.map(async (w) => ({ id: w.questionId, total: w._count._all, errors: await db.attemptAnswer.count({ where: { questionId: w.questionId, correct: false, attempt: { status: "SUBMITTED" } } }) })));
+        const stats = await Promise.all(wrong.map(async (w) => ({ id: w.questionId, total: w._count._all, errors: await db.attemptAnswer.count({ where: { questionId: w.questionId, correct: false, attempt: { status: "SUBMITTED", exam: { courseId: c.id } } } }) })));
         const worst = stats.filter((s) => s.total >= 3).sort((a, b) => b.errors / b.total - a.errors / a.total).slice(0, 3);
         const qs = await db.question.findMany({ where: { id: { in: worst.map((w) => w.id) } }, select: { id: true, statement: true } });
         out.push({
@@ -126,11 +140,12 @@ const TOOLS: ToolDef[] = [
 ];
 
 function allowedTools(ctx: AuthContext) {
-  return TOOLS.filter((t) => (Array.isArray(t.permission) ? t.permission.some((p) => can(ctx, p)) : can(ctx, t.permission)));
+  return TOOLS.filter((t) => (Array.isArray(t.permission) ? t.permission.every((p) => can(ctx, p)) : can(ctx, t.permission)));
 }
 
 const SYSTEM = `Você é o assistente administrativo da plataforma Nexo Academy. Responda em português do Brasil, de forma objetiva, para gestores da empresa.
 - Use somente os dados retornados pelas ferramentas de consulta. Nunca invente números. Se nenhuma ferramenta disponível cobre a pergunta, diga quais dados você consegue consultar.
+- Distinga valores estimados do CRM de receitas confirmadas. Não exponha dados pessoais desnecessários. Sugira ações de acompanhamento sem executar contatos, campanhas ou alterações.
 - Você só consulta. Não altera preços, notas, certificados, usuários, cobranças ou repasses; quando pedirem uma ação, explique onde o gestor pode fazê-la no painel.
 - Classificações de risco de alunos são indicativos para o professor decidir; não recomende reprovar, excluir ou punir alunos com base nelas.
 - Datas e valores no padrão brasileiro. Use listas curtas e tabelas simples quando ajudarem.
@@ -160,6 +175,8 @@ function pickTestTools(message: string, tools: ToolDef[]) {
     /venc|certificad/.test(m) && "certificados_vencendo",
     /dificuld|evas|risco|reprov|abandon/.test(m) && "alunos_com_dificuldade",
     /desempenho|nota|prova|quest/.test(m) && "desempenho_cursos",
+    /crm|funil|negocia|oportunidade|retorno/.test(m) && "crm_funil",
+    /automa|alerta|lembrete/.test(m) && "automacoes_resumo",
     /venda|fatur|pedido|receit|reembols/.test(m) && "vendas_resumo",
   ].filter(Boolean) as string[];
   const chosen = tools.filter((t) => want.includes(t.name));
@@ -168,13 +185,14 @@ function pickTestTools(message: string, tools: ToolDef[]) {
 
 export async function askAdmin(ctx: AuthContext, raw: unknown) {
   assertCan(ctx, "ai.assistant");
+  if (!ctx.companyId) throw forbidden("Selecione uma empresa.");
   const input = askSchema.parse(raw);
   await assertAiAllowed(ctx, "ADMIN");
   const tools = allowedTools(ctx);
   if (!tools.length) throw forbidden("Seu cargo não tem acesso a nenhum dado que o assistente consulta.");
 
   let conversation = input.conversationId ? await db.aiConversation.findUnique({ where: { id: input.conversationId } }) : null;
-  if (input.conversationId && (!conversation || conversation.userId !== ctx.userId || conversation.agent !== "ADMIN")) throw notFound("Conversa não encontrada.");
+  if (input.conversationId && (!conversation || conversation.userId !== ctx.userId || conversation.companyId !== ctx.companyId || conversation.agent !== "ADMIN")) throw notFound("Conversa não encontrada.");
   conversation ??= await db.aiConversation.create({ data: { companyId: ctx.companyId!, userId: ctx.userId, agent: "ADMIN", title: input.message.slice(0, 80) } });
   const history = await db.aiMessage.findMany({ where: { conversationId: conversation.id }, orderBy: { createdAt: "desc" }, take: 10 });
   const used: string[] = [];
@@ -210,6 +228,8 @@ export async function askAdmin(ctx: AuthContext, raw: unknown) {
 }
 
 export const TOOL_LABELS: Record<string, string> = {
+  crm_funil:"Funil comercial CRM",
+  automacoes_resumo:"Automações comerciais",
   indicadores_gerais: "Indicadores gerais",
   certificados_vencendo: "Certificados vencendo",
   alunos_com_dificuldade: "Alunos que precisam de acompanhamento",

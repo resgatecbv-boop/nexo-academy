@@ -1,0 +1,4 @@
+ALTER TABLE "Branding" ADD COLUMN "crmReminderEnabled" BOOLEAN NOT NULL DEFAULT false;
+CREATE TABLE "AutomationAlert" ("id" TEXT NOT NULL,"companyId" TEXT NOT NULL,"kind" TEXT NOT NULL,"entityId" TEXT NOT NULL,"eventDate" DATE NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "AutomationAlert_pkey" PRIMARY KEY ("id"),CONSTRAINT "AutomationAlert_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE UNIQUE INDEX "AutomationAlert_companyId_kind_entityId_eventDate_key" ON "AutomationAlert"("companyId","kind","entityId","eventDate");
+CREATE INDEX "AutomationAlert_companyId_createdAt_idx" ON "AutomationAlert"("companyId","createdAt");

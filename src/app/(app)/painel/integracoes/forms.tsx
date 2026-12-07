@@ -1,0 +1,7 @@
+"use client";
+import {useActionState} from "react";
+import {INTEGRATION_SCOPES,INTEGRATION_LABELS} from "@/lib/integration-scopes";
+import {createKeyAction,revokeKeyAction,type KeyState} from "@/app/actions/integrations";
+import {ActionForm,ConfirmButton,SubmitButton} from "@/components/form";
+export function CreateIntegrationKey(){const [state,action,pending]=useActionState(createKeyAction,{} as KeyState);return <form action={action} className="space-y-3"><label className="block text-sm">Nome da integração<input name="label" required maxLength={80} className="mt-1 block w-full rounded-lg border border-line bg-surface px-3 py-2"/></label>{INTEGRATION_SCOPES.map(s=><label key={s} className="flex gap-2 text-sm"><input type="checkbox" name="scopes" value={s}/>{INTEGRATION_LABELS[s]}</label>)}<SubmitButton>Gerar chave (90 dias)</SubmitButton>{pending&&<p role="status">Gerando…</p>}{state.error&&<p role="alert" className="text-red-600">{state.error}</p>}{state.token&&<div className="rounded-lg border border-brand p-3"><p className="font-bold">Copie agora: esta chave não será exibida novamente.</p><input readOnly value={state.token} aria-label="Chave de API" className="mt-2 w-full rounded border border-line bg-surface p-2 font-mono text-sm" onFocus={e=>e.target.select()}/></div>}</form>;}
+export function RevokeIntegrationKey({id}:{id:string}){return <ActionForm action={revokeKeyAction}>{()=> <><input type="hidden" name="id" value={id}/><ConfirmButton message="Revogar esta chave definitivamente?">Revogar</ConfirmButton></>}</ActionForm>;}

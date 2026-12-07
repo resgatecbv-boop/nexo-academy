@@ -4,11 +4,12 @@ import { AppError } from "@/lib/errors";
 import { getStudentCourse } from "@/server/learning";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { ProgressBar, studyTime } from "@/components/progress";
 import { studentExams } from "@/server/assessments";
 import { completionStatus } from "@/server/completion";
 import { db } from "@/lib/db";
+import { imageUrl } from "@/server/sales-images";
 import { ExamList } from "./exams";
 
 export const metadata = { title: "Curso" };
@@ -31,11 +32,11 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
   ]);
   const total = modules.reduce((s, m) => s + m.lessons.length, 0);
   const done = modules.reduce((s, m) => s + m.lessons.filter((l) => l.completed).length, 0);
+  const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion);
   return (
     <>
       {preview && <div className="mb-4"><Alert>Pré-visualização de gestor: todas as aulas aparecem liberadas e nenhum progresso é registrado.</Alert></div>}
-      <PageHeader title={course.title} description={course.subtitle ?? undefined}
-        actions={nextLessonId && <ButtonLink href={`/aprender/${course.id}/aula/${nextLessonId}`}>{done === 0 ? "Começar" : done === total ? "Revisar" : "Continuar"}</ButtonLink>} />
+      <section className="relative isolate mb-6 overflow-hidden rounded-3xl bg-[#161315] p-7 text-white sm:p-12">{cover && <img src={cover} alt="" className="absolute inset-0 -z-20 size-full object-cover" />}<div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(16,12,12,.97),rgba(55,24,12,.7),rgba(16,12,12,.35))]" /><Link href="/aprender" className="text-sm text-white/80 hover:underline">← Minha biblioteca</Link><p className="mt-5 text-xs font-bold uppercase tracking-widest text-orange-300">{MODALITIES[course.modality]} · {LEVELS[course.level]}</p><h1 className="mt-2 max-w-2xl text-3xl font-black sm:text-5xl">{course.title}</h1>{course.subtitle && <p className="mt-3 max-w-xl text-white/85">{course.subtitle}</p>}<p className="mt-3 text-sm text-white/80">{done} de {total} aulas concluídas</p>{nextLessonId && <div className="mt-5"><ButtonLink href={`/aprender/${course.id}/aula/${nextLessonId}`}>{done === 0 ? "Começar curso" : done === total ? "Revisar conteúdo" : "Continuar estudando"}</ButtonLink></div>}</section>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           {modules.length === 0 || total === 0 ? <EmptyState title="Ainda sem aulas">O conteúdo deste curso está em preparação.</EmptyState> : modules.map((m) => (

@@ -14,6 +14,8 @@ import { releaseCommissions } from "../src/server/marketplace/ledger";
 import { sendComplianceAlerts } from "../src/server/corporate/compliance";
 import { billingCycle } from "../src/server/saas/plans";
 
+import { generateCrmReminders } from "../src/server/automation";
+let lastCrmCheck = 0;
 let lastExpire = 0;
 let lastCertCheck = 0;
 let lastKb = 0;
@@ -47,6 +49,10 @@ async function loop() {
         const r = await releaseCommissions();
         if (r) console.log(`[worker] ${r} comissão(ões) liberada(s) para repasse.`);
         lastReminders = Date.now();
+      }
+      if (Date.now() - lastCrmCheck > 5 * 60_000) {
+        try { const count = await generateCrmReminders(); if (count) console.log(`[worker] ${count} alerta(s) de CRM registrados.`); } catch (e) { console.error("[worker CRM]", e); }
+        lastCrmCheck = Date.now();
       }
       const n = await processPendingAssets(3);
       if (n === 0) await new Promise((r) => setTimeout(r, 5000));

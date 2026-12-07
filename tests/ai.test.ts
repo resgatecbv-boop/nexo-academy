@@ -178,9 +178,15 @@ describe("assistente administrativo", () => {
     const { ctx: fin } = await makeUser({ companyId: s.co.id, roleKey: "finance_manager" });
     const caps = ADM.adminCapabilities(fin);
     expect(caps).toContain("Resumo de vendas");
+    expect(caps).toContain("Funil comercial CRM");
+    expect(caps).toContain("Automações comerciais");
+    expect(caps).not.toContain("Desempenho dos cursos");
     expect(caps).not.toContain("Certificados vencendo");
     const r = await ADM.askAdmin(fin, { message: "Como estão as vendas?" });
     expect(r.answer).toContain("faturamento30dias: R$");
+    const crm = await ADM.askAdmin(fin,{message:"Analise o funil CRM"});
+    expect(crm.sources.map(x=>x.title)).toContain("Funil comercial CRM");
+    await expect(T.getConversation({...fin,companyId:"outra-empresa"},r.conversationId)).rejects.toThrow(/não encontrada/);
     const { ctx: dir } = await makeUser({ companyId: s.co.id, roleKey: "education_director" });
     const r2 = await ADM.askAdmin(dir, { message: "Quais certificados vencem?" });
     expect(r2.sources.map((x) => x.title)).toContain("Certificados vencendo");
