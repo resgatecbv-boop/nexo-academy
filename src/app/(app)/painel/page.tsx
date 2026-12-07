@@ -4,7 +4,7 @@ import { can } from "@/lib/rbac/context";
 import { companyDashboard } from "@/server/dashboard";
 import { AUDIT_LABELS } from "@/lib/audit";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { ButtonLink, Card, EmptyState } from "@/components/ui";
 import { myLearning } from "@/server/learning";
 import { salesSummary } from "@/server/commerce";
 import { formatCurrency } from "@/lib/format";
@@ -60,7 +60,7 @@ export const metadata = { title: "Painel" };
 
 function Stat({ label, value, hint, href }: { label: string; value: number; hint?: string; href?: string }) {
   const body = (
-    <Card className="h-full min-w-0 transition-shadow hover:shadow-md">
+    <Card className="h-full min-w-0 border-t-2 border-t-brand/60 transition-shadow hover:shadow-md">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-2 text-3xl font-bold tracking-tight">{formatNumber(value)}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
@@ -76,7 +76,7 @@ export default async function Dashboard() {
   if (!can(ctx, "dashboard.view")) {
     return (
       <>
-        <PageHeader title={`Olá, ${first}!`} description="Bem-vindo à sua área de aprendizagem." />
+        <section className="mb-6 rounded-3xl bg-[linear-gradient(120deg,#151316,#80350e)] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Minha aprendizagem</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Olá, {first}!</h1><p className="mt-2 text-white/80">Bem-vindo à sua área de aprendizagem.</p>{can(ctx,"learning.self") && <div className="mt-5 flex flex-wrap gap-3"><ButtonLink href="/aprender">Meus cursos</ButtonLink><Link href="/aprender/catalogo" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Explorar catálogo</Link></div>}</section>
         <StudentSummary ctx={ctx} full />
       </>
     );
@@ -87,7 +87,7 @@ export default async function Dashboard() {
   const ai = can(ctx, "ai.manage") ? await monthlyUsage(ctx.companyId!) : null;
   return (
     <>
-      <PageHeader title={`Olá, ${first}!`} description="Visão geral da empresa ativa. Todos os números vêm do banco de dados." />
+      <section className="mb-6 rounded-3xl bg-[linear-gradient(120deg,#151316,#80350e)] p-7 text-white sm:p-10"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Central de gestão</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">Olá, {first}!</h1><p className="mt-2 text-white/80">Acompanhe os resultados da sua empresa em um só lugar.</p><div className="mt-5 flex flex-wrap gap-3">{(can(ctx,"courses.manage_all")||can(ctx,"courses.manage_own")) && <ButtonLink href="/painel/cursos/novo">Criar curso</ButtonLink>}{can(ctx,"users.read") && <Link href="/painel/usuarios" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Gerenciar usuários</Link>}{can(ctx,"finance.read") && <Link href="/painel/vendas" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold">Ver vendas</Link>}</div></section>
       <StudentSummary ctx={ctx} full={false} />
       {sales && (
         <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -120,7 +120,7 @@ export default async function Dashboard() {
               {d.roleCounts.map((r) => (
                 <li key={r.name}>
                   <div className="flex justify-between text-sm"><span>{r.name}</span><span className="font-semibold">{r.count}</span></div>
-                  <div className="mt-1 h-2 rounded-full bg-surface-2"><div className="h-2 rounded-full bg-brand" style={{ width: `${Math.max(4, (r.count / d.members) * 100)}%` }} /></div>
+                  <div className="mt-1 h-2 rounded-full bg-surface-2"><div className="h-2 rounded-full bg-brand" style={{ width: `${Math.min(100, Math.max(0, d.members ? (r.count / d.members) * 100 : 0))}%` }} /></div>
                 </li>
               ))}
             </ul>
@@ -144,7 +144,7 @@ export default async function Dashboard() {
           </Card>
         )}
       </div>
-      <p className="mt-6 text-xs text-muted">Indicadores de IA e mentorias serão incluídos quando esses módulos forem implantados (Etapas 5 e 6).</p>
+      <p className="mt-6 text-xs text-muted">Indicadores calculados com os registros da empresa ativa.</p>
     </>
   );
 }
