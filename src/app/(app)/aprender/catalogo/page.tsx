@@ -6,6 +6,7 @@ import { catalog } from "@/server/learning";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { formatCurrency } from "@/lib/format";
 import { Badge, Card, EmptyState } from "@/components/ui";
+import { imageUrl } from "@/server/sales-images";
 import { CourseCover } from "@/components/course-card";
 import { EnrollButton } from "./enroll";
 
@@ -24,7 +25,7 @@ export default async function CatalogPage() {
             const price = c.promoPriceCents ?? c.priceCents;
             return (
               <Card key={c.id} className="flex min-w-0 flex-col [scroll-snap-align:start]">
-                <CourseCover title={c.title} label={category} className="mb-3" />
+                <CourseCover title={c.title} label={category} image={imageUrl("curso", c.id, c.coverKey, c.coverVersion)} className="mb-3" />
                 <div className="mb-3 flex flex-wrap gap-1.5">
                   <Badge tone="brand">{MODALITIES[c.modality]}</Badge>
                   <Badge>{LEVELS[c.level]}</Badge>
