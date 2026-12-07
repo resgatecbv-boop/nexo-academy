@@ -114,6 +114,10 @@ model Branding {
   salesWhatsappText String? // mensagem inicial; {item} é trocado pelo nome do curso/mentoria
   offerEndsAt       DateTime? // contador regressivo geral (nulo = sem contador)
   offerLabel        String    @default("Finaliza em")
+  learningTitle String @default("Conhecimento que transforma.")
+  learningSubtitle String @default("Continue sua formação, descubra novos cursos e conquiste seus objetivos.")
+  learningFeaturedCourseId String?
+  learningGroupByCategory Boolean @default(true)
   updatedAt         DateTime  @updatedAt
 }
 

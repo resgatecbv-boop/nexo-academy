@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/current";
 import { can } from "@/lib/rbac/context";
+import { learningBrand } from "@/server/learning-brand";
 import { myLearning } from "@/server/learning";
 import { MODALITIES } from "@/server/courses";
 import { formatDate } from "@/lib/format";
@@ -15,14 +16,16 @@ export const metadata = { title: "Meus cursos" };
 export default async function MyCoursesPage() {
   const ctx = await requireAuth();
   if (!can(ctx, "learning.self")) redirect("/sem-permissao");
-  const d = await myLearning(ctx);
+  const [d, brand] = await Promise.all([myLearning(ctx),learningBrand(ctx.companyId)]);
+  const cover=brand.featured ? imageUrl("curso",brand.featured.id,brand.featured.coverKey,brand.featured.coverVersion):null;
   return (
     <>
       <section className="relative isolate mb-8 overflow-hidden rounded-3xl bg-[#161315] px-6 py-10 text-white shadow-xl sm:px-10 sm:py-14">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_90%_10%,#a84314,transparent_65%)]" />
+        {cover && <img src={cover} alt="" className="absolute inset-0 -z-20 size-full object-cover"/>}
+        <div aria-hidden className={cover?"absolute inset-0 -z-10 bg-gradient-to-r from-black/95 to-black/45":"absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_90%_10%,#a84314,transparent_65%)]"} />
         <p className="mb-3 text-xs font-bold uppercase tracking-[.22em] text-orange-300">Nexo Academy · Minha jornada</p>
-        <h1 className="max-w-2xl text-3xl font-black tracking-tight sm:text-5xl">Conhecimento que transforma.</h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">Continue sua formação, descubra novos cursos e conquiste seus objetivos.</p>
+        <h1 className="max-w-2xl text-3xl font-black tracking-tight sm:text-5xl">{brand.title}</h1>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/80 sm:text-base">{brand.subtitle}</p>
         <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href="/aprender/catalogo">Explorar catálogo</ButtonLink><Link href="/certificados" className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-semibold hover:bg-white/10">Meus certificados</Link></div>
         <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/15 pt-5">{[{label:"Em andamento",value:d.inProgress.length},{label:"Concluídos",value:d.completed.length},{label:"Tempo de estudo",value:studyTime(d.secondsStudied)}].map(s=><div key={s.label}><p className="text-xl font-bold sm:text-2xl">{s.value}</p><p className="text-xs text-white/70">{s.label}</p></div>)}</div>
       </section>

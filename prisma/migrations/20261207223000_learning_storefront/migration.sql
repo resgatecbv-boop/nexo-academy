@@ -1,0 +1,1 @@
+ALTER TABLE "Branding" ADD COLUMN "learningTitle" TEXT NOT NULL DEFAULT 'Conhecimento que transforma.', ADD COLUMN "learningSubtitle" TEXT NOT NULL DEFAULT 'Continue sua formação, descubra novos cursos e conquiste seus objetivos.', ADD COLUMN "learningFeaturedCourseId" TEXT, ADD COLUMN "learningGroupByCategory" BOOLEAN NOT NULL DEFAULT true;
