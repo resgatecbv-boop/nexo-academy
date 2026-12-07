@@ -1,3 +1,4 @@
+import { simulatorsAllowed } from "@/lib/demo";
 import { randomUUID } from "node:crypto";
 
 /**
@@ -38,6 +39,6 @@ class SimulatorPayouts implements PayoutProvider {
 }
 
 export function getPayoutProvider(): PayoutProvider | null {
-  if (process.env.PAYOUT_PROVIDER === "simulador" && process.env.NODE_ENV !== "production") return new SimulatorPayouts();
+  if (process.env.PAYOUT_PROVIDER === "simulador" && simulatorsAllowed()) return new SimulatorPayouts();
   return null;
 }

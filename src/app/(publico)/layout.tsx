@@ -5,6 +5,7 @@ import { BrandLogo, BrandStyle, PlatformMark } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getAuth } from "@/lib/auth/current";
 import { cartCount } from "@/server/commerce";
+import { DemoBanner } from "@/components/demo-banner";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const company = await resolvePublicCompany((await headers()).get("host"));
@@ -15,6 +16,7 @@ export default async function PublicLayout({ children }: { children: React.React
   return (
     <div className="flex min-h-dvh flex-col">
       <BrandStyle branding={b} />
+      <DemoBanner />
       <header className="border-b border-line bg-surface/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
           <Link href="/" aria-label="Página inicial" className="min-w-0 shrink overflow-hidden"><BrandLogo branding={b} className="h-8 sm:h-9" /></Link>

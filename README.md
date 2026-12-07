@@ -111,3 +111,7 @@ de venda: fundo escuro, fotos reais, cor de destaque, contador regressivo e bot�
 - **Destaques do mentor**: até 4 linhas “Título: texto”, exibidas em círculos na página do mentor.
 - **Demonstração** (desenvolvimento): `npx tsx --env-file=.env --tsconfig tsconfig.json scripts/demo-vendas/seed.ts`
   cria a mentoria fictícia de Segurança do Trabalho com fotos reais (créditos em `scripts/demo-vendas/fotos/CREDITOS.md`).
+
+## Versão de teste on-line
+
+Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

@@ -1,6 +1,7 @@
 import { MercadoPagoProvider } from "./mercadopago";
 import { SimulatorProvider } from "./simulator";
 import { PaymentConfigError, type PaymentProvider } from "./types";
+import { simulatorsAllowed } from "@/lib/demo";
 
 export * from "./types";
 export { SimulatorProvider };
@@ -19,7 +20,7 @@ export function getPaymentProvider(): PaymentProvider {
     return new MercadoPagoProvider(token, process.env.MP_WEBHOOK_SECRET, process.env.PAYMENT_ENV);
   }
   if (p === "simulador") {
-    if (process.env.NODE_ENV === "production") throw new PaymentConfigError("O simulador de pagamentos não pode ser usado em produção.");
+    if (!simulatorsAllowed()) throw new PaymentConfigError("O simulador de pagamentos não pode ser usado em produção.");
     return new SimulatorProvider();
   }
   throw new PaymentConfigError("Nenhum provedor de pagamento configurado.");

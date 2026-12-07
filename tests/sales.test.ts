@@ -54,3 +54,17 @@ describe("configuração das páginas de venda", () => {
     await expect(updateSalesSettings(mentor, { salesHighlight: "#B8F34B", salesBackground: "#0B0F0C" })).rejects.toThrow();
   });
 });
+
+describe("ambiente de demonstração", () => {
+  it("só libera simuladores em produção com DEMO_MODE=true", async () => {
+    const { simulatorsAllowed } = await import("@/lib/demo");
+    const env = process.env as Record<string, string | undefined>;
+    const [node, demo] = [env.NODE_ENV, env.DEMO_MODE];
+    try {
+      env.NODE_ENV = "production"; delete env.DEMO_MODE;
+      expect(simulatorsAllowed()).toBe(false);
+      env.DEMO_MODE = "true";
+      expect(simulatorsAllowed()).toBe(true);
+    } finally { env.NODE_ENV = node; if (demo === undefined) delete env.DEMO_MODE; else env.DEMO_MODE = demo; }
+  });
+});
