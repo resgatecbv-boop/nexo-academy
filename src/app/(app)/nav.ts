@@ -25,6 +25,7 @@ export const NAV: NavItem[] = [
   { href: "/painel/empresas-clientes", label: "Empresas clientes", icon: "🏬", perm: "corporate.admin", section: "Educação corporativa" },
   { href: "/painel/vendas", label: "Vendas", icon: "💰", anyPerm: ["finance.read", "sales.read_own"], section: "Comercial" },
   { href: "/painel/crm", label: "CRM comercial", icon: "▥", perm: "sales.manage", section: "Comercial" },
+  { href: "/painel/automacoes", label: "Automações", icon: "⚡", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/combos", label: "Combos", icon: "📦", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/cupons", label: "Cupons", icon: "🏷", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/vendedor", label: "Painel do vendedor", icon: "🏪", perm: "marketplace.sell", section: "Marketplace" },

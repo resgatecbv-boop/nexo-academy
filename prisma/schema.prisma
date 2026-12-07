@@ -64,6 +64,7 @@ model Company {
   updatedAt    DateTime      @updatedAt
 
   crmLeads            CrmLead[]
+  automationAlerts    AutomationAlert[]
   branding            Branding?
   memberships         Membership[]
   roles               Role[]
@@ -119,6 +120,7 @@ model Branding {
   learningSubtitle String @default("Continue sua formação, descubra novos cursos e conquiste seus objetivos.")
   learningFeaturedCourseId String?
   learningGroupByCategory Boolean @default(true)
+  crmReminderEnabled Boolean @default(false)
   updatedAt         DateTime  @updatedAt
 }
 
@@ -1885,4 +1887,16 @@ model CrmLead {
   updatedAt DateTime @updatedAt
   @@index([companyId,stage])
   @@index([companyId,followUp])
+}
+
+model AutomationAlert {
+  id String @id @default(cuid())
+  companyId String
+  company Company @relation(fields:[companyId],references:[id],onDelete:Cascade)
+  kind String
+  entityId String
+  eventDate DateTime @db.Date
+  createdAt DateTime @default(now())
+  @@unique([companyId,kind,entityId,eventDate])
+  @@index([companyId,createdAt])
 }
