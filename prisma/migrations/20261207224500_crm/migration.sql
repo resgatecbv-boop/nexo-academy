@@ -1,0 +1,4 @@
+CREATE TYPE "CrmStage" AS ENUM ('NEW','CONTACTED','PROPOSAL','NEGOTIATION','WON','LOST');
+CREATE TABLE "CrmLead" ("id" TEXT NOT NULL,"companyId" TEXT NOT NULL,"name" TEXT NOT NULL,"email" TEXT,"phone" TEXT,"interest" TEXT NOT NULL,"source" TEXT,"valueCents" INTEGER NOT NULL DEFAULT 0,"stage" "CrmStage" NOT NULL DEFAULT 'NEW',"followUp" DATE,"notes" TEXT,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "CrmLead_pkey" PRIMARY KEY ("id"),CONSTRAINT "CrmLead_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE INDEX "CrmLead_companyId_stage_idx" ON "CrmLead"("companyId","stage");
+CREATE INDEX "CrmLead_companyId_followUp_idx" ON "CrmLead"("companyId","followUp");

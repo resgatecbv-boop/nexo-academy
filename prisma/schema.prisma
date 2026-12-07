@@ -63,6 +63,7 @@ model Company {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  crmLeads            CrmLead[]
   branding            Branding?
   memberships         Membership[]
   roles               Role[]
@@ -1857,4 +1858,31 @@ model CompanyDomain {
   createdAt   DateTime     @default(now())
 
   @@index([companyId])
+}
+
+enum CrmStage {
+  NEW
+  CONTACTED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+model CrmLead {
+  id String @id @default(cuid())
+  companyId String
+  company Company @relation(fields:[companyId],references:[id],onDelete:Cascade)
+  name String
+  email String?
+  phone String?
+  interest String
+  source String?
+  valueCents Int @default(0)
+  stage CrmStage @default(NEW)
+  followUp DateTime? @db.Date
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([companyId,stage])
+  @@index([companyId,followUp])
 }
