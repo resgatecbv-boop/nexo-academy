@@ -38,4 +38,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: docker build --target app -t nexo-app:ci .
+      - run: docker build -f Dockerfile.demo -t nexo-demo:ci .
+      - run: docker build --target worker -t nexo-worker:ci .
       - run: npm audit --omit=dev --audit-level=high
