@@ -24,6 +24,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
 
   return (
     <SalesTheme cfg={cfg} className="min-h-full">
+      {featured.length === 0 && !filtered && <section className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 px-6 py-16 text-white sm:px-12"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Formação profissional</p><h2 className="mt-3 max-w-2xl text-4xl font-black sm:text-5xl">Invista no seu próximo nível.</h2><p className="mt-4 text-zinc-300">Explore nosso catálogo de cursos e treinamentos.</p></section>}
       {featured.length > 0 && (
         <HeroCarousel>
           {featured.map((c) => (
@@ -40,7 +41,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
         </HeroCarousel>
       )}
 
-      <div className="mx-auto max-w-6xl px-5 py-10">
+      <div className="mx-auto max-w-[1440px] px-5 py-10">
         <h1 className="text-3xl font-extrabold tracking-tight text-brand sm:text-4xl">{filtered ? "Cursos encontrados" : "Conheça nossos cursos"}</h1>
         <p className="mt-1 text-sm text-white/75">Formações de {company.branding?.displayName ?? company.name}.</p>
         <form className="mt-6 flex gap-2" role="search">
