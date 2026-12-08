@@ -63,6 +63,8 @@ model Company {
   /// Panda Vídeo com DRM: ID do grupo e chave secreta (cifrada com APP_ENCRYPTION_KEY).
   videoDrmGroupId  String?
   videoDrmSecret   String?
+  metaPixelId      String?
+  googleTagId      String?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 

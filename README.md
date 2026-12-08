@@ -128,6 +128,13 @@ Cada aluno passa a receber o player com marca d'água "Licenciado para / nome / 
 servidor que vale 6 horas. A chave fica cifrada com `APP_ENCRYPTION_KEY` e nunca vai ao navegador. No Panda, cadastre também
 o domínio da plataforma em "domínios permitidos". YouTube e Vimeo continuam sem essa proteção.
 
+## Pixels de anúncios (Facebook e Google)
+
+Em **Configurações › Pixels de anúncios**, informe o ID do Pixel da Meta (só números) e/ou o ID da tag do Google
+(`G-…` do Analytics ou `AW-…` do Google Ads). As páginas públicas (vitrine, página de venda, combos, login) mostram um aviso
+de cookies e só carregam os pixels depois que o visitante aceita (LGPD). Eventos: `PageView` em cada página e `Purchase` /
+`purchase` com valor e ID do pedido quando o pagamento é confirmado (uma vez por pedido). A área do aluno não tem pixels.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

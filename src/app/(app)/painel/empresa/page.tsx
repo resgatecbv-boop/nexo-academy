@@ -6,6 +6,8 @@ import { Alert, Badge, Card, EmptyState, PageHeader } from "@/components/ui";
 import { getVideoSettings } from "@/server/video-protection";
 import { SettingsForm } from "./form";
 import { VideoSettingsForm } from "./video-form";
+import { getTrackingSettings } from "@/server/tracking";
+import { TrackingSettingsForm } from "./tracking-form";
 
 export const metadata = { title: "Configurações" };
 
@@ -15,6 +17,7 @@ export default async function SettingsPage() {
   const c = await getCompany(ctx, ctx.companyId);
   const platform = can(ctx, "platform.companies.manage");
   const video = await getVideoSettings(ctx);
+  const tracking = await getTrackingSettings(ctx);
   return (
     <>
       <PageHeader title="Configurações gerais" description={`Dados da empresa ativa: ${c.name}`} />
@@ -32,6 +35,17 @@ export default async function SettingsPage() {
             </p>
             {video.broken && <Alert tone="error">A chave salva não pode ser lida com a chave de criptografia atual do servidor. Os vídeos do Panda ficam bloqueados até você salvar a chave secreta de novo.</Alert>}
             <VideoSettingsForm groupId={video.groupId} hasSecret={video.hasSecret} />
+          </Card>
+          <Card className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold">Pixels de anúncios (Facebook e Google)</h2>
+              <Badge tone={tracking.metaPixelId || tracking.googleTagId ? "green" : "gray"}>{tracking.metaPixelId || tracking.googleTagId ? "Ligado" : "Desligado"}</Badge>
+            </div>
+            <p className="text-sm text-muted">
+              Mede visitas às páginas de venda e compras aprovadas (com valor) para as suas campanhas. O visitante vê um aviso
+              de cookies e os pixels só carregam depois que ele aceita, como pede a LGPD. Deixe em branco para desligar.
+            </p>
+            <TrackingSettingsForm metaPixelId={tracking.metaPixelId} googleTagId={tracking.googleTagId} />
           </Card>
         </div>
         <Card className="h-fit text-sm">

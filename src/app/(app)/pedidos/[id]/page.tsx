@@ -6,6 +6,8 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import { Alert, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
 import { OrderStatusBadge, METHOD_LABEL } from "@/components/order-status";
 import { AutoRefresh, CancelOrder } from "./client";
+import { TrackingPixels } from "@/components/tracking-pixels";
+import { trackingFor } from "@/server/tracking";
 
 export const metadata = { title: "Pedido" };
 
@@ -19,8 +21,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const released = o.clientOrgId ? "As licenças já estão no saldo da empresa."
     : courseIds.length === 0 && hasMentorship ? (o.items.some((i) => i.mentorshipPackageId) ? "Suas sessões de mentoria já estão disponíveis para agendar." : "Sua vaga na turma está garantida.")
     : `${courseIds.length === 1 ? "O curso já está liberado." : "Os cursos já estão liberados."}${hasMentorship ? " As mentorias também já estão disponíveis." : ""}`;
+  // A compra só é contada nos anúncios quando o pagamento está confirmado (e uma vez por pedido).
+  const pixels = o.status === "PAID" && o.totalCents > 0 ? await trackingFor(o.companyId) : null;
   return (
     <>
+      {pixels && <TrackingPixels ids={pixels} purchase={{ orderId: o.id, valueCents: o.totalCents, currency: "BRL" }} />}
       <PageHeader title={`Pedido nº ${o.number}`} description={`Criado em ${formatDateTime(o.createdAt)}`} actions={<OrderStatusBadge status={o.status} />} />
       {o.testMode && o.provider !== "free" && <div className="mb-4"><Alert>Pedido em ambiente de teste: nenhum valor real é cobrado.</Alert></div>}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_340px]">
