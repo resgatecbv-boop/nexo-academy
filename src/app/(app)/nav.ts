@@ -27,6 +27,7 @@ export const NAV: NavItem[] = [
   { href: "/painel/vendas", label: "Vendas", icon: "💰", anyPerm: ["finance.read", "sales.read_own"], section: "Comercial" },
   { href: "/painel/combos", label: "Combos", icon: "📦", perm: "sales.manage", section: "Comercial" },
   { href: "/painel/cupons", label: "Cupons", icon: "🏷", perm: "sales.manage", section: "Comercial" },
+  { href: "/painel/integracoes", label: "Hotmart, Kiwify e Eduzz", icon: "🔌", perm: "company.settings", section: "Comercial" },
   { href: "/painel/vendedor", label: "Painel do vendedor", icon: "🏪", perm: "marketplace.sell", section: "Marketplace" },
   { href: "/painel/afiliado", label: "Painel do afiliado", icon: "🔗", perm: "affiliate.self", section: "Marketplace" },
   { href: "/painel/marketplace", label: "Vendedores e afiliados", icon: "🤝", perm: "marketplace.manage", section: "Marketplace" },
