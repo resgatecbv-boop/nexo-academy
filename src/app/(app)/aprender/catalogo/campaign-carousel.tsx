@@ -1,4 +1,5 @@
 "use client";
+import { TrainingArt } from "@/components/training-art";
 import { useState } from "react";
 import Link from "next/link";
 type Slide={title:string;subtitle:string;image:string|null;href:string;label:string};
@@ -7,7 +8,7 @@ export function CampaignCarousel({slides}:{slides:Slide[]}){
  const i=Math.min(index,slides.length-1), s=slides[i];
  if(!s)return null;
  return <section aria-label="Campanhas em destaque" className="relative isolate flex min-h-[420px] flex-col justify-end overflow-hidden rounded-2xl bg-[#151515] px-6 pb-12 pt-24 sm:min-h-[500px] sm:px-12">
- {s.image?<img src={s.image} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center"/>:<div className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_85%_30%,#9a3412,transparent_55%),linear-gradient(135deg,#0a0a0a,#27272a)]"/>}
+ {s.image?<img src={s.image} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center"/>:<TrainingArt title={s.title} className="absolute inset-y-0 right-0 -z-20 h-full w-3/5 opacity-90"/>}
  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/75 to-black/10"/>
  <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#101114] via-transparent to-transparent"/>
  <div className="max-w-2xl"><span className="inline-flex items-center gap-2 rounded-full border border-orange-400/40 bg-black/40 px-3 py-1 text-[11px] font-bold uppercase tracking-[.22em] text-orange-300"><span className="size-2 rounded-full bg-orange-500"/>Formação em destaque</span>
