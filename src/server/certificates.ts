@@ -24,7 +24,7 @@ export function normalizeCode(raw: string) {
   return c.length === 12 ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}` : null;
 }
 
-const appUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const appUrl = () => (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
 export const validationUrl = (code: string) => `${appUrl()}/validar/${code}`;
 
 /** Emite o certificado de uma matrícula concluída. Idempotente: um certificado por matrícula. */
@@ -181,6 +181,8 @@ function wrap(text: string, font: PDFFont, size: number, width: number) {
 
 function centered(page: PDFPage, text: string, y: number, font: PDFFont, size: number, color = rgb(0.12, 0.1, 0.09)) {
   const t = safe(text);
+  const measured = font.widthOfTextAtSize(t, size);
+  size = measured > page.getWidth() - 100 ? size * (page.getWidth() - 100) / measured : size;
   const w = font.widthOfTextAtSize(t, size);
   page.drawText(t, { x: (page.getWidth() - w) / 2, y, size, font, color });
 }
@@ -202,19 +204,26 @@ export async function certificatePdf(rawCode: string) {
   const page = pdf.addPage([842, 595]); // A4 paisagem
   const W = page.getWidth(), H = page.getHeight();
   page.drawRectangle({ x: 18, y: 18, width: W - 36, height: H - 36, borderColor: color, borderWidth: 3 });
-  page.drawRectangle({ x: 26, y: 26, width: W - 52, height: H - 52, borderColor: color, borderWidth: 0.8, opacity: 0 });
+  page.drawRectangle({ x: 26, y: 26, width: W - 52, height: H - 52, borderColor: color, borderWidth: 0.8, borderOpacity: 0.65 });
 
+  for (const x of [34, W - 86]) for (const y of [34, H - 86]) {
+    page.drawRectangle({ x, y, width: 52, height: 4, color });
+    page.drawRectangle({ x: x === 34 ? x : x + 48, y, width: 4, height: 52, color });
+  }
   // logotipo da empresa (PNG ou JPEG)
   const logoKey = c.company.branding?.logoKey;
+  let logoDrawn = false;
   if (logoKey) {
     const data = await storage.get(logoKey);
     const kind = data && sniffImage(data);
     if (data && kind && (kind.mime === "image/png" || kind.mime === "image/jpeg")) {
       const img = kind.mime === "image/png" ? await pdf.embedPng(data) : await pdf.embedJpg(data);
       const s = Math.min(180 / img.width, 60 / img.height);
+      logoDrawn = true;
       page.drawImage(img, { x: (W - img.width * s) / 2, y: H - 60 - img.height * s, width: img.width * s, height: img.height * s });
     }
-  } else {
+  }
+  if (!logoDrawn) {
     centered(page, c.companyName, H - 90, bold, 20, color);
   }
 
@@ -227,10 +236,15 @@ export async function certificatePdf(rawCode: string) {
   const body = template
     .replaceAll("{aluno}", c.studentName).replaceAll("{curso}", `"${c.courseTitle}"`).replaceAll("{modalidade}", c.modality.toLowerCase())
     .replaceAll("{carga}", hours ? `${hours} horas` : "carga horária conforme o plano do curso").replaceAll("{data}", fmtDate(c.completedAt));
-  centered(page, c.studentName, H - 250, bold, 28);
+  centered(page, c.studentName, H - 250, bold, 28, color);
   page.drawLine({ start: { x: W / 2 - 220, y: H - 260 }, end: { x: W / 2 + 220, y: H - 260 }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6) });
   let y = H - 295;
-  for (const line of wrap(body, regular, 14, 620)) { centered(page, line, y, regular, 14); y -= 20; }
+  let bodySize = 14;
+  let bodyLines = wrap(body, regular, bodySize, 670);
+  while (bodyLines.length * (bodySize + 3) > 120 && bodySize > 8) { bodySize--; bodyLines = wrap(body, regular, bodySize, 670); }
+  const overflow = bodyLines.length * (bodySize + 3) > 120;
+  for (const line of (overflow ? bodyLines.slice(0, 9) : bodyLines)) { centered(page, line, y, regular, bodySize); y -= bodySize + 3; }
+  if (overflow) { centered(page, "Texto completo na página complementar.", 180, regular, 9); }
   if (c.grade !== null) { centered(page, `Aproveitamento: ${c.grade}%`, y - 4, regular, 12); y -= 22; }
 
   // assinatura
@@ -255,17 +269,18 @@ export async function certificatePdf(rawCode: string) {
     page.drawText(label, { x: W / 2 - bold.widthOfTextAtSize(label, 90) / 2, y: H / 2 - 30, size: 90, font: bold, color: rgb(0.8, 0.1, 0.1), opacity: 0.25 });
   }
 
-  // verso: conteúdo programático
-  if (c.syllabus) {
-    const back = pdf.addPage([842, 595]);
-    back.drawText("CONTEÚDO PROGRAMÁTICO", { x: 60, y: 530, size: 16, font: bold, color });
-    back.drawText(safe(c.courseTitle), { x: 60, y: 508, size: 11, font: regular });
-    let by = 480;
-    for (const line of wrap(c.syllabus, regular, 10, 720)) {
-      if (by < 50) break;
-      back.drawText(line, { x: 60, y: by, size: 10, font: regular });
-      by -= 14;
+  // Páginas complementares sem truncar o conteúdo programático.
+  function appendix(title: string, text: string) {
+    const lines = wrap(text, regular, 10, 720);
+    for (let offset = 0; offset < lines.length; offset += 30) {
+      const back = pdf.addPage([842, 595]);
+      back.drawRectangle({x:18,y:18,width:806,height:559,borderWidth:1,borderColor:color});
+      back.drawText(title, { x: 60, y: 530, size: 16, font: bold, color });
+      back.drawText(safe(c!.code), { x: 60, y: 508, size: 10, font: regular });
+      lines.slice(offset,offset+30).forEach((line,i)=>back.drawText(line,{x:60,y:480-i*14,size:10,font:regular}));
     }
   }
+  if (overflow) appendix("TEXTO COMPLEMENTAR DO CERTIFICADO", body);
+  if (c.syllabus) appendix("CONTEÚDO PROGRAMÁTICO", c.syllabus);
   return { bytes: await pdf.save(), code: c.code, title: c.courseTitle };
 }
