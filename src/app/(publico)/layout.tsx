@@ -6,6 +6,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { getAuth } from "@/lib/auth/current";
 import { cartCount } from "@/server/commerce";
 import { DemoBanner } from "@/components/demo-banner";
+import { TrackingPixels } from "@/components/tracking-pixels";
+import { trackingFor } from "@/server/tracking";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const company = await resolvePublicCompany((await headers()).get("host"));
@@ -13,6 +15,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const ctx = await getAuth();
   const cart = ctx ? await cartCount(ctx) : 0;
   const platformBrand = await showPlatformBrand(company?.id);
+  const pixels = await trackingFor(company?.id);
   return (
     <div className="flex min-h-dvh flex-col">
       <BrandStyle branding={b} />
@@ -48,6 +51,7 @@ export default async function PublicLayout({ children }: { children: React.React
           </div>
         </div>
       </footer>
+      <TrackingPixels ids={pixels} />
     </div>
   );
 }
