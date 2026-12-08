@@ -54,8 +54,11 @@ case "${1:-}" in
     need_env; F="${2:?informe o nome do arquivo (veja: bash deploy/nexo.sh backups)}"; F="$(basename "$F")"
     read -rp "Isto APAGA os dados atuais e volta para $F. Digite RESTAURAR para continuar: " OK
     [ "$OK" = "RESTAURAR" ] || { echo "Cancelado."; exit 1; }
+    # Confere o arquivo antes de parar o site; o site volta a subir mesmo se a restauração falhar.
+    dc run --rm --no-deps worker bash -c 'cd "$(mktemp -d)" && tar -xzf "$0" && sha256sum --check --quiet SHA256SUMS' "/data/backups/$F" \
+      || { echo "Arquivo não encontrado ou corrompido. Nada foi alterado."; exit 1; }
+    trap 'dc up -d app worker; dc ps' EXIT
     dc stop app worker
-    dc run --rm worker bash scripts/restore.sh "/data/backups/$F" --confirmar
-    dc up -d app worker; dc ps ;;
+    dc run --rm worker bash scripts/restore.sh "/data/backups/$F" --confirmar ;;
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
