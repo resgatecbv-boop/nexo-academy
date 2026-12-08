@@ -4,6 +4,8 @@ import * as M from "@/server/mentorship/mentors";
 import { removeImage, uploadImage, imageKey, imageUrl } from "@/server/sales-images";
 import { salesConfig, updateSalesSettings } from "@/server/branding";
 import { makeCompany, makeUser } from "./helpers";
+import * as courses from "@/server/courses";
+import { storage } from "@/lib/storage";
 
 // JPEG mínimo (cabeçalho FF D8 FF) — o tipo é verificado pelo conteúdo.
 const jpeg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1])], "foto.jpg", { type: "image/jpeg" });
@@ -52,6 +54,40 @@ describe("configuração das páginas de venda", () => {
     expect(cfg.offerEndsAt?.toISOString()).toBe("2030-01-10T21:00:00.000Z");
     await expect(updateSalesSettings(admin, { salesHighlight: "#B8F34B", salesBackground: "#0B0F0C", salesWhatsapp: "123" })).rejects.toThrow();
     await expect(updateSalesSettings(mentor, { salesHighlight: "#B8F34B", salesBackground: "#0B0F0C" })).rejects.toThrow();
+  });
+});
+
+describe("capa e prazo de oferta do curso", () => {
+  it("lê o fim da oferta no fuso da empresa e a cópia do curso tem a própria capa", async () => {
+    const company = await makeCompany();
+    await db.company.update({ where: { id: company.id }, data: { timezone: "America/Sao_Paulo" } });
+    const { ctx: admin } = await makeUser({ companyId: company.id, roleKey: "company_admin" });
+    const c = (await courses.createCourse(admin, { title: "NR-35 Trabalho em altura", code: `NR${Date.now() % 100000}`, modality: "ONLINE", level: "INICIANTE", offerEndsAt: "2030-01-10T18:00" }))!;
+    expect(c.offerEndsAt?.toISOString()).toBe("2030-01-10T21:00:00.000Z");
+
+    await uploadImage(admin, "curso", c.id, jpeg());
+    const copy = await courses.duplicateCourse(admin, c.id);
+    const [a, b] = [await imageKey("curso", c.id), await imageKey("curso", copy.id)];
+    expect(b).toBeTruthy();
+    expect(b).not.toBe(a);
+    await removeImage(admin, "curso", c.id);
+    expect(await storage.get(b!)).not.toBeNull();
+  });
+});
+
+describe("capa compartilhada por cópias antigas", () => {
+  it("não apaga o arquivo enquanto outro curso ainda usa a mesma capa", async () => {
+    const company = await makeCompany();
+    const { ctx: admin } = await makeUser({ companyId: company.id, roleKey: "company_admin" });
+    const mk = (n: string) => courses.createCourse(admin, { title: `Curso ${n}`, code: `SH${n}${Date.now() % 10000}`, modality: "ONLINE", level: "INICIANTE" });
+    const a = (await mk("A"))!, b = (await mk("B"))!;
+    await uploadImage(admin, "curso", a.id, jpeg());
+    const key = (await imageKey("curso", a.id))!;
+    await db.course.update({ where: { id: b.id }, data: { coverKey: key } }); // como uma cópia feita antes da correção
+    await courses.deleteCourse(admin, a.id);
+    expect(await storage.get(key)).not.toBeNull();
+    await removeImage(admin, "curso", b.id);
+    expect(await storage.get(key)).toBeNull();
   });
 });
 

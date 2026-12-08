@@ -34,9 +34,9 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   try { keyOk = Buffer.from(key, "base64").length === 32; } catch { keyOk = false; }
   add("Segurança", "APP_ENCRYPTION_KEY", keyOk ? "ok" : "erro", keyOk ? "Chave de 32 bytes presente." : "Ausente ou inválida (32 bytes em base64). Sem ela, MFA e documentos de parceiros não podem ser protegidos.");
   const hops = env("TRUSTED_PROXY_HOPS") || "1";
-  add("Segurança", "TRUSTED_PROXY_HOPS", "ok", `${hops} proxy(s) confiável(is) na frente da aplicação (usado para identificar o IP real nos limites de tentativas).`);
-  add("Segurança", "REQUIRE_EMAIL_VERIFICATION", env("REQUIRE_EMAIL_VERIFICATION") === "false" ? "aviso" : "ok", env("REQUIRE_EMAIL_VERIFICATION") === "false" ? "Contas entram sem confirmar o e-mail." : "Confirmação de e-mail exigida.");
-  if (env("SEED_OWNER_PASSWORD")) add("Segurança", "SEED_OWNER_PASSWORD", "aviso", "Remova a senha inicial das variáveis depois do primeiro acesso.");
+  add("Segurança", "TRUSTED_PROXY_HOPS", /^[1-9][0-9]*$/.test(hops) && Number(hops)<=10 ? "aviso" : "erro", "Confirme a cadeia real de proxies e a sanitização dos cabeçalhos de IP na hospedagem.");
+  add("Segurança", "REQUIRE_EMAIL_VERIFICATION", env("REQUIRE_EMAIL_VERIFICATION") === "false" ? (prod && env("DEMO_MODE") !== "true" ? "erro" : "aviso") : "ok", env("REQUIRE_EMAIL_VERIFICATION") === "false" ? "Contas entram sem confirmar o e-mail." : "Confirmação de e-mail exigida.");
+  if (env("SEED_OWNER_PASSWORD")) add("Segurança", "SEED_OWNER_PASSWORD", prod && env("DEMO_MODE") !== "true" ? "erro" : "aviso", "Remova a senha inicial das variáveis depois do primeiro acesso.");
 
   // E-mail
   if (!env("SMTP_HOST")) add("E-mail", "SMTP", prod ? "erro" : "aviso", "Sem SMTP: convites, recuperação de senha e avisos não são enviados (só aparecem no log).");

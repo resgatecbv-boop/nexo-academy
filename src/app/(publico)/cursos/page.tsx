@@ -1,3 +1,4 @@
+import { academyCover, academyBanner, academyLogo } from "@/lib/academy-art";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -24,12 +25,12 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
 
   return (
     <SalesTheme cfg={cfg} className="min-h-full">
-      {featured.length === 0 && !filtered && <section className="bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 px-6 py-16 text-white sm:px-12"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Formação profissional</p><h2 className="mt-3 max-w-2xl text-4xl font-black sm:text-5xl">Invista no seu próximo nível.</h2><p className="mt-4 text-zinc-300">Explore nosso catálogo de cursos e treinamentos.</p></section>}
+      {featured.length === 0 && !filtered && <section className="bg-cover bg-center px-6 py-16 text-white sm:px-12" style={{backgroundImage:`linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.25)),url(${academyBanner})`}}><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Formação profissional</p><h2 className="mt-3 max-w-2xl text-4xl font-black sm:text-5xl">Invista no seu próximo nível.</h2><p className="mt-4 text-zinc-300">Explore nosso catálogo de cursos e treinamentos.</p></section>}
       {featured.length > 0 && (
         <HeroCarousel>
           {featured.map((c) => (
             <SalesHero key={c.id}
-              image={imageUrl("curso", c.id, c.coverKey, c.coverVersion)}
+              image={(imageUrl("curso", c.id, c.coverKey, c.coverVersion) ?? academyCover(c.title))}
               eyebrow={c.category?.name ?? MODALITIES[c.modality]}
               title={c.title}
               price={<SalesPrice price={c.priceCents} promo={c.promoPriceCents} className="text-xl text-white" />}
@@ -62,7 +63,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {courses.map((c) => (
               <OfferCard key={c.id} href={`/cursos/${c.slug}`}
-                image={imageUrl("curso", c.id, c.coverKey, c.coverVersion)}
+                image={(imageUrl("curso", c.id, c.coverKey, c.coverVersion) ?? academyCover(c.title))}
                 kicker={<span className="mb-3 rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-fg">{c.category?.name ?? MODALITIES[c.modality]}</span>}
                 title={c.title}
                 text={c.subtitle ?? `${MODALITIES[c.modality]} · ${c._count.lessons} aula${c._count.lessons === 1 ? "" : "s"}${c.workloadMinutes ? ` · ${Math.round(c.workloadMinutes / 60)} h` : ""}`}

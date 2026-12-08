@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import path from "node:path";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -6,6 +8,9 @@ import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, loadManagedCourse } from "@/server/course-access";
 import { assertLimit } from "@/server/saas/limits";
+import { storage } from "@/lib/storage";
+import { removeImageFile } from "@/server/sales-images";
+import { parseLocalDateTime } from "@/lib/tz";
 
 export const MODALITIES = {
   ONLINE: "Curso online", PRESENCIAL: "Curso presencial", HIBRIDO: "Curso híbrido", GRAVADO: "Curso gravado",
@@ -115,9 +120,20 @@ export async function listCourses(ctx: AuthContext, opts: { q?: string; status?:
   return rows.map((c) => ({ ...c, canManage: canManageCourse(ctx, c) }));
 }
 
+/** Campos datetime-local ("2026-12-10T19:00") são lidos no fuso da empresa, não no do servidor. */
+async function inCompanyTz(companyId: string, input: unknown) {
+  const raw = { ...((input ?? {}) as Record<string, unknown>) };
+  const tz = (await db.company.findUnique({ where: { id: companyId }, select: { timezone: true } }))?.timezone ?? "America/Sao_Paulo";
+  for (const k of ["publishAt", "closeAt", "offerEndsAt"]) {
+    const v = typeof raw[k] === "string" ? (raw[k] as string).trim() : "";
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) raw[k] = parseLocalDateTime(v, tz).toISOString();
+  }
+  return raw;
+}
+
 export async function createCourse(ctx: AuthContext, input: unknown) {
   if (!can(ctx, "courses.manage_all") && !can(ctx, "courses.manage_own")) throw forbidden();
-  const d = courseSchema.parse(input);
+  const d = courseSchema.parse(await inCompanyTz(ctx.companyId!, input));
   const companyId = ctx.companyId!;
   const ownerId = await resolveOwner(ctx, d.ownerId);
   const categoryId = await validCategory(ctx, d.categoryId);
@@ -144,7 +160,7 @@ export async function getCourseForEdit(ctx: AuthContext, id: string) {
 
 export async function updateCourse(ctx: AuthContext, id: string, input: unknown) {
   const course = await loadManagedCourse(ctx, id);
-  const d = courseSchema.parse(input);
+  const d = courseSchema.parse(await inCompanyTz(course.companyId, input));
   const ownerId = can(ctx, "courses.manage_all") ? await resolveOwner(ctx, d.ownerId) : course.ownerId;
   const categoryId = await validCategory(ctx, d.categoryId);
   try {
@@ -179,6 +195,13 @@ export async function duplicateCourse(ctx: AuthContext, id: string) {
   const full = await db.course.findUniqueOrThrow({
     where: { id }, include: { modules: { orderBy: { position: "asc" }, include: { lessons: { orderBy: { position: "asc" }, include: { items: { orderBy: { position: "asc" } } } } } } },
   });
+  // A cópia ganha o próprio arquivo de capa: trocar ou remover a capa de um curso não afeta o outro.
+  let coverKey: string | null = null;
+  const cover = full.coverKey ? await storage.get(full.coverKey) : null;
+  if (cover) {
+    coverKey = `companies/${full.companyId}/imagens/curso-copia-${randomUUID()}${path.extname(full.coverKey!)}`;
+    await storage.put(coverKey, cover);
+  }
   let code = `${full.code}-C`.slice(0, 20), n = 2;
   while (await db.course.findFirst({ where: { companyId: full.companyId, code } })) code = `${full.code.slice(0, 16)}-C${n++}`;
   return db.$transaction(async (tx) => {
@@ -186,7 +209,7 @@ export async function duplicateCourse(ctx: AuthContext, id: string) {
     const { id: _id, createdAt: _c, updatedAt: _u, modules, ...rest } = full;
     void _id; void _c; void _u;
     const copy = await tx.course.create({
-      data: { ...rest, code, title: `${full.title} (cópia)`, slug: await uniqueSlug(full.companyId, `${full.title} copia`), status: "DRAFT", isTemplate: false,
+      data: { ...rest, coverKey, coverVersion: coverKey ? 1 : 0, code, title: `${full.title} (cópia)`, slug: await uniqueSlug(full.companyId, `${full.title} copia`), status: "DRAFT", isTemplate: false,
         ownerId: can(ctx, "courses.manage_all") ? full.ownerId : ctx.userId },
     });
     const lessonMap = new Map<string, string>();
@@ -222,6 +245,7 @@ export async function deleteCourse(ctx: AuthContext, id: string) {
     await tx.course.delete({ where: { id } });
     await audit({ action: "course.deleted", companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, metadata: { code: course.code }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
+  if (course.coverKey) await removeImageFile(course.coverKey);
 }
 
 export async function setInstructors(ctx: AuthContext, id: string, userIds: string[]) {
