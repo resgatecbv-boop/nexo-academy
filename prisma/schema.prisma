@@ -44,27 +44,31 @@ enum ThemeMode {
 }
 
 model Company {
-  id               String        @id @default(cuid())
-  slug             String        @unique
-  name             String
-  legalName        String?
-  cnpj             String?       @unique
-  email            String?
-  phone            String?
-  city             String?
-  state            String?       @db.VarChar(2)
-  status           CompanyStatus @default(ACTIVE)
-  customDomain     String?       @unique
-  enabledModes     String[]      @default([])
-  locale           String        @default("pt-BR")
-  currency         String        @default("BRL")
-  timezone         String        @default("America/Sao_Paulo")
-  communityEnabled Boolean       @default(true)
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  name                String
+  legalName           String?
+  cnpj                String?       @unique
+  email               String?
+  phone               String?
+  city                String?
+  state               String?       @db.VarChar(2)
+  status              CompanyStatus @default(ACTIVE)
+  customDomain        String?       @unique
+  enabledModes        String[]      @default([])
+  locale              String        @default("pt-BR")
+  currency            String        @default("BRL")
+  timezone            String        @default("America/Sao_Paulo")
+  communityEnabled    Boolean       @default(true)
   /// Panda Vídeo com DRM: ID do grupo e chave secreta (cifrada com APP_ENCRYPTION_KEY).
-  videoDrmGroupId  String?
-  videoDrmSecret   String?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  videoDrmGroupId     String?
+  videoDrmSecret      String?
+  metaPixelId         String?
+  googleTagId         String?
+  /// Conversão de compra do Google Ads no formato AW-123456789/rotulo.
+  googleAdsConversion String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
 
   branding             Branding?
   memberships          Membership[]
