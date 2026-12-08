@@ -22,15 +22,15 @@ export function ButtonLink({ variant = "primary", className, ...p }: ComponentPr
 }
 
 export function Card({ className, ...p }: ComponentProps<"div">) {
-  return <div className={cx("min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-sm", className)} {...p} />;
+  return <div className={cx("nexo-panel min-w-0 rounded-xl border border-line bg-surface p-5", className)} {...p} />;
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted">{description}</p>}
+        <h1 className="nexo-heading text-2xl font-extrabold sm:text-3xl">{title}</h1>
+        {description && <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -95,12 +95,12 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "error" | "
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
       <table className="w-full min-w-[640px] text-left text-sm">{children}</table>
     </div>
   );
 }
-export const Th = (p: ComponentProps<"th">) => <th className="border-b border-line bg-surface-2 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted" {...p} />;
+export const Th = (p: ComponentProps<"th">) => <th className="border-b border-line bg-surface-2 px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-muted" {...p} />;
 export const Td = ({ className, ...p }: ComponentProps<"td">) => <td className={cx("border-b border-line px-4 py-3 align-middle last:border-b-0", className)} {...p} />;
 
 export function Pagination({ page, pageSize, total, href }: { page: number; pageSize: number; total: number; href: (p: number) => string }) {
@@ -119,7 +119,7 @@ export function Pagination({ page, pageSize, total, href }: { page: number; page
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line p-10 text-center">
+    <div className="rounded-xl border border-dashed border-line bg-surface p-10 text-center">
       <p className="font-semibold">{title}</p>
       {children && <div className="mt-2 text-sm text-muted">{children}</div>}
     </div>
