@@ -30,10 +30,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const roleLabel = ctx.platform?.roleName ?? ctx.membership?.roleName ?? "Sem cargo";
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[270px_1fr]">
       <BrandStyle branding={branding} />
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex">
-        <Link href="/painel" className="mb-6 flex items-center px-2 pt-2"><BrandLogo branding={branding} className="h-10" /></Link>
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex shadow-sm">
+        <Link href="/painel" className="mb-6 flex items-center justify-center px-2 pt-2"><BrandLogo branding={branding} className="h-10" /></Link>
         <div className="-mr-2 overflow-y-auto pr-2"><SideNav items={items} /></div>
         <div className="mt-auto space-y-3 border-t border-line pt-4">
           <div className="px-2 text-sm">
@@ -73,7 +73,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {sub.status === "PAST_DUE" ? "A fatura da plataforma está em atraso." : "A assinatura da plataforma está cancelada; novos cadastros estão bloqueados."} <Link href="/painel/meu-plano" className="font-semibold underline">Ver meu plano</Link>
           </div>
         )}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 lg:pb-10 fade-in"><InstallPrompt name={branding?.displayName ?? "Nexo Academy"} />{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 pb-24 lg:pb-10 fade-in"><InstallPrompt name={branding?.displayName ?? "Nexo Academy"} />{children}</main>
       </div>
       <BottomNav items={items} />
     </div>
