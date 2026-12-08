@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { decrypt, encrypt } from "@/lib/crypto";
+import { AppError } from "@/lib/errors";
 import { parseEmbedUrl } from "@/lib/embed";
 import { assertCan, type AuthContext } from "@/lib/rbac/context";
 
@@ -40,10 +41,15 @@ export function watermarkToken(groupId: string, secret: string, viewer: Viewer, 
   }, secret);
 }
 
+/** Proteção ligada, mas a chave não pode ser lida (ex.: APP_ENCRYPTION_KEY trocada): o vídeo fica bloqueado. */
+export class VideoProtectionError extends AppError {
+  constructor() { super("INVALID", "A proteção de vídeo está ligada, mas a chave do Panda Vídeo não pode ser lida. Peça ao administrador para salvá-la de novo em Configurações."); }
+}
+
 async function drmConfig(companyId: string) {
   const c = await db.company.findUnique({ where: { id: companyId }, select: { videoDrmGroupId: true, videoDrmSecret: true } });
   if (!c?.videoDrmGroupId || !c.videoDrmSecret) return null;
-  try { return { groupId: c.videoDrmGroupId, secret: decrypt(c.videoDrmSecret) }; } catch { return null; }
+  try { return { groupId: c.videoDrmGroupId, secret: decrypt(c.videoDrmSecret) }; } catch { return "broken" as const; }
 }
 
 /**
@@ -56,6 +62,7 @@ export async function embedForViewer(companyId: string, rawUrl: string, viewer: 
   if (e.provider !== "panda") return e.embed;
   let cfg = cache?.get(companyId);
   if (cfg === undefined) { cfg = await drmConfig(companyId); cache?.set(companyId, cfg); }
+  if (cfg === "broken") throw new VideoProtectionError();
   if (!cfg) return e.embed;
   return `${e.embed}&watermark=${watermarkToken(cfg.groupId, cfg.secret, viewer)}`;
 }
@@ -63,7 +70,7 @@ export async function embedForViewer(companyId: string, rawUrl: string, viewer: 
 export async function getVideoSettings(ctx: AuthContext) {
   assertCan(ctx, "company.settings");
   const c = await db.company.findUniqueOrThrow({ where: { id: ctx.companyId! }, select: { videoDrmGroupId: true, videoDrmSecret: true } });
-  return { groupId: c.videoDrmGroupId ?? "", hasSecret: !!c.videoDrmSecret };
+  return { groupId: c.videoDrmGroupId ?? "", hasSecret: !!c.videoDrmSecret, broken: (await drmConfig(ctx.companyId!)) === "broken" };
 }
 
 const settingsSchema = z.object({

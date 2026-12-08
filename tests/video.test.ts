@@ -39,9 +39,12 @@ describe("vídeo protegido (Panda Vídeo)", () => {
     expect(await V.embedForViewer(company.id, PANDA, viewer)).not.toContain("watermark=");
 
     await V.saveVideoSettings(admin, { groupId: "grupo-abc", secret: "chave-super-secreta" });
-    const saved = await db.company.findUniqueOrThrow({ where: { id: company.id } });
+    const saved = await db.company.findUniqueOrThrow({ where: { id: company.id }, select: { videoDrmSecret: true } });
+    expect(saved.videoDrmSecret).toBeTruthy();
     expect(saved.videoDrmSecret).not.toContain("chave-super-secreta");
-    expect(await V.getVideoSettings(admin)).toEqual({ groupId: "grupo-abc", hasSecret: true });
+    // Consultas comuns (que vão para telas) não trazem a chave, nem cifrada.
+    expect("videoDrmSecret" in (await db.company.findUniqueOrThrow({ where: { id: company.id } }))).toBe(false);
+    expect(await V.getVideoSettings(admin)).toEqual({ groupId: "grupo-abc", hasSecret: true, broken: false });
 
     const url = new URL((await V.embedForViewer(company.id, PANDA, viewer))!);
     const { body } = decode(url.searchParams.get("watermark")!, "chave-super-secreta");
@@ -52,8 +55,19 @@ describe("vídeo protegido (Panda Vídeo)", () => {
     await V.saveVideoSettings(admin, { groupId: "grupo-novo", secret: "" });
     expect((await V.embedForViewer(company.id, PANDA, viewer))).toContain("watermark=");
     await V.saveVideoSettings(admin, { remove: "1", groupId: "" });
-    expect(await V.getVideoSettings(admin)).toEqual({ groupId: "", hasSecret: false });
+    expect(await V.getVideoSettings(admin)).toEqual({ groupId: "", hasSecret: false, broken: false });
     expect(await db.auditLog.count({ where: { action: "company.video_drm_updated", companyId: company.id } })).toBe(3);
+  });
+
+  it("chave que não pode ser lida (APP_ENCRYPTION_KEY trocada) bloqueia o vídeo em vez de liberar sem proteção", async () => {
+    const company = await makeCompany();
+    const { ctx: admin } = await makeUser({ companyId: company.id, roleKey: "company_admin" });
+    await V.saveVideoSettings(admin, { groupId: "grupo-abc", secret: "chave" });
+    await db.company.update({ where: { id: company.id }, data: { videoDrmSecret: "lixo.que.nao.decifra" } });
+    const viewer = { name: "Aluno", email: "a@teste.com.br" };
+    await expect(V.embedForViewer(company.id, PANDA, viewer)).rejects.toThrow(/proteção de vídeo/);
+    expect(await V.embedForViewer(company.id, "https://vimeo.com/123456789", viewer)).toBe("https://player.vimeo.com/video/123456789");
+    expect(await V.getVideoSettings(admin)).toEqual({ groupId: "grupo-abc", hasSecret: true, broken: true });
   });
 
   it("aluno não vê nem altera a configuração", async () => {

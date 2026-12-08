@@ -1,9 +1,20 @@
 import { PrismaClient } from "@prisma/client";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+/**
+ * Credenciais guardadas no banco ficam fora de toda consulta por padrão, para nunca irem parar
+ * em props de componentes do navegador. Quem precisa delas pede com `select` explícito.
+ */
+const options = {
+  log: process.env.NODE_ENV === "development" ? (["warn", "error"] as const) : (["error"] as const),
+  omit: { company: { videoDrmSecret: true } },
+} as const;
 
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({ log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"] });
+function create() {
+  return new PrismaClient({ ...options, log: [...options.log] });
+}
+
+const globalForPrisma = globalThis as unknown as { prisma?: ReturnType<typeof create> };
+
+export const db = globalForPrisma.prisma ?? create();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
