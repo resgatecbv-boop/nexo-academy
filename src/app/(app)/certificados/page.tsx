@@ -18,9 +18,9 @@ export default async function MyCertificatesPage() {
           {rows.map((c) => {
             const st = certificateState(c);
             return (
-              <Card key={c.id} className="flex flex-col gap-2">
+              <Card key={c.id} className="flex flex-col gap-2 border-t-4 border-t-brand">
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold">{c.courseTitle}</h2>
+                  <div><p className="text-xs font-bold uppercase tracking-widest text-brand">Certificado de conclusão</p><h2 className="mt-2 font-semibold">{c.courseTitle}</h2></div>
                   {st === "VALID" ? (c.expiresAt && c.expiresAt.getTime() < soon ? <Badge tone="amber">Vence em breve</Badge> : <Badge tone="green">Válido</Badge>) : st === "EXPIRED" ? <Badge tone="red">Vencido</Badge> : <Badge tone="red">Revogado</Badge>}
                 </div>
                 <p className="text-sm text-muted">Concluído em {formatDate(c.completedAt)}{c.workloadMinutes ? ` · ${Math.round(c.workloadMinutes / 60)} h` : ""}{c.grade !== null ? ` · ${c.grade}%` : ""}</p>
