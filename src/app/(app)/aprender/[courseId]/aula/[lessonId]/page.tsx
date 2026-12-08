@@ -3,7 +3,7 @@ import { requireAuth } from "@/lib/auth/current";
 import { AppError } from "@/lib/errors";
 import { openLesson } from "@/server/learning";
 import { signedFileUrl } from "@/lib/signed-url";
-import { parseEmbedUrl } from "@/lib/embed";
+import { VideoProtectionError, embedForViewer } from "@/server/video-protection";
 import { Alert, ButtonLink, EmptyState } from "@/components/ui";
 import { LessonPlayer, type PlayerItem } from "./player";
 
@@ -23,20 +23,25 @@ export default async function LessonPage({ params }: { params: Promise<{ courseI
     throw e;
   }
   const sign = (id: string, v: string) => signedFileUrl(id, v, ctx.userId, TTL);
+  const drmCache = new Map();
+  const embeds = new Map(await Promise.all(d.lesson.items.filter((i) => i.type === "EMBED" && i.url).map(async (i) =>
+    [i.id, await embedForViewer(d.course.companyId, i.url!, { name: ctx.name, email: ctx.email }, drmCache)
+      // Proteção ligada com chave ilegível: bloqueia o vídeo (nunca libera sem a marca d'água).
+      .catch((e) => { if (e instanceof VideoProtectionError) return e; throw e; })] as const)));
   const items: PlayerItem[] = d.lesson.items.map((i) => {
     const a = i.asset && i.asset.status === "READY" ? i.asset : null;
     const p = d.itemProgress[i.id];
     return {
       id: i.id, type: i.type, title: i.title, body: i.body, required: i.required, minWatchPercent: i.minWatchPercent,
       url: i.type === "LINK" ? i.url : null,
-      embed: i.type === "EMBED" && i.url ? parseEmbedUrl(i.url)?.embed ?? null : null,
+      embed: typeof embeds.get(i.id) === "string" ? (embeds.get(i.id) as string) : null,
       processing: !!i.asset && !a,
       src: a && ["VIDEO", "AUDIO", "IMAGE"].includes(i.type) ? sign(a.id, "original") : null,
       download: a && (i.allowDownload || i.type === "FILE") ? sign(a.id, "download") : null,
       fileName: i.asset?.originalName ?? null,
       duration: a?.durationSeconds ?? null,
       pages: a && a.pageCount ? a.pages.map((pg) => ({ n: pg.index, src: sign(a.id, `page-${pg.index}`), thumb: sign(a.id, `thumb-${pg.index}`), text: pg.text })) : [],
-      notes: a?.conversionNotes ?? null,
+      notes: embeds.get(i.id) instanceof VideoProtectionError ? (embeds.get(i.id) as VideoProtectionError).message : a?.conversionNotes ?? null,
       progress: p ? { position: p.positionSeconds, watched: p.watchedSeconds, lastPage: p.lastPage, pagesSeen: p.pagesSeen, completed: p.completed } : null,
     };
   });

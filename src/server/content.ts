@@ -169,7 +169,7 @@ export async function addItem(ctx: AuthContext, lessonId: string, input: unknown
   else if (d.type === "LINK") data.url = d.url;
   else if (d.type === "EMBED") {
     const e = parseEmbedUrl(d.url);
-    if (!e) throw invalid("Use um link do YouTube ou do Vimeo.");
+    if (!e) throw invalid("Use um link do YouTube, do Vimeo ou do Panda Vídeo (o endereço que começa com player-vz).");
     data.url = e.canonical;
   } else {
     const asset = await db.mediaAsset.findFirst({ where: { id: d.assetId, companyId: course.companyId } });

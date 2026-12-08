@@ -18,7 +18,7 @@ export function proxy(request: NextRequest) {
     "connect-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
-    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
+    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://*.tv.pandavideo.com.br https://*.tv.pandavideo.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://*.mercadopago.com.br https://*.mercadopago.com",

@@ -120,6 +120,14 @@ comunicados ficam fixados. Quem tem a permissão `community.moderate` (administr
 pedagógico) fixa, oculta, exclui e liga/desliga a comunidade; o responsável e os instrutores moderam o espaço do curso.
 Ocultar, reexibir e excluir publicação de outra pessoa ficam na auditoria. Limite de 15 publicações a cada 10 minutos por pessoa.
 
+## Vídeo protegido (Panda Vídeo)
+
+Aulas aceitam o link do player do Panda Vídeo (`https://player-vz-….tv.pandavideo.com.br/embed/?v=…`), além de YouTube e Vimeo.
+Em **Configurações › Vídeo protegido**, informe o ID do grupo de DRM e a chave secreta (Panda: Segurança › Integrar DRM › API).
+Cada aluno passa a receber o player com marca d'água "Licenciado para / nome / e-mail", num token JWT HS256 assinado pelo
+servidor que vale 6 horas. A chave fica cifrada com `APP_ENCRYPTION_KEY` e nunca vai ao navegador. No Panda, cadastre também
+o domínio da plataforma em "domínios permitidos". YouTube e Vimeo continuam sem essa proteção.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

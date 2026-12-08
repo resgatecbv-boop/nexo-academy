@@ -61,6 +61,9 @@ model Company {
   currency         String        @default("BRL")
   timezone         String        @default("America/Sao_Paulo")
   communityEnabled Boolean       @default(true)
+  /// Panda Vídeo com DRM: ID do grupo e chave secreta (cifrada com APP_ENCRYPTION_KEY).
+  videoDrmGroupId  String?
+  videoDrmSecret   String?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 

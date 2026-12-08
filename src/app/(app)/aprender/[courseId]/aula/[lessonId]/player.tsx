@@ -117,7 +117,7 @@ function ItemBody({ item, tracking, onResult }: { item: PlayerItem; tracking: bo
         <div className="aspect-video overflow-hidden rounded-lg bg-black">
           <iframe src={item.embed} title={item.title ?? "Vídeo"} className="size-full" allow="encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         </div>
-      ) : <p className="text-muted">Link de vídeo inválido.</p>;
+      ) : <p className="text-muted">{item.notes ? "Vídeo bloqueado." : "Link de vídeo inválido."}</p>;
     case "VIDEO":
     case "AUDIO":
       return item.src ? <MediaPlayer item={item} tracking={tracking} onResult={onResult} /> : <p className="text-muted">Arquivo indisponível.</p>;
