@@ -30,11 +30,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const roleLabel = ctx.platform?.roleName ?? ctx.membership?.roleName ?? "Sem cargo";
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[270px_1fr]">
+    <div className="nexo-shell min-h-dvh lg:grid lg:grid-cols-[270px_1fr]">
       <BrandStyle branding={branding} />
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex shadow-sm">
+      <aside className="nexo-sidebar sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface p-4 lg:flex shadow-sm">
         <Link href="/painel" className="mb-6 flex items-center justify-center px-2 pt-2"><BrandLogo branding={branding} className="h-10" /></Link>
-        <div className="-mr-2 overflow-y-auto pr-2"><SideNav items={items} /></div>
+        <div className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2"><SideNav items={items} /></div>
         <div className="mt-auto space-y-3 border-t border-line pt-4">
           <div className="px-2 text-sm">
             <p className="truncate font-semibold">{ctx.name}</p>
@@ -50,7 +50,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <div className="flex min-w-0 flex-col overflow-x-clip">
         <DemoBanner />
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 py-2 backdrop-blur">
+        <header className="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-3 border-b border-line bg-surface/95 px-4 py-2 backdrop-blur sm:px-6">
           <Link href="/painel" className="lg:hidden"><BrandLogo branding={branding} className="h-8" /></Link>
           {companies.length > 1 ? (
             <form action={switchCompanyAction} className="flex items-center gap-2">
@@ -63,6 +63,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ) : (
             <span className="hidden truncate text-sm font-medium text-muted lg:inline">{current?.name ?? "Sem empresa vinculada"}</span>
           )}
+          <div className="hidden items-center gap-3 lg:flex"><Link href="/conta" className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-surface-2"><span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-strong">{ctx.name.slice(0,1).toUpperCase()}</span><span className="max-w-40 truncate text-sm font-semibold">{ctx.name}</span></Link></div>
           <div className="flex items-center gap-1 lg:hidden">
             <ThemeToggle />
             <form action={logoutAction}><button className="min-h-11 rounded-lg px-3 text-sm text-muted">Sair</button></form>

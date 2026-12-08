@@ -116,7 +116,7 @@ export type SalesConfig = { highlight: string; background: string; whatsapp: str
 export async function salesConfig(companyId: string | null | undefined): Promise<SalesConfig> {
   const b = companyId ? await db.branding.findUnique({ where: { companyId } }) : null;
   return {
-    highlight: b?.salesHighlight ?? "#B8F34B", background: b?.salesBackground ?? "#0B0F0C",
+    highlight: b?.salesHighlight ?? "#FF7A1A", background: b?.salesBackground ?? "#101114",
     whatsapp: b?.salesWhatsapp ?? null, whatsappText: b?.salesWhatsappText ?? null,
     offerEndsAt: b?.offerEndsAt ?? null, offerLabel: b?.offerLabel ?? "Finaliza em",
   };

@@ -10,21 +10,21 @@
   --brand-secondary: #1F1A17;
   --brand-accent: #F28C28;
 
-  --bg: #FBF8F5;
+  --bg: #F5F6F8;
   --surface: #FFFFFF;
-  --surface-2: #F5EFE9;
-  --border: #E8DFD6;
-  --text: #1F1A17;
-  --muted: #6B625B;
+  --surface-2: #F0F1F4;
+  --border: #E0E3E8;
+  --text: #20232B;
+  --muted: #626977;
 }
 
 .dark {
-  --bg: #121010;
-  --surface: #1B1817;
-  --surface-2: #24201E;
-  --border: #36302C;
-  --text: #F4EFEA;
-  --muted: #A89E96;
+  --bg: #101114;
+  --surface: #191B20;
+  --surface-2: #23262D;
+  --border: #343840;
+  --text: #F5F6F8;
+  --muted: #AEB5C1;
   --brand-soft: #2A1C12;
 }
 
@@ -54,3 +54,16 @@ body { background: var(--bg); color: var(--text); }
 }
 
 .dark .logo-on-dark { filter: brightness(1.12); }
+
+/* Shared workspace design: neutral surfaces, restrained orange accents, accessible motion. */
+.nexo-shell { min-width: 0; }
+.nexo-sidebar { scrollbar-width: thin; }
+.nexo-shell main { min-width: 0; }
+.nexo-shell table tbody tr:hover { background: var(--surface-2); }
+.nexo-panel { box-shadow: 0 3px 14px rgb(0 0 0 / .045); }
+.dark .nexo-panel { box-shadow: 0 4px 18px rgb(0 0 0 / .18); }
+.nexo-heading { letter-spacing: -.035em; }
+@media (prefers-reduced-motion: no-preference) {
+ .nexo-panel { transition: border-color 150ms ease, box-shadow 150ms ease; }
+ .nexo-shell a, .nexo-shell button { transition-duration: 150ms; }
+}
