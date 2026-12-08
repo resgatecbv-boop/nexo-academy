@@ -52,10 +52,11 @@ const companySchema = z.object({
 
 function uniqueError(e: unknown): never {
   if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-    const t = String((e.meta as { target?: unknown })?.target ?? "");
+    // Prisma 6 informa target; o adapter PostgreSQL do Prisma 7 pode informar a constraint.
+    const t = (JSON.stringify(e.meta ?? {}) + " " + e.message).toLowerCase();
     if (t.includes("slug")) throw conflict("Este identificador já está em uso.");
     if (t.includes("cnpj")) throw conflict("Este CNPJ já está cadastrado.");
-    if (t.includes("customDomain")) throw conflict("Este domínio já está em uso.");
+    if (t.includes("customdomain")) throw conflict("Este domínio já está em uso.");
     throw conflict("Registro duplicado.");
   }
   throw e;
