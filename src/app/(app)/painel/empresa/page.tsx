@@ -39,13 +39,13 @@ export default async function SettingsPage() {
           <Card className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold">Pixels de anúncios (Facebook e Google)</h2>
-              <Badge tone={tracking.metaPixelId || tracking.googleTagId ? "green" : "gray"}>{tracking.metaPixelId || tracking.googleTagId ? "Ligado" : "Desligado"}</Badge>
+              <Badge tone={tracking.metaPixelId || tracking.googleTagId || tracking.googleAdsConversion ? "green" : "gray"}>{tracking.metaPixelId || tracking.googleTagId || tracking.googleAdsConversion ? "Ligado" : "Desligado"}</Badge>
             </div>
             <p className="text-sm text-muted">
               Mede visitas às páginas de venda e compras aprovadas (com valor) para as suas campanhas. O visitante vê um aviso
               de cookies e os pixels só carregam depois que ele aceita, como pede a LGPD. Deixe em branco para desligar.
             </p>
-            <TrackingSettingsForm metaPixelId={tracking.metaPixelId} googleTagId={tracking.googleTagId} />
+            <TrackingSettingsForm metaPixelId={tracking.metaPixelId} googleTagId={tracking.googleTagId} googleAdsConversion={tracking.googleAdsConversion} />
           </Card>
         </div>
         <Card className="h-fit text-sm">

@@ -132,8 +132,10 @@ o domínio da plataforma em "domínios permitidos". YouTube e Vimeo continuam se
 
 Em **Configurações › Pixels de anúncios**, informe o ID do Pixel da Meta (só números) e/ou o ID da tag do Google
 (`G-…` do Analytics ou `AW-…` do Google Ads). As páginas públicas (vitrine, página de venda, combos, login) mostram um aviso
-de cookies e só carregam os pixels depois que o visitante aceita (LGPD). Eventos: `PageView` em cada página e `Purchase` /
-`purchase` com valor e ID do pedido quando o pagamento é confirmado (uma vez por pedido). A área do aluno não tem pixels.
+de cookies e só carregam os pixels depois que o visitante aceita (LGPD). Para o Google Ads, informe também a conversão de
+compra (`AW-…/rótulo`). Eventos: `PageView` em cada página e `Purchase` /
+`purchase` / `conversion` com valor e ID do pedido quando o pagamento real é confirmado (uma vez por pedido, nunca em
+pedidos de teste), enviados só aos IDs da empresa do pedido. A área do aluno não tem pixels.
 
 ## Versão de teste on-line
 

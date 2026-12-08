@@ -9,7 +9,7 @@ import Link from "next/link";
  * Pela LGPD, nada é carregado antes de o visitante aceitar os cookies de marketing.
  * Os IDs já chegam validados do servidor (só números ou G-/AW-…), então não há como injetar código.
  */
-export type PixelIds = { metaPixelId: string | null; googleTagId: string | null };
+export type PixelIds = { metaPixelId: string | null; googleTagId: string | null; googleAdsConversion: string | null };
 export type PurchaseEvent = { orderId: string; valueCents: number; currency: string };
 
 const CONSENT_KEY = "nexo-cookies-marketing";
@@ -39,17 +39,20 @@ function load(ids: PixelIds) {
     w.fbq("track", "PageView");
     w.__nexoPixels.add("meta:" + ids.metaPixelId);
   }
-  if (ids.googleTagId && !w.__nexoPixels.has("google:" + ids.googleTagId)) {
+  // A conversão do Google Ads precisa da tag AW- configurada, mesmo que o campo principal seja um G-.
+  const googleIds = [ids.googleTagId, ids.googleAdsConversion?.split("/")[0]].filter((v, i, a): v is string => !!v && a.indexOf(v) === i);
+  for (const gid of googleIds) {
+    if (w.__nexoPixels.has("google:" + gid)) continue;
     if (!w.gtag) {
       w.dataLayer ??= [];
       // gtag precisa empurrar o objeto "arguments", não um array.
       // eslint-disable-next-line prefer-rest-params
       w.gtag = function () { w.dataLayer!.push(arguments); };
       w.gtag("js", new Date());
-      addScript("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ids.googleTagId));
+      addScript("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(gid));
     }
-    w.gtag("config", ids.googleTagId);
-    w.__nexoPixels.add("google:" + ids.googleTagId);
+    w.gtag("config", gid);
+    w.__nexoPixels.add("google:" + gid);
   }
 }
 
@@ -59,12 +62,14 @@ function trackPurchase(ids: PixelIds, p: PurchaseEvent) {
   localStorage.setItem(key, "1");
   const w = window as W;
   const value = Math.round(p.valueCents) / 100;
-  if (ids.metaPixelId) w.fbq?.("track", "Purchase", { value, currency: p.currency }, { eventID: p.orderId });
-  if (ids.googleTagId) w.gtag?.("event", "purchase", { transaction_id: p.orderId, value, currency: p.currency });
+  // Envia só para os IDs desta empresa (trackSingle / send_to), mesmo que outro pixel já esteja na página.
+  if (ids.metaPixelId) w.fbq?.("trackSingle", ids.metaPixelId, "Purchase", { value, currency: p.currency }, { eventID: p.orderId });
+  if (ids.googleTagId) w.gtag?.("event", "purchase", { send_to: ids.googleTagId, transaction_id: p.orderId, value, currency: p.currency });
+  if (ids.googleAdsConversion) w.gtag?.("event", "conversion", { send_to: ids.googleAdsConversion, transaction_id: p.orderId, value, currency: p.currency });
 }
 
 export function TrackingPixels({ ids, purchase }: { ids: PixelIds; purchase?: PurchaseEvent }) {
-  const enabled = !!(ids.metaPixelId || ids.googleTagId);
+  const enabled = !!(ids.metaPixelId || ids.googleTagId || ids.googleAdsConversion);
   const [consent, setConsent] = useState<"yes" | "no" | null | undefined>(undefined);
   const pathname = usePathname();
   const lastPath = useRef<string | null>(null);
