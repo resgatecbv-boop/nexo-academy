@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import type { ExternalProvider } from "@prisma/client";
+import type { ExternalProvider, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { decrypt, encrypt, randomToken } from "@/lib/crypto";
@@ -120,13 +120,22 @@ export async function handleExternalWebhook(providerSlug: string, webhookKey: st
   const maps = await db.externalProductMap.findMany({ where: { integrationId: integ.id, externalProductId: { in: ev.productIds } }, select: { externalProductId: true, courseId: true } });
   const results: string[] = [];
   for (const productId of ev.productIds) {
+    if (ev.kind === "revoked") {
+      // Reembolso usa o que a venda registrou, mesmo que o vínculo do produto tenha mudado depois.
+      results.push(await revoke(integ.companyId, provider, ev, productId));
+      continue;
+    }
     const courseIds = maps.filter((m) => m.externalProductId === productId).map((m) => m.courseId);
     if (!courseIds.length) { results.push(`produto ${productId} sem curso vinculado`); continue; }
-    results.push(ev.kind === "approved"
-      ? await approve(integ.companyId, provider, ev, productId, courseIds)
-      : await revoke(integ.companyId, provider, ev, productId));
+    results.push(await approve(integ.companyId, provider, ev, productId, courseIds));
   }
   return { status: 200, message: results.join("; ") };
+}
+
+/** Avisos da mesma venda (e do mesmo comprador) são processados um de cada vez. */
+async function lockSale(tx: Prisma.TransactionClient, companyId: string, provider: ExternalProvider, transactionId: string, productId: string, email?: string) {
+  await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(hashtextextended(${`ext-sale:${companyId}:${provider}:${transactionId}:${productId}`}, 0))`;
+  if (email) await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(hashtextextended(${`ext-buyer:${email}`}, 0))`;
 }
 
 const saleKey = (companyId: string, provider: ExternalProvider, transactionId: string, externalProductId: string) =>
@@ -134,13 +143,13 @@ const saleKey = (companyId: string, provider: ExternalProvider, transactionId: s
 
 async function approve(companyId: string, provider: ExternalProvider, ev: NormalizedEvent, productId: string, courseIds: string[]): Promise<string> {
   const key = saleKey(companyId, provider, ev.transactionId, productId);
-  const prev = await db.externalSale.findUnique({ where: key });
-  if (prev?.status === "APPROVED") return "já liberado";
-  if (prev?.status === "REVOKED") return "venda já reembolsada; acesso não reaberto";
-
-  let invite: { userId: string; needsPassword: boolean; newMember: boolean } | null = null;
+  let invite: { userId: string; needsPassword: boolean; newMember: boolean } | string;
   try {
     invite = await db.$transaction(async (tx) => {
+      await lockSale(tx, companyId, provider, ev.transactionId, productId, ev.email);
+      const prev = await tx.externalSale.findUnique({ where: key });
+      if (prev?.status === "APPROVED") return "já liberado";
+      if (prev?.status === "REVOKED") return "venda já reembolsada; acesso não reaberto";
       const courses = await tx.course.findMany({ where: { id: { in: courseIds }, companyId }, select: { id: true, accessDays: true } });
       const student = await tx.role.findFirstOrThrow({ where: { companyId: null, key: "student" } });
       let user = await tx.user.findUnique({ where: { email: ev.email }, select: { id: true, passwordHash: true } });
@@ -151,17 +160,22 @@ async function approve(companyId: string, provider: ExternalProvider, ev: Normal
         await tx.membership.create({ data: { userId: user.id, companyId, roleId: student.id } });
       }
       const granted: string[] = [];
+      const t = new Date();
       for (const c of courses) {
-        const expiresAt = c.accessDays ? new Date(Date.now() + c.accessDays * 86400_000) : null;
+        const expiresAt = c.accessDays ? new Date(t.getTime() + c.accessDays * 86400_000) : null;
         const e = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: c.id } } });
         if (!e) {
           await tx.enrollment.create({ data: { companyId, userId: user.id, courseId: c.id, source: "EXTERNAL", expiresAt } });
           granted.push(c.id);
-        } else if (e.status === "CANCELLED" || e.status === "EXPIRED") {
-          await tx.enrollment.update({ where: { id: e.id }, data: { status: "ACTIVE", source: "EXTERNAL", expiresAt, cancelledAt: null } });
+        } else if (e.status === "CANCELLED" || e.status === "EXPIRED" || (e.expiresAt && e.expiresAt <= t)) {
+          // Nova compra depois do fim do acesso: reabre com novo prazo.
+          await tx.enrollment.update({ where: { id: e.id }, data: { status: e.status === "COMPLETED" ? "COMPLETED" : "ACTIVE", source: "EXTERNAL", expiresAt, cancelledAt: null } });
           granted.push(c.id);
         } else if (e.source === "EXTERNAL") {
-          granted.push(c.id); // já liberado por outra venda externa: esta venda também passa a sustentar o acesso
+          // Já liberado por outra venda externa: esta venda também sustenta o acesso e pode estender o prazo.
+          const later = e.expiresAt && (!expiresAt || expiresAt > e.expiresAt);
+          if (later) await tx.enrollment.update({ where: { id: e.id }, data: { expiresAt } });
+          granted.push(c.id);
         }
       }
       const data = { email: ev.email, name: ev.name, userId: user.id, status: "APPROVED" as const, courseIds: granted, error: null, lastEvent: ev.event };
@@ -172,10 +186,17 @@ async function approve(companyId: string, provider: ExternalProvider, ev: Normal
   } catch (e) {
     const error = e instanceof AppError ? e.message : "Falha ao liberar o acesso.";
     if (!(e instanceof AppError)) log("error", "external_sale.failed", { provider, err: String(e) });
-    const data = { email: ev.email, name: ev.name, status: "FAILED" as const, error, lastEvent: ev.event };
-    await db.externalSale.upsert({ where: key, create: { companyId, provider, transactionId: ev.transactionId, externalProductId: productId, ...data }, update: data });
+    // Registra a falha sem sobrescrever uma venda que outro aviso já concluiu.
+    await db.$transaction(async (tx) => {
+      await lockSale(tx, companyId, provider, ev.transactionId, productId);
+      const cur = await tx.externalSale.findUnique({ where: key, select: { status: true } });
+      if (cur && cur.status !== "FAILED") return;
+      const data = { email: ev.email, name: ev.name, status: "FAILED" as const, error, lastEvent: ev.event };
+      await tx.externalSale.upsert({ where: key, create: { companyId, provider, transactionId: ev.transactionId, externalProductId: productId, ...data }, update: data });
+    });
     return `falhou: ${error}`;
   }
+  if (typeof invite === "string") return invite;
 
   await notifyBuyer(companyId, provider, ev, invite).catch((e) => log("error", "external_sale.mail_failed", { err: String(e) }));
   return "liberado";
@@ -195,6 +216,7 @@ async function notifyBuyer(companyId: string, provider: ExternalProvider, ev: No
 async function revoke(companyId: string, provider: ExternalProvider, ev: NormalizedEvent, productId: string): Promise<string> {
   const key = saleKey(companyId, provider, ev.transactionId, productId);
   return db.$transaction(async (tx) => {
+    await lockSale(tx, companyId, provider, ev.transactionId, productId);
     const sale = await tx.externalSale.findUnique({ where: key });
     if (sale?.status === "REVOKED") return "já encerrado";
     if (!sale) {
