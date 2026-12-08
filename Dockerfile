@@ -32,7 +32,12 @@ CMD ["node", "server.js"]
 # ───────────── worker (conversão de PowerPoint/PDF/vídeo exige LibreOffice, Poppler e FFmpeg)
 FROM build AS worker
 ENV NODE_ENV=production STORAGE_DIR=/data/storage
-RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-impress libreoffice-writer poppler-utils ffmpeg postgresql-client fonts-dejavu fonts-liberation \
+# O banco roda em postgres:16; o Debian bookworm só traz o cliente 15, e o pg_dump 15 se recusa a copiar
+# um servidor 16. Por isso o cliente 16 vem do repositório oficial do PostgreSQL (apt.postgresql.org).
+RUN apt-get update && apt-get install -y --no-install-recommends curl gnupg \
+  && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /usr/share/keyrings/pgdg.gpg \
+  && echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update && apt-get install -y --no-install-recommends libreoffice-impress libreoffice-writer poppler-utils ffmpeg postgresql-client-16 fonts-dejavu fonts-liberation \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd --system nexo && useradd --system --gid nexo --home /app nexo \
   && mkdir -p /data/storage /data/backups && chown -R nexo:nexo /data /app

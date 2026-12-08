@@ -9,6 +9,8 @@
 #   verificar           confere a configuração de produção
 #   backup              gera um backup agora (banco + arquivos)
 #   backup-diario       agenda o backup todo dia às 03:00
+#   backups             lista os backups guardados no servidor
+#   restaurar ARQUIVO   volta o banco e os arquivos para um backup (pede confirmação)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ENV=.env.producao
@@ -47,5 +49,13 @@ case "${1:-}" in
     LINE="0 3 * * * cd $(pwd) && bash deploy/nexo.sh backup >> /var/log/nexo-backup.log 2>&1"
     ( crontab -l 2>/dev/null | grep -v 'deploy/nexo.sh backup'; echo "$LINE" ) | crontab -
     echo "Backup agendado para 03:00 (horário do servidor). Lembre de copiar os backups para fora do servidor." ;;
+  backups) need_env; dc run --rm --no-deps worker bash -c 'ls -lh /data/backups' ;;
+  restaurar)
+    need_env; F="${2:?informe o nome do arquivo (veja: bash deploy/nexo.sh backups)}"; F="$(basename "$F")"
+    read -rp "Isto APAGA os dados atuais e volta para $F. Digite RESTAURAR para continuar: " OK
+    [ "$OK" = "RESTAURAR" ] || { echo "Cancelado."; exit 1; }
+    dc stop app worker
+    dc run --rm worker bash scripts/restore.sh "/data/backups/$F" --confirmar
+    dc up -d app worker; dc ps ;;
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
