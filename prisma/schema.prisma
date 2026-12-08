@@ -114,6 +114,7 @@ model Branding {
   salesWhatsappText String? // mensagem inicial; {item} é trocado pelo nome do curso/mentoria
   offerEndsAt       DateTime? // contador regressivo geral (nulo = sem contador)
   offerLabel        String    @default("Finaliza em")
+  catalogCampaigns  Json?
   updatedAt         DateTime  @updatedAt
 }
 

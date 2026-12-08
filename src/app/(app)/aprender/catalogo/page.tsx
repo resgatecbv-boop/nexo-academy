@@ -6,6 +6,8 @@ import { catalog } from "@/server/learning";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { formatCurrency } from "@/lib/format";
 import { imageUrl } from "@/server/sales-images";
+import { getCampaigns } from "@/server/catalog-campaigns";
+import { CampaignCarousel } from "./campaign-carousel";
 import { EnrollButton } from "./enroll";
 
 export const metadata = { title: "Catálogo de cursos" };
@@ -50,15 +52,11 @@ export default async function CatalogPage({searchParams}: {searchParams: Promise
   const filtered=rows.filter(c=>(!category || (c.category?.name ?? "Outros cursos")===category) && (!q || normalize([c.title,c.subtitle,c.owner.name,c.category?.name].join(" ")).includes(normalize(q))));
   const featured=rows[0];
   const featuredImage=featured ? imageUrl("curso",featured.id,featured.coverKey,featured.coverVersion) : null;
+  const campaigns=await getCampaigns(ctx.companyId!);
+  const slides=campaigns.filter(c=>c.enabled && (!c.courseId || rows.some(r=>r.id===c.courseId))).map(c=>{const course=rows.find(r=>r.id===c.courseId);return {title:c.title,subtitle:c.subtitle,image:course?imageUrl("curso",course.id,course.coverKey,course.coverVersion):null,href:course?(course.enrolled?`/aprender/${course.id}`:`/cursos/${course.slug}`):"#vitrine",label:course?"Ver curso":"Explorar cursos"};});
+  if(!slides.length)slides.push({title:"Sua próxima conquista começa aqui.",subtitle:"Explore cursos, treinamentos e mentorias. Evolua no seu ritmo.",image:featuredImage,href:"#vitrine",label:"Explorar cursos"});
   return <div className="rounded-2xl bg-zinc-950 p-4 text-white sm:p-6">
-    <section className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-orange-950 via-zinc-900 to-black p-6 sm:p-10">
-      {featuredImage && <img src={featuredImage} alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-40"/>}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/60 to-transparent"/>
-      <p className="text-xs font-bold uppercase tracking-[.22em] text-orange-400">Nexo Academy · Área de membros</p>
-      <h1 className="mt-3 max-w-xl text-3xl font-black tracking-tight sm:text-5xl">Sua próxima conquista começa aqui.</h1>
-      <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-200 sm:text-base">Explore cursos, treinamentos e mentorias. Evolua no seu ritmo.</p>
-      <div className="mt-6 flex flex-wrap gap-3"><a href="#vitrine" className="rounded-lg bg-orange-600 px-5 py-3 text-sm font-bold hover:bg-orange-700">Explorar cursos</a><Link href="/aprender" className="rounded-lg border border-white/30 px-5 py-3 text-sm font-semibold hover:bg-white/10">Meus cursos</Link></div>
-    </section>
+    <CampaignCarousel slides={slides}/>
     <section id="vitrine" className="mt-8 scroll-mt-20">
       <form className="flex flex-wrap items-end gap-3" method="get">
         <label className="min-w-0 flex-1 text-sm font-medium">Pesquisar<input name="q" defaultValue={q} placeholder="Curso, professor ou categoria" className="mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-3 text-white"/></label>

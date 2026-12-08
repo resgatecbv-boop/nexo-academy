@@ -2,6 +2,9 @@ import { requirePermission } from "@/lib/auth/current";
 import { getBranding, logoUrl } from "@/server/branding";
 import { PageHeader } from "@/components/ui";
 import { companySubscription } from "@/server/saas/limits";
+import { db } from "@/lib/db";
+import { getCampaigns } from "@/server/catalog-campaigns";
+import { CampaignEditor } from "./campaigns";
 import { BrandingEditor } from "./editor";
 import { SalesSettings } from "./sales-settings";
 import { companyTz } from "@/server/mentorship/mentors";
@@ -12,6 +15,7 @@ export const metadata = { title: "Identidade visual" };
 export default async function BrandingPage() {
   const ctx = await requirePermission("company.branding");
   const [b, sub, tz] = await Promise.all([getBranding(ctx.companyId!), companySubscription(ctx.companyId!), companyTz(ctx.companyId!)]);
+  const [campaigns,courses]=await Promise.all([getCampaigns(ctx.companyId!),db.course.findMany({where:{companyId:ctx.companyId!,isTemplate:false},select:{id:true,title:true},orderBy:{title:"asc"}})]);
   const whiteLabel = !sub || (sub.status !== "CANCELLED" && sub.plan.whiteLabel);
   return (
     <>
@@ -20,6 +24,7 @@ export default async function BrandingPage() {
       <div className="mt-4 max-w-4xl">
         <SalesSettings v={{ salesHighlight: b.salesHighlight, salesBackground: b.salesBackground, salesWhatsapp: b.salesWhatsapp ?? "", salesWhatsappText: b.salesWhatsappText ?? "", offerEndsAt: localInput(b.offerEndsAt, tz), offerLabel: b.offerLabel }} />
       </div>
+      <div className="mt-4 max-w-4xl"><CampaignEditor rows={campaigns} courses={courses}/></div>
     </>
   );
 }

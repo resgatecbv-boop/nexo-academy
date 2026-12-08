@@ -43,7 +43,7 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
         <div className="px-5 pb-4 pt-10"><h1 className="text-3xl font-extrabold text-white">Mentorias</h1></div>
       )}
 
-      <div className="mx-auto max-w-6xl space-y-10 px-5 pb-10">
+      <div className="mx-auto max-w-[1440px] space-y-10 px-5 pb-10">
         <form className="flex gap-2" role="search">
           <label htmlFor="q" className="sr-only">Buscar mentor</label>
           <input id="q" name="q" defaultValue={q} placeholder="Buscar por nome, área ou especialidade" className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted" />
@@ -55,7 +55,7 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
         </div>
 
         <section>
-          <h2 className="mb-4 text-2xl font-extrabold text-white">Mentores</h2>
+          <h2 className="mb-4 text-2xl font-extrabold text-white">Mentorias individuais</h2><p className="mb-4 text-sm text-white/70">Escolha um especialista e avance com acompanhamento personalizado.</p>
           {mentors.length === 0 ? <EmptyState title={q ? "Nenhum mentor encontrado" : "Nenhum mentor disponível ainda"} /> : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {mentors.map((m) => {
@@ -80,7 +80,7 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
         </section>
 
         <section>
-          <h2 className="mb-4 text-2xl font-extrabold text-white">Turmas com inscrições abertas</h2>
+          <h2 className="mb-4 text-2xl font-extrabold text-white">Mentorias em grupo</h2><p className="mb-4 text-sm text-white/70">Encontre turmas com inscrições abertas e aprenda em comunidade.</p>
           {groups.length === 0 ? <EmptyState title="Nenhum grupo com inscrições abertas" /> : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {groups.map((g) => (
