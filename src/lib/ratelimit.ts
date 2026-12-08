@@ -7,11 +7,13 @@ import { AppError } from "@/lib/errors";
  */
 export async function rateLimit(key: string, max: number, windowMs: number): Promise<void> {
   const since = new Date(Date.now() - windowMs);
-  const count = await db.rateLimitHit.count({ where: { key, createdAt: { gte: since } } });
-  if (count >= max) {
-    throw new AppError("RATE_LIMITED", "Muitas tentativas. Aguarde alguns minutos e tente novamente.");
-  }
-  await db.rateLimitHit.create({ data: { key } });
+  await db.$transaction(async (tx) => {
+    // Serializa requisições concorrentes da mesma chave em todas as instâncias.
+    await tx.$queryRaw`SELECT 1::int AS locked FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+    const count = await tx.rateLimitHit.count({ where: { key, createdAt: { gte: since } } });
+    if (count >= max) throw new AppError("RATE_LIMITED", "Muitas tentativas. Aguarde alguns minutos e tente novamente.");
+    await tx.rateLimitHit.create({ data: { key } });
+  });
   if (Math.random() < 0.01) {
     await db.rateLimitHit.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3600_000) } } });
   }
