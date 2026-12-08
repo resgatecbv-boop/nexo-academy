@@ -135,4 +135,34 @@ describe("vendas na Hotmart, Kiwify e Eduzz", () => {
     expect(list.integrations.find((i) => i.provider === "HOTMART")).toMatchObject({ connected: true, active: true, products: [{ externalProductId: "1" }] });
     expect(list.integrations.find((i) => i.provider === "KIWIFY")?.connected).toBe(false);
   });
+
+  it("avisos simultâneos da mesma compra liberam uma vez; reembolso vale mesmo sem vínculo; nova compra renova acesso vencido", async () => {
+    const { company, admin, c1 } = await setup();
+    await X.saveIntegration(admin, { provider: "HOTMART", secret: "hottok-secreto-123" });
+    await X.addProductMap(admin, { provider: "HOTMART", externalProductId: "900", courseId: c1.id });
+    const { key, url } = await urlFor(company.id, "HOTMART");
+    const email = `paralelo-${uid()}@teste.com`;
+    const send = (body: string) => X.handleExternalWebhook("hotmart", key, { url, headers: new Headers({ "x-hotmart-hottok": "hottok-secreto-123" }), body });
+
+    const results = await Promise.all([1, 2, 3].map(() => send(hotmart("PURCHASE_APPROVED", "HP-PAR", "900", email))));
+    expect(results.map((r) => r.message).sort()).toEqual(["já liberado", "já liberado", "liberado"]);
+    expect((await db.externalSale.findFirstOrThrow({ where: { companyId: company.id, transactionId: "HP-PAR" } })).status).toBe("APPROVED");
+
+    // a escola remove o vínculo; o reembolso ainda encerra o acesso registrado
+    const map = await db.externalProductMap.findFirstOrThrow({ where: { externalProductId: "900", integration: { companyId: company.id } } });
+    await X.removeProductMap(admin, map.id);
+    expect((await send(hotmart("PURCHASE_REFUNDED", "HP-PAR", "900", email))).message).toBe("acesso encerrado");
+    const user = await db.user.findUniqueOrThrow({ where: { email } });
+    expect((await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: user.id, courseId: c1.id } } })).status).toBe("CANCELLED");
+
+    // acesso vencido (ainda marcado como ativo) é renovado por uma nova compra
+    await X.addProductMap(admin, { provider: "HOTMART", externalProductId: "900", courseId: c1.id });
+    await db.course.update({ where: { id: c1.id }, data: { accessDays: 30 } });
+    await db.enrollment.update({ where: { userId_courseId: { userId: user.id, courseId: c1.id } }, data: { status: "ACTIVE", expiresAt: new Date(Date.now() - 86400_000) } });
+    expect((await send(hotmart("PURCHASE_APPROVED", "HP-NOVA", "900", email))).message).toBe("liberado");
+    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: user.id, courseId: c1.id } } });
+    expect(e.status).toBe("ACTIVE");
+    expect(e.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 29 * 86400_000);
+    expect((await db.externalSale.findFirstOrThrow({ where: { companyId: company.id, transactionId: "HP-NOVA" } })).courseIds).toEqual([c1.id]);
+  });
 });
