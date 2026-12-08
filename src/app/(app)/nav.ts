@@ -8,6 +8,7 @@ export const NAV: NavItem[] = [
   { href: "/aprender/catalogo", label: "Catálogo", icon: "🔎", perm: "learning.self" },
   { href: "/aprender/avaliacoes", label: "Minhas avaliações", icon: "📝", perm: "learning.self" },
   { href: "/certificados", label: "Meus certificados", icon: "🎓", perm: "learning.self" },
+  { href: "/comunidade", label: "Comunidade", icon: "💬", perm: "learning.self", mobile: true },
   { href: "/mentorias", label: "Mentorias", icon: "🤝", perm: "learning.self" },
   { href: "/meus-treinamentos", label: "Treinamentos obrigatórios", icon: "✅", perm: "corporate.self" },
   { href: "/carrinho", label: "Carrinho", icon: "🛒", perm: "learning.self" },

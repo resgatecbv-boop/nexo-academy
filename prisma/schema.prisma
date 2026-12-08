@@ -45,23 +45,24 @@ enum ThemeMode {
 }
 
 model Company {
-  id           String        @id @default(cuid())
-  slug         String        @unique
-  name         String
-  legalName    String?
-  cnpj         String?       @unique
-  email        String?
-  phone        String?
-  city         String?
-  state        String?       @db.VarChar(2)
-  status       CompanyStatus @default(ACTIVE)
-  customDomain String?       @unique
-  enabledModes String[]      @default([])
-  locale       String        @default("pt-BR")
-  currency     String        @default("BRL")
-  timezone     String        @default("America/Sao_Paulo")
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  name             String
+  legalName        String?
+  cnpj             String?       @unique
+  email            String?
+  phone            String?
+  city             String?
+  state            String?       @db.VarChar(2)
+  status           CompanyStatus @default(ACTIVE)
+  customDomain     String?       @unique
+  enabledModes     String[]      @default([])
+  locale           String        @default("pt-BR")
+  currency         String        @default("BRL")
+  timezone         String        @default("America/Sao_Paulo")
+  communityEnabled Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   branding            Branding?
   memberships         Membership[]
@@ -92,6 +93,7 @@ model Company {
   subscription        CompanySubscription?
   saasInvoices        SaasInvoice[]
   domains             CompanyDomain[]
+  communityPosts      CommunityPost[]
 }
 
 model Branding {
@@ -167,6 +169,8 @@ model User {
   mentorGoals     MentorshipGoal[]      @relation("GoalStudent")
   groupMembers    GroupMember[]
   groupPosts      GroupPost[]
+  communityPosts  CommunityPost[]
+  communityLikes  CommunityLike[]
   partners        Partner[]
   employments     Employee[]
   orgManagerships OrgManager[]
@@ -426,6 +430,7 @@ model Course {
   updatedAt                 DateTime       @updatedAt
 
   instructors     CourseInstructor[]
+  communityPosts  CommunityPost[]
   modules         Module[]
   lessons         Lesson[]
   enrollments     Enrollment[]
@@ -1854,4 +1859,48 @@ model CompanyDomain {
   createdAt   DateTime     @default(now())
 
   @@index([companyId])
+}
+
+// ============================================================ Comunidade dos alunos
+
+enum CommunityPostKind {
+  POST
+  QUESTION
+  ANNOUNCEMENT
+}
+
+/// Publicação (ou comentário, quando parentId existe) no mural da comunidade.
+/// courseId nulo = espaço "Geral" da escola; preenchido = espaço exclusivo dos alunos do curso.
+model CommunityPost {
+  id         String            @id @default(cuid())
+  companyId  String
+  company    Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  courseId   String?
+  course     Course?           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  authorId   String
+  author     User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId   String?
+  parent     CommunityPost?    @relation("CommunityReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    CommunityPost[]   @relation("CommunityReplies")
+  kind       CommunityPostKind @default(POST)
+  body       String
+  pinned     Boolean           @default(false)
+  hiddenAt   DateTime?
+  hiddenById String?
+  createdAt  DateTime          @default(now())
+  likes      CommunityLike[]
+
+  @@index([companyId, courseId, parentId, createdAt])
+  @@index([parentId, createdAt])
+}
+
+model CommunityLike {
+  postId    String
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([postId, userId])
+  @@index([userId])
 }

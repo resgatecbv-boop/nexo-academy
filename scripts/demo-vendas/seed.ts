@@ -49,6 +49,7 @@ async function main() {
   // Limpa a demonstração anterior.
   await db.mentorProfile.deleteMany({ where: { companyId: cid, user: { email: { endsWith: "@demo.nexo" } } } });
   await db.course.deleteMany({ where: { companyId: cid, code: { startsWith: "DEMO-" } } });
+  await db.communityPost.deleteMany({ where: { companyId: cid, author: { email: { endsWith: "@demo.nexo" } } } });
 
   // Visual de vendas: verde-limão sobre fundo escuro, contador de 5 dias e WhatsApp de exemplo.
   await db.branding.update({
@@ -122,6 +123,7 @@ async function main() {
     { code: "DEMO-NR23", slug: "nr-23-prevencao-de-incendios", title: "NR-23: Prevenção e combate a incêndio", subtitle: "Extintores, rotas de fuga e plano de emergência para empresas de qualquer porte.", price: 29700, promo: 22900, cover: "curso-nr23", hours: 6 },
     { code: "DEMO-NR18", slug: "nr-18-seguranca-na-construcao", title: "NR-18: Segurança na construção civil", subtitle: "PGR da obra, andaimes, proteção coletiva e frentes de trabalho seguras.", price: 39700, promo: null, cover: "curso-nr18", hours: 12 },
   ];
+  const created: Record<string, string> = {};
   for (const c of courses) {
     const course = await db.course.create({
       data: {
@@ -133,11 +135,28 @@ async function main() {
         coverKey: await photo(cid, c.cover), coverVersion: 1,
       },
     });
+    created[c.code] = course.id;
     const mod = await db.module.create({ data: { courseId: course.id, title: "Fundamentos", position: 1 } });
     for (const [i, t] of ["Apresentação e objetivos da norma", "Responsabilidades da empresa e do trabalhador", "Análise de risco na prática", "Estudo de caso comentado"].entries()) {
       await db.lesson.create({ data: { courseId: course.id, moduleId: mod.id, title: t, position: i + 1, durationMinutes: 12 + i * 4, isPreview: i === 0 } });
     }
   }
+
+  // Comunidade: espaço Geral e espaço da turma de NR-35 (aluno de demonstração matriculado nesse curso).
+  const nr35 = created["DEMO-NR35"];
+  const [juliana, diego, fernanda, paulo] = reviewers;
+  for (const u of [student, ...reviewers]) await db.enrollment.create({ data: { companyId: cid, userId: u.id, courseId: nr35, source: "MANUAL" } });
+  const ago = (h: number) => new Date(Date.now() - h * 3_600_000);
+  const post = (authorId: string, body: string, extra: { courseId?: string; parentId?: string; kind?: "POST" | "QUESTION" | "ANNOUNCEMENT"; pinned?: boolean; at: Date; likes?: string[] }) =>
+    db.communityPost.create({ data: { companyId: cid, authorId, body, courseId: extra.courseId ?? null, parentId: extra.parentId ?? null, kind: extra.kind ?? "POST", pinned: extra.pinned ?? false, createdAt: extra.at, likes: { create: (extra.likes ?? []).map((userId) => ({ userId })) } } });
+  await post(mentorUser.id, "Aula ao vivo na próxima quinta, às 19h: \"As 10 não conformidades que mais aparecem em auditoria de NR-35\". O link chega por e-mail para quem está matriculado. Tragam suas dúvidas!", { kind: "ANNOUNCEMENT", pinned: true, at: ago(5), likes: [juliana.id, diego.id, fernanda.id, paulo.id, student.id] });
+  const conquista = await post(fernanda.id, "Passei na prova de Técnico de Segurança da refinaria! 🎉 Os simulados de NR-33 e o material de permissão de trabalho foram decisivos. Obrigada, Marcos, e obrigada a todo mundo daqui que tirou minhas dúvidas.", { at: ago(20), likes: [juliana.id, diego.id, paulo.id, mentorUser.id] });
+  await post(mentorUser.id, "Parabéns, Fernanda! Mérito todo seu. Conta para a turma como foi a entrevista?", { parentId: conquista.id, at: ago(19), likes: [fernanda.id] });
+  await post(diego.id, "Que demais! Estou na mesma luta, prova em fevereiro.", { parentId: conquista.id, at: ago(17) });
+  const duvida = await post(juliana.id, "Alguém tem um modelo de ficha de entrega de EPI que já passou por fiscalização? Quero conferir se a minha está completa (CA, data, assinatura, treinamento).", { kind: "QUESTION", at: ago(30), likes: [paulo.id] });
+  await post(mentorUser.id, "Juliana, no curso de NR-06 tem o modelo comentado na aula 2. O ponto que mais reprova é faltar o registro do treinamento de uso junto da entrega.", { parentId: duvida.id, at: ago(28), likes: [juliana.id, diego.id] });
+  const altura = await post(paulo.id, "Na análise de risco para telhado, vocês consideram a linha de vida provisória como proteção coletiva ou individual?", { courseId: nr35, kind: "QUESTION", at: ago(9), likes: [student.id] });
+  await post(mentorUser.id, "Boa pergunta, Paulo. A linha de vida faz parte do sistema de proteção individual contra quedas (SPIQ), junto com o cinto e o talabarte. Vamos ver isso na aula 3 com um caso real.", { parentId: altura.id, courseId: nr35, at: ago(8), likes: [paulo.id, student.id] });
 
   console.log("✓ Demonstração criada. Aluno: aluno@demo.nexo · Mentor: marcos.tavares@demo.nexo · senha Demo@123456");
   console.log(`  Aluno sem créditos ainda (${student.email}); compre um pacote pelo simulador de pagamento para testar o agendamento.`);

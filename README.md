@@ -112,6 +112,14 @@ de venda: fundo escuro, fotos reais, cor de destaque, contador regressivo e bot�
 - **Demonstração** (desenvolvimento): `npx tsx --env-file=.env --tsconfig tsconfig.json scripts/demo-vendas/seed.ts`
   cria a mentoria fictícia de Segurança do Trabalho com fotos reais (créditos em `scripts/demo-vendas/fotos/CREDITOS.md`).
 
+## Comunidade
+
+Mural em `/comunidade` (menu do aluno e menu inferior do celular): espaço "Geral" da escola e um espaço por curso,
+visível só para matriculados, para a equipe do curso e para a moderação. Publicações, perguntas, comentários e curtidas;
+comunicados ficam fixados. Quem tem a permissão `community.moderate` (administrador, diretor educacional e coordenador
+pedagógico) fixa, oculta, exclui e liga/desliga a comunidade; o responsável e os instrutores moderam o espaço do curso.
+Ocultar, reexibir e excluir publicação de outra pessoa ficam na auditoria. Limite de 15 publicações a cada 10 minutos por pessoa.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).
