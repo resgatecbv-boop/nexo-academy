@@ -1,3 +1,4 @@
+import { TrainingArt } from "@/components/training-art";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/current";
@@ -16,7 +17,7 @@ type Course = Awaited<ReturnType<typeof catalog>>[number];
 function Cover({c}: {c: Course}) {
   const image = imageUrl("curso", c.id, c.coverKey, c.coverVersion);
   return <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-orange-900 via-zinc-900 to-black">
-    {image ? <img src={image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading="lazy"/> : <div className="absolute inset-0 flex flex-col justify-end bg-[radial-gradient(ellipse_at_top_right,#c2410c,transparent_60%)] p-5 pb-10"><span className="text-xs font-bold tracking-[.2em] text-orange-400">NEXO ACADEMY</span><span className="mt-2 text-2xl font-black leading-tight text-white">{c.title}</span></div>}
+    {image ? <img src={image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading="lazy"/> : <div className="absolute inset-0 flex flex-col justify-end p-5 pb-8"><TrainingArt title={c.title} className="absolute inset-0 size-full"/><div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"/><span className="relative text-xs font-bold tracking-[.2em] text-orange-400">NEXO ACADEMY</span><span className="relative mt-2 text-2xl font-black leading-tight text-white">{c.title}</span></div>}
     <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"/>
     <span className="absolute left-3 top-3 rounded-md bg-black/80 px-2 py-1 text-xs font-semibold text-white">{MODALITIES[c.modality]}</span>
   </div>;
