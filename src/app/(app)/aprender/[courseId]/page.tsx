@@ -1,3 +1,4 @@
+import { academyCover, academyBanner, academyLogo } from "@/lib/academy-art";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/current";
 import { AppError } from "@/lib/errors";
@@ -32,7 +33,7 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
   ]);
   const total = modules.reduce((s, m) => s + m.lessons.length, 0);
   const done = modules.reduce((s, m) => s + m.lessons.filter((l) => l.completed).length, 0);
-  const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion);
+  const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion) ?? academyCover(course.title);
   return (
     <>
       {preview && <div className="mb-4"><Alert>Pré-visualização de gestor: todas as aulas aparecem liberadas e nenhum progresso é registrado.</Alert></div>}
