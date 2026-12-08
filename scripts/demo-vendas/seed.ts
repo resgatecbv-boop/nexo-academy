@@ -11,10 +11,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { storage } from "../../src/lib/storage";
 
-const db = new PrismaClient();
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const dir = path.join(__dirname, "fotos");
 const DAY = 86_400_000;
 
