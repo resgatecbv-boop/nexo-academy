@@ -316,7 +316,7 @@ export async function myLearning(ctx: AuthContext) {
   const rows = await db.enrollment.findMany({
     where: { userId: ctx.userId, companyId: ctx.companyId ?? undefined, status: { in: ["ACTIVE", "COMPLETED"] } },
     orderBy: [{ lastAccessAt: { sort: "desc", nulls: "last" } }, { enrolledAt: "desc" }],
-    include: { course: { select: { id: true, title: true, coverAssetId: true, workloadMinutes: true, modality: true, _count: { select: { lessons: true } } } } },
+    include: { course: { select: { id: true, title: true, coverAssetId: true, coverKey: true, coverVersion: true, workloadMinutes: true, modality: true, _count: { select: { lessons: true } } } } },
   });
   const now = new Date();
   const list = rows.map((r) => ({ ...r, expired: !!r.expiresAt && r.expiresAt <= now }));
