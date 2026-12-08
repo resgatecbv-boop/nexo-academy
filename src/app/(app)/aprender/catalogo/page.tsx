@@ -1,5 +1,5 @@
 import { TrainingArt } from "@/components/training-art";
-import { academyCover } from "@/lib/academy-art";
+import { academyCover, academyBanner, academyLogo } from "@/lib/academy-art";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/current";
