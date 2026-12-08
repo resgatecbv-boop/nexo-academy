@@ -1,4 +1,5 @@
 import { TrainingArt } from "@/components/training-art";
+import { academyCover } from "@/lib/academy-art";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/current";
@@ -15,7 +16,7 @@ export const metadata = { title: "Catálogo de cursos" };
 
 type Course = Awaited<ReturnType<typeof catalog>>[number];
 function Cover({c}: {c: Course}) {
-  const image = imageUrl("curso", c.id, c.coverKey, c.coverVersion);
+  const image = imageUrl("curso", c.id, c.coverKey, c.coverVersion) ?? academyCover(c.title);
   return <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-orange-900 via-zinc-900 to-black">
     {image ? <img src={image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading="lazy"/> : <div className="absolute inset-0 flex flex-col justify-end p-5 pb-8"><TrainingArt title={c.title} className="absolute inset-0 size-full"/><div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"/><span className="relative text-xs font-bold tracking-[.2em] text-orange-400">NEXO ACADEMY</span><span className="relative mt-2 text-2xl font-black leading-tight text-white">{c.title}</span></div>}
     <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"/>
@@ -52,12 +53,12 @@ export default async function CatalogPage({searchParams}: {searchParams: Promise
   const categories=[...new Set(rows.map(c=>c.category?.name ?? "Outros cursos"))];
   const filtered=rows.filter(c=>(!category || (c.category?.name ?? "Outros cursos")===category) && (!q || normalize([c.title,c.subtitle,c.owner.name,c.category?.name].join(" ")).includes(normalize(q))));
   const featured=rows[0];
-  const featuredImage=featured ? imageUrl("curso",featured.id,featured.coverKey,featured.coverVersion) : null;
+  const featuredImage=academyBanner;
   const campaigns=await getCampaigns(ctx.companyId!);
-  const slides=campaigns.filter(c=>c.enabled && (!c.courseId || rows.some(r=>r.id===c.courseId))).map(c=>{const course=rows.find(r=>r.id===c.courseId);return {title:c.title,subtitle:c.subtitle,image:course?imageUrl("curso",course.id,course.coverKey,course.coverVersion):null,href:course?(course.enrolled?`/aprender/${course.id}`:`/cursos/${course.slug}`):"#vitrine",label:course?"Ver curso":"Explorar cursos"};});
+  const slides=campaigns.filter(c=>c.enabled && (!c.courseId || rows.some(r=>r.id===c.courseId))).map(c=>{const course=rows.find(r=>r.id===c.courseId);return {title:c.title,subtitle:c.subtitle,image:course?(imageUrl("curso",course.id,course.coverKey,course.coverVersion) ?? academyCover(course.title)):academyBanner,href:course?(course.enrolled?`/aprender/${course.id}`:`/cursos/${course.slug}`):"#vitrine",label:course?"Ver curso":"Explorar cursos"};});
   if(!slides.length)slides.push({title:"Sua próxima conquista começa aqui.",subtitle:"Explore cursos, treinamentos e mentorias. Evolua no seu ritmo.",image:featuredImage,href:"#vitrine",label:"Explorar cursos"});
   return <div className="min-h-screen bg-[#101114] p-3 text-white sm:p-6">
-    <nav aria-label="Área de membros" className="mb-5 flex flex-wrap items-center gap-5 border-b border-white/10 pb-4 text-sm font-semibold"><span className="font-black tracking-widest text-orange-400">NEXO ACADEMY</span><Link href="/aprender/catalogo" className="text-white">Explorar</Link><Link href="/aprender" className="text-zinc-400 hover:text-white">Minha biblioteca</Link><Link href="/mentorias" className="text-zinc-400 hover:text-white">Mentorias</Link><Link href="/certificados" className="text-zinc-400 hover:text-white">Certificados</Link></nav>
+    <nav aria-label="Área de membros" className="mb-5 flex flex-wrap items-center gap-5 border-b border-white/10 pb-4 text-sm font-semibold"><img src={academyLogo} alt="Nexo Academy" className="w-36 object-contain"/><Link href="/aprender/catalogo" className="text-white">Explorar</Link><Link href="/aprender" className="text-zinc-400 hover:text-white">Minha biblioteca</Link><Link href="/mentorias" className="text-zinc-400 hover:text-white">Mentorias</Link><Link href="/certificados" className="text-zinc-400 hover:text-white">Certificados</Link></nav>
     <CampaignCarousel slides={slides}/>
     <section id="vitrine" className="mt-8 scroll-mt-20">
       <form className="flex flex-wrap items-end gap-3" method="get">
