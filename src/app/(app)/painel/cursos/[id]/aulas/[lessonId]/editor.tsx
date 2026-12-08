@@ -162,7 +162,7 @@ export function AddContent({ courseId, lessonId }: { courseId: string; lessonId:
             <Field label={type === "LINK" ? "Título do link" : "Título (opcional)"} name="title" error={s?.fieldErrors?.title}><Input name="title" /></Field>
             {type === "TEXT" && <Field label="Texto" name="body" error={s?.fieldErrors?.body}><Textarea name="body" rows={8} placeholder="Escreva o conteúdo da aula. Quebras de linha são preservadas." /></Field>}
             {type === "LINK" && <Field label="Endereço (https://…)" name="url" error={s?.fieldErrors?.url}><Input name="url" type="url" /></Field>}
-            {type === "EMBED" && <Field label="Link do YouTube ou do Vimeo" name="url" error={s?.fieldErrors?.url} hint="Respeite as regras de cada plataforma. O progresso nesses vídeos é confirmado pelo aluno."><Input name="url" type="url" placeholder="https://www.youtube.com/watch?v=…" /></Field>}
+            {type === "EMBED" && <Field label="Link do YouTube, Vimeo ou Panda Vídeo" name="url" error={s?.fieldErrors?.url} hint="No Panda Vídeo, use o link do player (começa com player-vz). Com a proteção ligada em Configurações, o aluno vê uma marca d'água com o nome e o e-mail dele. O progresso nesses vídeos é confirmado pelo aluno."><Input name="url" type="url" placeholder="https://www.youtube.com/watch?v=…" /></Field>}
             <SubmitButton>Adicionar</SubmitButton>
           </>)}
         </ActionForm>

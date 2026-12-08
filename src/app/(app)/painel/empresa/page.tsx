@@ -3,7 +3,9 @@ import { can } from "@/lib/rbac/context";
 import { getCompany } from "@/server/companies";
 import { BUSINESS_MODES } from "@/lib/business-modes";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import { getVideoSettings } from "@/server/video-protection";
 import { SettingsForm } from "./form";
+import { VideoSettingsForm } from "./video-form";
 
 export const metadata = { title: "Configurações" };
 
@@ -12,11 +14,25 @@ export default async function SettingsPage() {
   if (!ctx.companyId) return <EmptyState title="Nenhuma empresa ativa" />;
   const c = await getCompany(ctx, ctx.companyId);
   const platform = can(ctx, "platform.companies.manage");
+  const video = await getVideoSettings(ctx);
   return (
     <>
       <PageHeader title="Configurações gerais" description={`Dados da empresa ativa: ${c.name}`} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
-        <Card><SettingsForm company={c} platform={platform} /></Card>
+        <div className="space-y-4">
+          <Card><SettingsForm company={c} platform={platform} /></Card>
+          <Card className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold">Vídeo protegido (Panda Vídeo)</h2>
+              <Badge tone={video.hasSecret ? "green" : "gray"}>{video.hasSecret ? "Ligado" : "Desligado"}</Badge>
+            </div>
+            <p className="text-sm text-muted">
+              Aulas com vídeo do Panda Vídeo passam a mostrar uma marca d'água com o nome e o e-mail de cada aluno, o que desencoraja
+              gravar a tela e compartilhar. Vídeos do YouTube e do Vimeo não têm essa proteção.
+            </p>
+            <VideoSettingsForm groupId={video.groupId} hasSecret={video.hasSecret} />
+          </Card>
+        </div>
         <Card className="h-fit text-sm">
           <h2 className="font-semibold">Regionalização</h2>
           <dl className="mt-3 space-y-2">

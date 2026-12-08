@@ -58,6 +58,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "company.suspended": "Empresa suspensa",
   "company.reactivated": "Empresa reativada",
   "company.settings_updated": "Configurações atualizadas",
+  "company.video_drm_updated": "Proteção de vídeo (Panda Vídeo) alterada",
   "branding.updated": "Identidade visual atualizada",
   "course.created": "Curso criado",
   "mentor.created": "Perfil de mentor criado",
