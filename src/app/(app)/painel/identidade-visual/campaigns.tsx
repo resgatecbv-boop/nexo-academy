@@ -1,0 +1,8 @@
+"use client";
+import { ActionForm, SubmitButton } from "@/components/form";
+import { Card, Field, Input } from "@/components/ui";
+import { saveCampaignsAction } from "@/app/actions/catalog-campaigns";
+import type { Campaign } from "@/server/catalog-campaigns";
+export function CampaignEditor({rows,courses}:{rows:Campaign[];courses:{id:string;title:string}[]}){
+ return <Card><ActionForm action={saveCampaignsAction}>{()=> <><h2 className="font-semibold">Banners da área de membros</h2><p className="text-sm text-muted">Configure até cinco campanhas na ordem de exibição. A capa vem do curso escolhido; deixe o título vazio para remover o banner.</p>{Array.from({length:5},(_,i)=><details key={i} open={i===0||!!rows[i]} className="rounded-xl border border-line p-4"><summary className="cursor-pointer font-medium">Campanha {i+1}</summary><div className="mt-3 space-y-3"><label className="flex gap-2 text-sm"><input type="checkbox" name={"enabled"+i} defaultChecked={rows[i]?.enabled??false}/> Exibir campanha</label><Field label="Título" name={"title"+i}><Input name={"title"+i} maxLength={100} defaultValue={rows[i]?.title??""}/></Field><Field label="Descrição" name={"subtitle"+i}><Input name={"subtitle"+i} maxLength={240} defaultValue={rows[i]?.subtitle??""}/></Field><Field label="Curso e imagem de capa" name={"course"+i}><select name={"course"+i} defaultValue={rows[i]?.courseId??""} className="w-full rounded-lg border border-line bg-surface p-2 text-sm"><option value="">Catálogo geral</option>{courses.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></Field></div></details>)}<SubmitButton>Salvar campanhas</SubmitButton></>}</ActionForm></Card>;
+}
