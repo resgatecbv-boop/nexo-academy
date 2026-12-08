@@ -5,7 +5,7 @@ import { can } from "@/lib/rbac/context";
 import { myLearning } from "@/server/learning";
 import { MODALITIES } from "@/server/courses";
 import { formatDate } from "@/lib/format";
-import { Badge, ButtonLink, Card, EmptyState, PageHeader } from "@/components/ui";
+import { Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
 import { ProgressBar, studyTime } from "@/components/progress";
 
 export const metadata = { title: "Meus cursos" };
@@ -16,7 +16,7 @@ export default async function MyCoursesPage() {
   const d = await myLearning(ctx);
   return (
     <>
-      <PageHeader title="Meus cursos" description={`Tempo de estudo registrado: ${studyTime(d.secondsStudied)}`} actions={<ButtonLink variant="secondary" href="/aprender/catalogo">Ver catálogo</ButtonLink>} />
+      <section className="mb-8 rounded-2xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 p-6 text-white sm:p-9"><p className="text-xs font-bold uppercase tracking-widest text-orange-400">Nexo Academy · Minha aprendizagem</p><h1 className="mt-3 text-3xl font-black">Meus cursos</h1><p className="mt-2 text-sm text-zinc-300">Tempo de estudo registrado: {studyTime(d.secondsStudied)}</p><div className="mt-5"><ButtonLink href="/aprender/catalogo">Explorar catálogo</ButtonLink></div></section>
       {d.continueAt && (
         <Card className="mb-6 flex flex-wrap items-center gap-4 border-brand/40 bg-brand-soft/40">
           <div className="min-w-0 flex-1">
@@ -32,7 +32,7 @@ export default async function MyCoursesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {d.list.map((e) => (
-            <Card key={e.id} className="flex flex-col">
+            <Card key={e.id} className="flex flex-col overflow-hidden border-t-4 border-t-brand">
               <div className="mb-3 flex flex-wrap gap-1.5">
                 <Badge tone="brand">{MODALITIES[e.course.modality]}</Badge>
                 {e.status === "COMPLETED" && <Badge tone="green">Concluído</Badge>}
