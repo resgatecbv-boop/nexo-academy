@@ -14,7 +14,12 @@ export async function sendMail(mail: Mail): Promise<void> {
   }
   if (!process.env.SMTP_HOST) {
     // Sem SMTP configurado: registra no log do servidor (apenas desenvolvimento).
-    console.info(`\n[e-mail não enviado: SMTP_HOST vazio]\nPara: ${mail.to}\nAssunto: ${mail.subject}\n${mail.text}\n`);
+    if (process.env.NODE_ENV === "production") {
+      console.warn("[e-mail não enviado: SMTP indisponível]");
+      if (process.env.DEMO_MODE !== "true") throw new Error("Serviço de e-mail não configurado.");
+    } else {
+      console.info("[e-mail não enviado: SMTP indisponível]");
+    }
     return;
   }
   transporter ??= nodemailer.createTransport({
