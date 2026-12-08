@@ -12,6 +12,8 @@ import { can, type AuthContext } from "@/lib/rbac/context";
  */
 
 export const POSTS_PER_PAGE = 20;
+/** Comentários mostrados por publicação no mural; a conversa inteira abre na própria publicação. */
+export const REPLIES_PREVIEW = 20;
 
 type Space = { courseId: string | null; title: string };
 
@@ -64,21 +66,22 @@ export async function listSpaces(ctx: AuthContext): Promise<Space[]> {
   return [{ courseId: null, title: "Geral" }, ...courses.map((c) => ({ courseId: c.id, title: c.title }))];
 }
 
-export async function getFeed(ctx: AuthContext, courseId: string | null, page = 1) {
+export async function getFeed(ctx: AuthContext, courseId: string | null, page = 1, opts: { postId?: string } = {}) {
   const a = await spaceAccess(ctx, courseId);
   const take = POSTS_PER_PAGE;
   const skip = Math.max(0, (Math.floor(page) || 1) - 1) * take;
   const visible = a.moderator ? {} : { hiddenAt: null };
-  const where = { companyId: a.companyId, courseId, parentId: null, ...visible };
+  const where = { companyId: a.companyId, courseId, parentId: null, ...visible, ...(opts.postId ? { id: opts.postId } : {}) };
   const [posts, total] = await Promise.all([
     db.communityPost.findMany({
       where, orderBy: [{ pinned: "desc" }, { createdAt: "desc" }], skip, take,
       include: {
         author: { select: { id: true, name: true } },
-        _count: { select: { likes: true } },
+        _count: { select: { likes: true, replies: { where: visible } } },
         likes: { where: { userId: ctx.userId }, select: { userId: true } },
         replies: {
-          where: visible, orderBy: { createdAt: "asc" }, take: 50,
+          // No mural, os comentários mais recentes; na publicação aberta, todos.
+          where: visible, orderBy: { createdAt: opts.postId ? "asc" : "desc" }, ...(opts.postId ? {} : { take: REPLIES_PREVIEW }),
           include: { author: { select: { id: true, name: true } }, _count: { select: { likes: true } }, likes: { where: { userId: ctx.userId }, select: { userId: true } } },
         },
       },
@@ -91,7 +94,7 @@ export async function getFeed(ctx: AuthContext, courseId: string | null, page = 
   return {
     enabled: a.enabled, moderator: a.moderator, title: a.courseTitle ?? "Geral",
     page: skip / take + 1, pages: Math.max(1, Math.ceil(total / take)),
-    posts: posts.map((p) => ({ ...shape(p), replies: p.replies.map(shape) })),
+    posts: posts.map((p) => ({ ...shape(p), replyCount: p._count.replies, replies: (opts.postId ? p.replies : [...p.replies].reverse()).map(shape) })),
   };
 }
 

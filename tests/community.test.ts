@@ -103,6 +103,20 @@ describe("comunidade", () => {
     await expect(C.createPost(aluno, { body: "Mais uma" })).rejects.toThrow(/Muitas tentativas/);
   });
 
+  it("mural mostra os comentários mais recentes e a publicação aberta mostra todos", async () => {
+    const { aluno, company } = await setup();
+    const post = await C.createPost(aluno, { body: "Conversa longa" });
+    const base = Date.now() - 3_600_000;
+    await db.communityPost.createMany({ data: Array.from({ length: C.REPLIES_PREVIEW + 5 }, (_, i) => ({ companyId: company.id, authorId: aluno.userId, parentId: post.id, body: `Comentário ${i}`, createdAt: new Date(base + i * 1000) })) });
+    const feed = await C.getFeed(aluno, null);
+    expect(feed.posts[0].replyCount).toBe(C.REPLIES_PREVIEW + 5);
+    expect(feed.posts[0].replies).toHaveLength(C.REPLIES_PREVIEW);
+    expect(feed.posts[0].replies.at(-1)?.body).toBe(`Comentário ${C.REPLIES_PREVIEW + 4}`);
+    const aberta = await C.getFeed(aluno, null, 1, { postId: post.id });
+    expect(aberta.posts[0].replies).toHaveLength(C.REPLIES_PREVIEW + 5);
+    expect(aberta.posts[0].replies[0].body).toBe("Comentário 0");
+  });
+
   it("cargos de sistema que moderam têm a permissão", async () => {
     const roles = await db.role.findMany({ where: { companyId: null, key: { in: ["company_admin", "education_director", "pedagogical_coordinator", "student"] } } });
     const has = Object.fromEntries(roles.map((r) => [r.key, r.permissions.includes("community.moderate")]));

@@ -41,14 +41,14 @@ function LikeButton({ postId, liked, count }: { postId: string; liked: boolean; 
   );
 }
 
-export default async function ComunidadePage({ searchParams }: { searchParams: Promise<{ espaco?: string; pagina?: string }> }) {
+export default async function ComunidadePage({ searchParams }: { searchParams: Promise<{ espaco?: string; pagina?: string; publicacao?: string }> }) {
   const ctx = await requirePermission("learning.self");
   const sp = await searchParams;
   const courseId = sp.espaco || null;
   const spaces = await listSpaces(ctx);
   let feed: Awaited<ReturnType<typeof getFeed>>;
   try {
-    feed = await getFeed(ctx, courseId, Number(sp.pagina) || 1);
+    feed = await getFeed(ctx, courseId, Number(sp.pagina) || 1, { postId: sp.publicacao || undefined });
   } catch (e) {
     if (!(e instanceof AppError)) throw e;
     return (
@@ -95,10 +95,12 @@ export default async function ComunidadePage({ searchParams }: { searchParams: P
       {!feed.enabled && <div className="mb-4"><Alert>A comunidade está desligada: só a equipe consegue vê-la. Clique em “Ligar comunidade” para abrir aos alunos.</Alert></div>}
 
       <div className="mx-auto max-w-3xl space-y-4">
-        {feed.enabled && <Card><CommunityPostForm courseId={courseId} moderator={feed.moderator} /></Card>}
+        {sp.publicacao ? (
+          <Link href={href(courseId)} className="inline-block text-sm font-semibold text-brand hover:underline">← Voltar ao mural</Link>
+        ) : feed.enabled && <Card><CommunityPostForm courseId={courseId} moderator={feed.moderator} /></Card>}
 
         {feed.posts.length === 0 ? (
-          <EmptyState title="Nenhuma publicação ainda">Seja a primeira pessoa a puxar assunto neste espaço.</EmptyState>
+          <EmptyState title={sp.publicacao ? "Publicação não encontrada" : "Nenhuma publicação ainda"}>Seja a primeira pessoa a puxar assunto neste espaço.</EmptyState>
         ) : feed.posts.map((p) => {
           const k = KIND[p.kind];
           return (
@@ -119,7 +121,7 @@ export default async function ComunidadePage({ searchParams }: { searchParams: P
 
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-2">
                 <LikeButton postId={p.id} liked={p.likedByMe} count={p.likeCount} />
-                <span className="text-xs text-muted">{p.replies.length} comentário{p.replies.length === 1 ? "" : "s"}</span>
+                <span className="text-xs text-muted">{p.replyCount} comentário{p.replyCount === 1 ? "" : "s"}</span>
                 <span className="ml-auto flex flex-wrap gap-3">
                   {feed.moderator && <Act action={communityModerateAction} fields={{ postId: p.id, action: p.pinned ? "unpin" : "pin" }}>{p.pinned ? "Desafixar" : "Fixar"}</Act>}
                   {feed.moderator && <Act action={communityModerateAction} fields={{ postId: p.id, action: p.hiddenAt ? "unhide" : "hide" }}>{p.hiddenAt ? "Reexibir" : "Ocultar"}</Act>}
@@ -145,6 +147,12 @@ export default async function ComunidadePage({ searchParams }: { searchParams: P
                     </li>
                   ))}
                 </ul>
+              )}
+
+              {p.replyCount > p.replies.length && (
+                <Link href={`${href(courseId)}${courseId ? "&" : "?"}publicacao=${p.id}`} className="block text-sm font-semibold text-brand hover:underline">
+                  Ver os {p.replyCount} comentários
+                </Link>
               )}
 
               {feed.enabled && !p.hiddenAt && (
