@@ -18,7 +18,8 @@ export async function sendMail(mail: Mail): Promise<void> {
       console.warn("[e-mail não enviado: SMTP indisponível]");
       if (process.env.DEMO_MODE !== "true") throw new Error("Serviço de e-mail não configurado.");
     } else {
-      console.info("[e-mail não enviado: SMTP indisponível]");
+      // Desenvolvimento: mostra o e-mail no terminal para o link de confirmação/convite poder ser usado.
+      console.info(`\n[e-mail não enviado: SMTP_HOST vazio]\nPara: ${mail.to}\nAssunto: ${mail.subject}\n${mail.text}\n`);
     }
     return;
   }
