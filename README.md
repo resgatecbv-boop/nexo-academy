@@ -146,6 +146,13 @@ Compra aprovada cria a conta (se preciso), matricula e envia o e-mail para criar
 cancelamento encerra só as matrículas que aquela venda liberou. Avisos repetidos não duplicam nada, e uma venda
 reembolsada não é reaberta por um aviso atrasado. As últimas vendas e falhas (ex.: limite de alunos do plano) aparecem no painel.
 
+## Oferta extra no carrinho (order bump)
+
+Na página do curso (painel), o card **Oferta extra no carrinho** escolhe outro curso à venda e um preço especial menor que
+o preço atual dele. Quem tem o curso no carrinho vê a oferta e adiciona com um clique; o pedido cobra o preço especial.
+Sem o curso principal (removido do carrinho) a oferta sai junto; se a escola desligar a oferta, o item volta ao preço normal.
+O pagamento pelo Mercado Pago aceita Pix, cartão em até 12x e boleto.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

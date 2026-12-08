@@ -81,7 +81,7 @@ function buyer(ctx: AuthContext) {
   return ctx.companyId;
 }
 
-export async function addToCart(ctx: AuthContext, input: { courseId?: string; comboId?: string; packageId?: string; groupId?: string }) {
+export async function addToCart(ctx: AuthContext, input: { courseId?: string; comboId?: string; packageId?: string; groupId?: string; bumpOf?: string }) {
   const companyId = buyer(ctx);
   if (input.courseId) {
     const c = await db.course.findFirst({ where: { ...sellableCourse(companyId), id: input.courseId } });
@@ -89,7 +89,14 @@ export async function addToCart(ctx: AuthContext, input: { courseId?: string; co
     if (coursePrice(c) <= 0) throw invalid("Este curso é gratuito: use o botão de inscrição.");
     if (c.closeAt && c.closeAt < now()) throw invalid("As matrículas deste curso estão encerradas.");
     if (await hasAccess(ctx.userId, c.id)) throw conflict("Você já tem acesso a este curso.");
-    await db.cartItem.upsert({ where: { userId_companyId_courseId: { userId: ctx.userId, companyId, courseId: c.id } }, create: { userId: ctx.userId, companyId, courseId: c.id }, update: {} });
+    let bumpOfCourseId: string | null = null;
+    if (input.bumpOf) {
+      // Oferta extra: só vale com o curso principal no carrinho e enquanto a oferta estiver configurada.
+      const parent = await db.cartItem.findFirst({ where: { userId: ctx.userId, companyId, courseId: input.bumpOf }, select: { course: { select: { bumpCourseId: true, bumpPriceCents: true } } } });
+      if (!parent?.course || parent.course.bumpCourseId !== c.id || parent.course.bumpPriceCents == null) throw invalid("Esta oferta não está mais disponível.");
+      bumpOfCourseId = input.bumpOf;
+    }
+    await db.cartItem.upsert({ where: { userId_companyId_courseId: { userId: ctx.userId, companyId, courseId: c.id } }, create: { userId: ctx.userId, companyId, courseId: c.id, bumpOfCourseId }, update: { bumpOfCourseId } });
   } else if (input.comboId) {
     const k = await db.combo.findFirst({ where: { id: input.comboId, companyId, status: "ACTIVE" } });
     if (!k) throw notFound("Combo indisponível.");
@@ -111,7 +118,11 @@ export async function addToCart(ctx: AuthContext, input: { courseId?: string; co
 }
 
 export async function removeFromCart(ctx: AuthContext, itemId: string) {
+  const item = await db.cartItem.findFirst({ where: { id: itemId, userId: ctx.userId }, select: { courseId: true, companyId: true } });
+  if (!item) return;
   await db.cartItem.deleteMany({ where: { id: itemId, userId: ctx.userId } });
+  // Sem o curso principal, a oferta extra dele sai junto (o preço especial dependia dele).
+  if (item.courseId) await db.cartItem.deleteMany({ where: { userId: ctx.userId, companyId: item.companyId, bumpOfCourseId: item.courseId } });
 }
 
 export async function cartCount(ctx: AuthContext) {
@@ -137,6 +148,7 @@ async function cartLines(ctx: AuthContext): Promise<Line[]> {
   const owned = await activeCourseIds(ctx.userId, allIds);
   const t = now();
   const none = { courseId: null, comboId: null, packageId: null, groupId: null };
+  const inCart = new Map(items.flatMap((i) => (i.course ? [[i.course.id, i.course] as const] : [])));
   return items.map((i): Line => {
     if (i.mentorshipPackage) {
       const p = i.mentorshipPackage;
@@ -157,8 +169,11 @@ async function cartLines(ctx: AuthContext): Promise<Line[]> {
     if (i.course) {
       const c = i.course;
       const ok = c.status === "PUBLISHED" && !c.isTemplate && c.companyId === companyId && (!c.publishAt || c.publishAt <= t);
+      const parent = i.bumpOfCourseId ? inCart.get(i.bumpOfCourseId) : undefined;
+      const bump = parent && parent.bumpCourseId === c.id && parent.bumpPriceCents != null && parent.bumpPriceCents > 0 && parent.bumpPriceCents < coursePrice(c) ? parent.bumpPriceCents : null;
       return {
-        ...none, kind: "course", cartItemId: i.id, courseId: c.id, title: c.title, slug: `/cursos/${c.slug}`, unitCents: coursePrice(c), listCents: c.priceCents, courseIds: [c.id],
+        ...none, kind: "course", cartItemId: i.id, courseId: c.id, title: bump ? `${c.title} (oferta especial)` : c.title, slug: `/cursos/${c.slug}`,
+        unitCents: bump ?? coursePrice(c), listCents: bump ? Math.max(c.priceCents, coursePrice(c)) : c.priceCents, courseIds: [c.id],
         problem: !ok ? "Curso indisponível" : c.closeAt && c.closeAt < t ? "Matrículas encerradas" : owned.has(c.id) ? "Você já tem acesso" : coursePrice(c) <= 0 ? "Curso gratuito" : null,
       };
     }
@@ -244,7 +259,53 @@ export async function cartView(ctx: AuthContext, couponCode?: string | null) {
     } catch (e) { couponError = (e as Error).message; }
   }
   const discount = coupon?.discount ?? 0;
-  return { lines, subtotal, discount, total: subtotal - discount, coupon, couponError };
+  return { lines, subtotal, discount, total: subtotal - discount, coupon, couponError, bumps: await bumpOffers(ctx, lines) };
+}
+
+/** Ofertas extras dos cursos do carrinho que a pessoa ainda não tem nem colocou no carrinho. */
+async function bumpOffers(ctx: AuthContext, lines: Line[]) {
+  const parentIds = lines.filter((l) => l.kind === "course" && !l.problem && l.courseId).map((l) => l.courseId!);
+  if (!parentIds.length) return [];
+  const parents = await db.course.findMany({ where: { id: { in: parentIds }, bumpCourseId: { not: null }, bumpPriceCents: { not: null } }, select: { id: true, bumpPriceCents: true, bumpCourse: true } });
+  const inCart = new Set(lines.flatMap((l) => l.courseIds));
+  const owned = await activeCourseIds(ctx.userId, parents.flatMap((p) => (p.bumpCourse ? [p.bumpCourse.id] : [])));
+  const t = now();
+  const seen = new Set<string>();
+  return parents.flatMap((p) => {
+    const b = p.bumpCourse;
+    if (!b || seen.has(b.id) || inCart.has(b.id) || owned.has(b.id)) return [];
+    const sellable = b.status === "PUBLISHED" && !b.isTemplate && b.companyId === ctx.companyId && (!b.publishAt || b.publishAt <= t) && !(b.closeAt && b.closeAt < t);
+    const list = coursePrice(b);
+    if (!sellable || !p.bumpPriceCents || p.bumpPriceCents >= list) return [];
+    seen.add(b.id);
+    return [{ parentCourseId: p.id, courseId: b.id, title: b.title, slug: `/cursos/${b.slug}`, priceCents: p.bumpPriceCents, listCents: list, summary: b.subtitle ?? null }];
+  });
+}
+
+const bumpSchema = z.object({
+  bumpCourseId: z.string().trim().optional().default(""),
+  bumpPrice: z.string().trim().optional().default(""),
+});
+
+/** Configura a oferta extra do curso (vazio desliga). O preço especial precisa ser menor que o preço atual do outro curso. */
+export async function setCourseBump(ctx: AuthContext, courseId: string, input: unknown) {
+  assertCan(ctx, "sales.manage");
+  const companyId = ctx.companyId!;
+  const course = await db.course.findFirst({ where: { id: courseId, companyId }, select: { id: true } });
+  if (!course) throw notFound("Curso não encontrado.");
+  const d = bumpSchema.parse(input);
+  if (!d.bumpCourseId) {
+    await db.course.update({ where: { id: course.id }, data: { bumpCourseId: null, bumpPriceCents: null } });
+  } else {
+    if (d.bumpCourseId === course.id) throw invalid("Escolha outro curso para a oferta.");
+    const b = await db.course.findFirst({ where: { ...sellableCourse(companyId), id: d.bumpCourseId } });
+    if (!b) throw invalid("O curso da oferta precisa estar publicado e à venda.");
+    const price = reais(d.bumpPrice);
+    if (!Number.isFinite(price) || price <= 0) throw new z.ZodError([{ code: "custom", path: ["bumpPrice"], message: "Informe o preço especial." }]);
+    if (price >= coursePrice(b)) throw new z.ZodError([{ code: "custom", path: ["bumpPrice"], message: `O preço especial deve ser menor que o preço atual (${(coursePrice(b) / 100).toFixed(2).replace(".", ",")}).` }]);
+    await db.course.update({ where: { id: course.id }, data: { bumpCourseId: b.id, bumpPriceCents: price } });
+  }
+  await audit({ action: "course.bump_updated", companyId, actorUserId: ctx.userId, entityType: "course", entityId: course.id, metadata: { bumpCourseId: d.bumpCourseId || null }, ip: ctx.ip, userAgent: ctx.userAgent });
 }
 
 // ============================================================ pedidos e checkout
