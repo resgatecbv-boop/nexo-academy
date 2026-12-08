@@ -33,6 +33,7 @@ export default async function MentorAgendaPage({ searchParams }: { searchParams:
     <>
       <PageHeader title="Minha mentoria" description={`Horários no fuso ${tz.replace("_", " ")}.`}
         actions={<><span className="self-center"><Badge tone={profile.status === "ACTIVE" ? "green" : "amber"}>{MENTOR_STATUS[profile.status]}</Badge></span><ButtonLink href={`/mentorias/${profile.id}`} variant="secondary">Ver como aluno</ButtonLink></>} />
+      <section className="mb-5 rounded-2xl bg-gradient-to-br from-zinc-950 to-orange-950 p-6 text-white"><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Estúdio do mentor</p><h2 className="mt-2 text-2xl font-bold">Sua agenda de atendimentos</h2><div className="mt-5 grid grid-cols-3 gap-3">{[{label:"Agendadas",value:agenda.upcoming.length},{label:"A registrar",value:agenda.toRecord.length},{label:"Histórico",value:agenda.past.length}].map(k=><div key={k.label} className="rounded-xl bg-white/10 p-3"><p className="text-xs text-zinc-300">{k.label}</p><p className="mt-1 text-2xl font-bold">{k.value}</p></div>)}</div></section>
       <MentorTabs active="/painel/mentoria" />
       {profile.status === "PENDING" && <div className="mb-4"><Alert>Seu perfil aguarda aprovação da administração. Enquanto isso, ele não aparece para os alunos.</Alert></div>}
       {profile.status === "INACTIVE" && <div className="mb-4"><Alert tone="error">Seu perfil de mentor está desativado. Fale com a administração.</Alert></div>}
