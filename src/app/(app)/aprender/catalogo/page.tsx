@@ -15,15 +15,15 @@ export const metadata = { title: "Catálogo de cursos" };
 type Course = Awaited<ReturnType<typeof catalog>>[number];
 function Cover({c}: {c: Course}) {
   const image = imageUrl("curso", c.id, c.coverKey, c.coverVersion);
-  return <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-orange-900 via-zinc-900 to-black">
-    {image ? <img src={image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading="lazy"/> : <div className="absolute inset-0 flex flex-col justify-center p-6"><span className="text-xs font-bold tracking-[.2em] text-orange-400">NEXO ACADEMY</span><span className="mt-2 text-2xl font-black text-white">{c.title}</span></div>}
+  return <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-orange-900 via-zinc-900 to-black">
+    {image ? <img src={image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" loading="lazy"/> : <div className="absolute inset-0 flex flex-col justify-end bg-[radial-gradient(ellipse_at_top_right,#c2410c,transparent_60%)] p-5 pb-10"><span className="text-xs font-bold tracking-[.2em] text-orange-400">NEXO ACADEMY</span><span className="mt-2 text-2xl font-black leading-tight text-white">{c.title}</span></div>}
     <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"/>
     <span className="absolute left-3 top-3 rounded-md bg-black/80 px-2 py-1 text-xs font-semibold text-white">{MODALITIES[c.modality]}</span>
   </div>;
 }
 function CourseCard({c}: {c: Course}) {
   const price=c.promoPriceCents ?? c.priceCents;
-  return <article className="group flex w-[min(82vw,320px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/10 bg-zinc-900 text-white transition-colors hover:border-orange-500/60">
+  return <article className="group flex w-[min(70vw,245px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/10 bg-[#191b20] text-white transition-colors hover:border-orange-500/60">
     <Cover c={c}/>
     <div className="flex flex-1 flex-col p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-orange-300">{LEVELS[c.level]}</p>
@@ -45,8 +45,8 @@ export default async function CatalogPage({searchParams}: {searchParams: Promise
   if (!can(ctx,"learning.self")) redirect("/sem-permissao");
   const rows=await catalog(ctx);
   const sp=await searchParams;
-  const q=(sp.q ?? "").trim().slice(0,150);
-  const category=sp.categoria ?? "";
+  const q=(typeof sp.q==="string" ? sp.q : "").trim().slice(0,150);
+  const category=typeof sp.categoria==="string" ? sp.categoria : "";
   const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
   const categories=[...new Set(rows.map(c=>c.category?.name ?? "Outros cursos"))];
   const filtered=rows.filter(c=>(!category || (c.category?.name ?? "Outros cursos")===category) && (!q || normalize([c.title,c.subtitle,c.owner.name,c.category?.name].join(" ")).includes(normalize(q))));
@@ -55,7 +55,8 @@ export default async function CatalogPage({searchParams}: {searchParams: Promise
   const campaigns=await getCampaigns(ctx.companyId!);
   const slides=campaigns.filter(c=>c.enabled && (!c.courseId || rows.some(r=>r.id===c.courseId))).map(c=>{const course=rows.find(r=>r.id===c.courseId);return {title:c.title,subtitle:c.subtitle,image:course?imageUrl("curso",course.id,course.coverKey,course.coverVersion):null,href:course?(course.enrolled?`/aprender/${course.id}`:`/cursos/${course.slug}`):"#vitrine",label:course?"Ver curso":"Explorar cursos"};});
   if(!slides.length)slides.push({title:"Sua próxima conquista começa aqui.",subtitle:"Explore cursos, treinamentos e mentorias. Evolua no seu ritmo.",image:featuredImage,href:"#vitrine",label:"Explorar cursos"});
-  return <div className="rounded-2xl bg-zinc-950 p-4 text-white sm:p-6">
+  return <div className="min-h-screen bg-[#101114] p-3 text-white sm:p-6">
+    <nav aria-label="Área de membros" className="mb-5 flex flex-wrap items-center gap-5 border-b border-white/10 pb-4 text-sm font-semibold"><span className="font-black tracking-widest text-orange-400">NEXO ACADEMY</span><Link href="/aprender/catalogo" className="text-white">Explorar</Link><Link href="/aprender" className="text-zinc-400 hover:text-white">Minha biblioteca</Link><Link href="/mentorias" className="text-zinc-400 hover:text-white">Mentorias</Link><Link href="/certificados" className="text-zinc-400 hover:text-white">Certificados</Link></nav>
     <CampaignCarousel slides={slides}/>
     <section id="vitrine" className="mt-8 scroll-mt-20">
       <form className="flex flex-wrap items-end gap-3" method="get">
@@ -66,7 +67,7 @@ export default async function CatalogPage({searchParams}: {searchParams: Promise
       </form>
       <p className="mt-4 text-xs text-zinc-400">{filtered.length} curso(s) disponível(is)</p>
       {filtered.length===0 && <p className="mt-6 rounded-xl border border-dashed border-zinc-700 p-8 text-center text-zinc-300">Nenhum curso encontrado.</p>}
-      {categories.map(name=>{const list=filtered.filter(c=>(c.category?.name ?? "Outros cursos")===name);return list.length>0 && <section key={name} className="mt-8"><h2 className="mb-4 text-xl font-bold">{name}</h2><div tabIndex={0} aria-label={`Cursos de ${name}`} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">{list.map(c=><CourseCard key={c.id} c={c}/>)}</div></section>})}
+      {categories.map(name=>{const list=filtered.filter(c=>(c.category?.name ?? "Outros cursos")===name);return list.length>0 && <section key={name} className="mt-8"><h2 className="mb-4 text-2xl font-black tracking-tight">{name}</h2><div tabIndex={0} aria-label={`Cursos de ${name}`} className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-5">{list.map(c=><CourseCard key={c.id} c={c}/>)}</div></section>})}
     </section>
   </div>;
 }
