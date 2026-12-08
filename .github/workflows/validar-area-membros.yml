@@ -27,9 +27,18 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Gerar lockfile da migração
+        run: npm install --package-lock-only --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prisma7-lockfile
+          path: package-lock.json
       - run: npm ci
       - run: npx prisma generate
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: docker build --target app -t nexo-app:ci .
+      - run: docker build -f Dockerfile.demo -t nexo-demo:ci .
+      - run: docker build --target worker -t nexo-worker:ci .
       - run: npm audit --omit=dev --audit-level=high

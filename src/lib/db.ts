@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
 /**
  * Credenciais guardadas no banco ficam fora de toda consulta por padrão, para nunca irem parar
@@ -10,7 +11,11 @@ const options = {
 } as const;
 
 function create() {
-  return new PrismaClient({ ...options, log: [...options.log] });
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    ...options,
+    log: [...options.log],
+  });
 }
 
 const globalForPrisma = globalThis as unknown as { prisma?: ReturnType<typeof create> };
