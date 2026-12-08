@@ -4,7 +4,7 @@ import { requireAuth } from "@/lib/auth/current";
 import { can } from "@/lib/rbac/context";
 import { certificateState, listCertificates } from "@/server/certificates";
 import { formatDate } from "@/lib/format";
-import { Badge, ButtonLink, EmptyState, Input, PageHeader, Table, Td, Th } from "@/components/ui";
+import { Badge, ButtonLink, Card, EmptyState, Input, PageHeader, Table, Td, Th } from "@/components/ui";
 import { RevokeForm } from "./revoke";
 
 export const metadata = { title: "Certificados" };
@@ -18,6 +18,7 @@ export default async function CertificatesAdmin({ searchParams }: { searchParams
   return (
     <>
       <PageHeader title="Certificados" description="Emitidos automaticamente quando o aluno cumpre todos os requisitos do curso." actions={<ButtonLink variant="secondary" href="/painel/certificados/configuracoes">Modelo do certificado</ButtonLink>} />
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{[{label:"Resultados",value:rows.length},{label:"Válidos",value:rows.filter(c=>certificateState(c)==="VALID").length},{label:"Vencidos",value:rows.filter(c=>certificateState(c)==="EXPIRED").length},{label:"Revogados",value:rows.filter(c=>certificateState(c)==="REVOKED").length}].map(k=><Card key={k.label}><p className="text-xs text-muted">{k.label}</p><p className="mt-2 text-3xl font-bold">{k.value}</p></Card>)}</div>
       <nav className="mb-3 flex flex-wrap gap-2">
         {FILTERS.map(([k, l]) => <Link key={k} href={`/painel/certificados${k ? `?f=${k}` : ""}`} className={`rounded-full border px-3 py-1 text-sm ${(sp.f ?? "") === k ? "border-brand bg-brand-soft text-brand-strong" : "border-line hover:bg-surface-2"}`}>{l}</Link>)}
       </nav>

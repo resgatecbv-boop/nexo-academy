@@ -11,7 +11,7 @@ import { OrderStatusBadge } from "@/components/order-status";
 export const metadata = { title: "Vendas" };
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return <Card className="min-w-0"><p className="text-sm text-muted">{label}</p><p className="mt-2 text-2xl font-bold tracking-tight">{value}</p>{hint && <p className="mt-1 text-xs text-muted">{hint}</p>}</Card>;
+  return <Card className="min-w-0 border-t-2 border-t-brand"><p className="text-sm text-muted">{label}</p><p className="mt-2 text-2xl font-bold tracking-tight">{value}</p>{hint && <p className="mt-1 text-xs text-muted">{hint}</p>}</Card>;
 }
 
 export default async function SalesPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; p?: string }> }) {
@@ -23,7 +23,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
   const qs = (p: number) => `/painel/vendas?${new URLSearchParams({ ...(sp.status ? { status: sp.status } : {}), ...(sp.q ? { q: sp.q } : {}), p: String(p) })}`;
   return (
     <>
-      <PageHeader title="Vendas" description={list.full ? "Pedidos e pagamentos da empresa. Valores vêm dos pedidos registrados." : "Pedidos que incluem cursos sob sua responsabilidade."} />
+      <PageHeader title="Central financeira · Vendas" description={list.full ? "Pedidos e pagamentos da empresa. Valores vêm dos pedidos registrados." : "Pedidos que incluem cursos sob sua responsabilidade."} />
       {list.full && (
         <div className="mb-4">
           {!provider ? <Alert tone="error">Nenhum provedor de pagamento configurado: o checkout está desativado. Veja PAYMENT_PROVIDER no arquivo .env.</Alert>
