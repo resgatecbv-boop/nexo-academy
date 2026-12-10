@@ -153,6 +153,15 @@ o preço atual dele. Quem tem o curso no carrinho vê a oferta e adiciona com um
 Sem o curso principal (removido do carrinho) a oferta sai junto; se a escola desligar a oferta, o item volta ao preço normal.
 O pagamento pelo Mercado Pago aceita Pix, cartão em até 12x e boleto.
 
+## Assinaturas e clube
+
+Em **Comercial › Assinaturas e clube**, crie planos mensais, trimestrais ou anuais com cursos escolhidos ou com o catálogo
+inteiro (clube, que inclui os cursos publicados depois). A vitrine fica em `/assinaturas` e o aluno acompanha em
+`/assinaturas/minhas`. A cobrança é recorrente pelo Mercado Pago (preapproval sem plano, cartão): cada cobrança aprovada
+estende o acesso por mais um período (+3 dias de tolerância); cancelar mantém o acesso até o fim do período pago.
+No painel do Mercado Pago, em Webhooks, marque também os eventos **Planos e assinaturas** (`subscription_preapproval` e
+`subscription_authorized_payment`) na mesma URL de notificação dos pagamentos.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

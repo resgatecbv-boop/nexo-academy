@@ -1,3 +1,4 @@
+import { syncCompanyClubs } from "@/server/subscriptions";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
@@ -187,6 +188,8 @@ export async function setCourseStatus(ctx: AuthContext, id: string, status: "DRA
     await tx.course.update({ where: { id }, data: { status } });
     await audit({ action: `course.${status.toLowerCase()}`, companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
+  // Curso novo no catálogo entra para quem assina o clube (plano com todos os cursos).
+  if (status === "PUBLISHED" && !course.isTemplate) await syncCompanyClubs(course.companyId);
 }
 
 /** Duplica o curso com módulos, aulas e conteúdos (arquivos são reaproveitados, não copiados). */

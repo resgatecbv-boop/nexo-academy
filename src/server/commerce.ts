@@ -1,3 +1,4 @@
+import { applySubscriptionCharge, applySubscriptionState } from "@/server/subscriptions";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -541,8 +542,14 @@ export async function handleWebhook(providerName: string, req: { url: string; he
     return { status: 200, message: "Ignorado." };
   }
   try {
-    const payment = parsed.payment ?? (await provider.fetchPayment(parsed.paymentId!));
-    await applyPayment(providerName, payment);
+    if (parsed.subscription || parsed.subscriptionRef) {
+      await applySubscriptionState(providerName, parsed.subscription ?? (await provider.fetchSubscription(parsed.subscriptionRef!)));
+    } else if (parsed.subscriptionCharge || parsed.subscriptionChargeId) {
+      await applySubscriptionCharge(providerName, parsed.subscriptionCharge ?? (await provider.fetchSubscriptionCharge(parsed.subscriptionChargeId!)));
+    } else {
+      const payment = parsed.payment ?? (await provider.fetchPayment(parsed.paymentId!));
+      await applyPayment(providerName, payment);
+    }
     await db.webhookEvent.update({ where: { id: ev.id }, data: { processedAt: now(), error: null } });
     return { status: 200, message: "Processado." };
   } catch (e) {

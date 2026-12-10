@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { safeEqual } from "@/lib/crypto";
-import type { CheckoutInput, PaymentProvider, PaymentStatusCode, ProviderPayment, WebhookParse } from "./types";
+import type { CheckoutInput, PaymentProvider, PaymentStatusCode, ProviderPayment, ProviderSubscription, ProviderSubscriptionCharge, SubscriptionInput, WebhookParse } from "./types";
 
 const API = "https://api.mercadopago.com";
 
@@ -89,12 +89,54 @@ export class MercadoPagoProvider implements PaymentProvider {
     const ts = Number(parts.ts);
     const ms = ts > 1e12 ? ts : ts * 1000;
     if (Number.isFinite(ms) && Math.abs(Date.now() - ms) > 24 * 3600_000) return { ok: false, reason: "Notificação antiga demais." };
+    const key = `${type}:${dataId}:${requestId || parts.ts}`;
+    if (dataId && type === "subscription_preapproval") return { ok: true, eventKey: key, subscriptionRef: dataId };
+    if (dataId && type === "subscription_authorized_payment") return { ok: true, eventKey: key, subscriptionChargeId: dataId };
     if (type !== "payment" || !dataId) return { ok: true, eventKey: `${type}:${dataId}:${requestId}`, ignore: true };
     return { ok: true, eventKey: `payment:${dataId}:${requestId || parts.ts}`, paymentId: dataId };
   }
 
   async refund(paymentId: string, idempotencyKey: string) {
     await this.call(`/v1/payments/${paymentId}/refunds`, { method: "POST", body: "{}", idem: idempotencyKey });
+  }
+
+  /** Assinatura sem plano associado (preapproval "pending"): o assinante escolhe o meio de pagamento no init_point. */
+  async createSubscription(i: SubscriptionInput) {
+    const body = {
+      reason: i.reason.slice(0, 250),
+      external_reference: i.subscriptionId,
+      payer_email: i.payerEmail,
+      auto_recurring: { frequency: i.months, frequency_type: "months", transaction_amount: i.amountCents / 100, currency_id: "BRL" },
+      back_url: i.backUrl,
+      status: "pending",
+    };
+    const r = await this.call<{ id: string; init_point?: string; sandbox_init_point?: string }>("/preapproval", { method: "POST", body: JSON.stringify(body), idem: `sub-${i.subscriptionId}` });
+    const url = (this.testMode ? r.sandbox_init_point ?? r.init_point : r.init_point) ?? "";
+    if (!r.id || !url) throw new Error("Mercado Pago não retornou o link da assinatura.");
+    return { ref: r.id, url };
+  }
+
+  async fetchSubscription(ref: string): Promise<ProviderSubscription> {
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(ref)) throw new Error("Identificador de assinatura inválido.");
+    const p = await this.call<{ id: string; status: string; external_reference?: string }>(`/preapproval/${ref}`);
+    const status = p.status === "authorized" ? "ACTIVE" : p.status === "paused" ? "PAUSED" : p.status === "cancelled" ? "CANCELLED" : "PENDING";
+    return { ref: p.id, subscriptionId: p.external_reference ?? null, status };
+  }
+
+  async fetchSubscriptionCharge(chargeId: string): Promise<ProviderSubscriptionCharge> {
+    if (!/^\d{1,30}$/.test(chargeId)) throw new Error("Identificador de cobrança inválido.");
+    const c = await this.call<{ id: number; preapproval_id: string; transaction_amount: number; debit_date?: string; date_created?: string; payment?: { id?: number; status?: string } }>(`/authorized_payments/${chargeId}`);
+    return {
+      chargeId: String(c.id), subscriptionRef: c.preapproval_id,
+      approved: c.payment?.status === "approved",
+      amountCents: Math.round(c.transaction_amount * 100),
+      chargedAt: new Date(c.debit_date ?? c.date_created ?? Date.now()),
+    };
+  }
+
+  async cancelSubscription(ref: string) {
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(ref)) throw new Error("Identificador de assinatura inválido.");
+    await this.call(`/preapproval/${ref}`, { method: "PUT", body: JSON.stringify({ status: "cancelled" }) });
   }
 }
 

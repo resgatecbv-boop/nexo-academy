@@ -101,6 +101,8 @@ model Company {
   domains              CompanyDomain[]
   communityPosts       CommunityPost[]
   externalIntegrations ExternalIntegration[]
+  subscriptionPlans    SubscriptionPlan[]
+  subscriptions        Subscription[]
   externalSales        ExternalSale[]
 }
 
@@ -162,6 +164,7 @@ model User {
   ownedCourses    Course[]              @relation("CourseOwner")
   instructing     CourseInstructor[]
   uploadedAssets  MediaAsset[]
+  subscriptions   Subscription[]
   externalSales   ExternalSale[]
   enrollments     Enrollment[]
   cartItems       CartItem[]
@@ -375,6 +378,7 @@ enum EnrollmentSource {
   PURCHASE
   CORPORATE
   EXTERNAL
+  SUBSCRIPTION
 }
 
 enum ProgressStatus {
@@ -440,26 +444,27 @@ model Course {
   updatedAt                 DateTime       @updatedAt
 
   /// Oferta extra no carrinho (order bump): outro curso por um preço especial para quem compra este.
-  bumpCourseId     String?
-  bumpCourse       Course?              @relation("CourseBump", fields: [bumpCourseId], references: [id], onDelete: SetNull)
-  bumpOf           Course[]             @relation("CourseBump")
-  bumpPriceCents   Int?
-  bumpCartItems    CartItem[]           @relation("CartBump")
-  externalProducts ExternalProductMap[]
-  instructors      CourseInstructor[]
-  communityPosts   CommunityPost[]
-  modules          Module[]
-  lessons          Lesson[]
-  enrollments      Enrollment[]
-  comboItems       ComboCourse[]
-  cartItems        CartItem[]
-  orderItems       OrderItem[]
-  questions        Question[]
-  exams            Exam[]
-  certificates     Certificate[]
-  knowledge        KnowledgeChunk[]
-  aiConversations  AiConversation[]
-  kbIndexedAt      DateTime? // última indexação da base de conhecimento
+  bumpCourseId      String?
+  bumpCourse        Course?                  @relation("CourseBump", fields: [bumpCourseId], references: [id], onDelete: SetNull)
+  bumpOf            Course[]                 @relation("CourseBump")
+  bumpPriceCents    Int?
+  bumpCartItems     CartItem[]               @relation("CartBump")
+  subscriptionPlans SubscriptionPlanCourse[]
+  externalProducts  ExternalProductMap[]
+  instructors       CourseInstructor[]
+  communityPosts    CommunityPost[]
+  modules           Module[]
+  lessons           Lesson[]
+  enrollments       Enrollment[]
+  comboItems        ComboCourse[]
+  cartItems         CartItem[]
+  orderItems        OrderItem[]
+  questions         Question[]
+  exams             Exam[]
+  certificates      Certificate[]
+  knowledge         KnowledgeChunk[]
+  aiConversations   AiConversation[]
+  kbIndexedAt       DateTime? // última indexação da base de conhecimento
 
   // Marketplace (Etapa 7)
   sellerId    String? // parceiro vendedor/produtor dono comercial do curso (nulo = produto da própria escola)
@@ -609,6 +614,8 @@ model Enrollment {
   flaggedEvents   Int              @default(0) // inconsistências de progresso detectadas
   orderId         String?
   order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  subscriptionId  String?
+  subscription    Subscription?    @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
   licenseId       String? // licença corporativa consumida nesta matrícula
   license         OrgLicense?      @relation(fields: [licenseId], references: [id], onDelete: SetNull)
 
@@ -1989,4 +1996,87 @@ model ExternalSale {
 
   @@unique([companyId, provider, transactionId, externalProductId])
   @@index([companyId, createdAt])
+}
+
+// ============================================================ Assinaturas e clube (cobrança recorrente)
+
+enum SubscriptionInterval {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+/// Plano de assinatura: cursos escolhidos ou o catálogo inteiro (clube).
+model SubscriptionPlan {
+  id            String                   @id @default(cuid())
+  companyId     String
+  company       Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  priceCents    Int
+  interval      SubscriptionInterval     @default(MONTHLY)
+  allCourses    Boolean                  @default(false)
+  active        Boolean                  @default(true)
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+  courses       SubscriptionPlanCourse[]
+  subscriptions Subscription[]
+
+  @@index([companyId, active])
+}
+
+model SubscriptionPlanCourse {
+  planId   String
+  plan     SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@id([planId, courseId])
+}
+
+/// Assinatura de uma pessoa. O acesso vale até `currentPeriodEnd` (+ tolerância) e é renovado a cada cobrança aprovada.
+model Subscription {
+  id               String               @id @default(cuid())
+  companyId        String
+  company          Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  planId           String
+  plan             SubscriptionPlan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status           SubscriptionStatus   @default(PENDING)
+  provider         String
+  providerRef      String?
+  testMode         Boolean              @default(false)
+  checkoutUrl      String?
+  priceCents       Int
+  interval         SubscriptionInterval
+  currentPeriodEnd DateTime?
+  cancelledAt      DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  charges          SubscriptionCharge[]
+  enrollments      Enrollment[]
+
+  @@unique([provider, providerRef])
+  @@index([companyId, status])
+  @@index([userId])
+}
+
+model SubscriptionCharge {
+  id               String       @id @default(cuid())
+  subscriptionId   String
+  subscription     Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  providerChargeId String
+  amountCents      Int
+  approved         Boolean
+  chargedAt        DateTime     @default(now())
+
+  @@unique([subscriptionId, providerChargeId])
 }
