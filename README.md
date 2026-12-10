@@ -137,6 +137,15 @@ compra (`AW-…/rótulo`). Eventos: `PageView` em cada página e `Purchase` /
 `purchase` / `conversion` com valor e ID do pedido quando o pagamento real é confirmado (uma vez por pedido, nunca em
 pedidos de teste), enviados só aos IDs da empresa do pedido. A área do aluno não tem pixels.
 
+## Hotmart, Kiwify e Eduzz
+
+Em **Comercial › Hotmart, Kiwify e Eduzz**, cole o token/chave secreta da plataforma, copie a URL de webhook gerada
+(`/api/integracoes/<plataforma>/<chave>`) para a plataforma e vincule o ID de cada produto aos cursos que ele libera.
+Origem conferida por `X-HOTMART-HOTTOK` (Hotmart), HMAC-SHA1 em `?signature=` (Kiwify) e HMAC-SHA256 em `x-signature` (Eduzz).
+Compra aprovada cria a conta (se preciso), matricula e envia o e-mail para criar a senha; reembolso, chargeback ou
+cancelamento encerra só as matrículas que aquela venda liberou. Avisos repetidos não duplicam nada, e uma venda
+reembolsada não é reaberta por um aviso atrasado. As últimas vendas e falhas (ex.: limite de alunos do plano) aparecem no painel.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

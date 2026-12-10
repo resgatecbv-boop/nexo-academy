@@ -7,7 +7,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
  */
 const options = {
   log: process.env.NODE_ENV === "development" ? (["warn", "error"] as const) : (["error"] as const),
-  omit: { company: { videoDrmSecret: true } },
+  omit: { company: { videoDrmSecret: true }, externalIntegration: { secret: true } },
 } as const;
 
 function create() {

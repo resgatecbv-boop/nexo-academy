@@ -70,36 +70,38 @@ model Company {
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
-  branding            Branding?
-  memberships         Membership[]
-  roles               Role[]
-  auditLogs           AuditLog[]
-  categories          Category[]
-  courses             Course[]
-  assets              MediaAsset[]
-  enrollments         Enrollment[]
-  combos              Combo[]
-  questions           Question[]
-  certificates        Certificate[]
-  certificateSettings CertificateSettings?
-  aiSettings          AiSettings?
-  aiConversations     AiConversation[]
-  aiDrafts            AiDraft[]
-  aiUsage             AiUsage[]
-  knowledgeChunks     KnowledgeChunk[]
-  mentorProfiles      MentorProfile[]
-  coupons             Coupon[]
-  carts               CartItem[]
-  orders              Order[]
-  partners            Partner[]
-  marketplaceSettings MarketplaceSettings?
-  commissions         Commission[]
-  payouts             Payout[]
-  clientOrgs          ClientOrg[]
-  subscription        CompanySubscription?
-  saasInvoices        SaasInvoice[]
-  domains             CompanyDomain[]
-  communityPosts      CommunityPost[]
+  branding             Branding?
+  memberships          Membership[]
+  roles                Role[]
+  auditLogs            AuditLog[]
+  categories           Category[]
+  courses              Course[]
+  assets               MediaAsset[]
+  enrollments          Enrollment[]
+  combos               Combo[]
+  questions            Question[]
+  certificates         Certificate[]
+  certificateSettings  CertificateSettings?
+  aiSettings           AiSettings?
+  aiConversations      AiConversation[]
+  aiDrafts             AiDraft[]
+  aiUsage              AiUsage[]
+  knowledgeChunks      KnowledgeChunk[]
+  mentorProfiles       MentorProfile[]
+  coupons              Coupon[]
+  carts                CartItem[]
+  orders               Order[]
+  partners             Partner[]
+  marketplaceSettings  MarketplaceSettings?
+  commissions          Commission[]
+  payouts              Payout[]
+  clientOrgs           ClientOrg[]
+  subscription         CompanySubscription?
+  saasInvoices         SaasInvoice[]
+  domains              CompanyDomain[]
+  communityPosts       CommunityPost[]
+  externalIntegrations ExternalIntegration[]
+  externalSales        ExternalSale[]
 }
 
 model Branding {
@@ -160,6 +162,7 @@ model User {
   ownedCourses    Course[]              @relation("CourseOwner")
   instructing     CourseInstructor[]
   uploadedAssets  MediaAsset[]
+  externalSales   ExternalSale[]
   enrollments     Enrollment[]
   cartItems       CartItem[]
   orders          Order[]
@@ -371,6 +374,7 @@ enum EnrollmentSource {
   SELF
   PURCHASE
   CORPORATE
+  EXTERNAL
 }
 
 enum ProgressStatus {
@@ -435,20 +439,21 @@ model Course {
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
 
-  instructors     CourseInstructor[]
-  communityPosts  CommunityPost[]
-  modules         Module[]
-  lessons         Lesson[]
-  enrollments     Enrollment[]
-  comboItems      ComboCourse[]
-  cartItems       CartItem[]
-  orderItems      OrderItem[]
-  questions       Question[]
-  exams           Exam[]
-  certificates    Certificate[]
-  knowledge       KnowledgeChunk[]
-  aiConversations AiConversation[]
-  kbIndexedAt     DateTime? // última indexação da base de conhecimento
+  externalProducts ExternalProductMap[]
+  instructors      CourseInstructor[]
+  communityPosts   CommunityPost[]
+  modules          Module[]
+  lessons          Lesson[]
+  enrollments      Enrollment[]
+  comboItems       ComboCourse[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  questions        Question[]
+  exams            Exam[]
+  certificates     Certificate[]
+  knowledge        KnowledgeChunk[]
+  aiConversations  AiConversation[]
+  kbIndexedAt      DateTime? // última indexação da base de conhecimento
 
   // Marketplace (Etapa 7)
   sellerId    String? // parceiro vendedor/produtor dono comercial do curso (nulo = produto da própria escola)
@@ -1909,4 +1914,70 @@ model CommunityLike {
 
   @@id([postId, userId])
   @@index([userId])
+}
+
+// ============================================================ Vendas em plataformas externas (Hotmart, Kiwify, Eduzz)
+
+enum ExternalProvider {
+  HOTMART
+  KIWIFY
+  EDUZZ
+}
+
+enum ExternalSaleStatus {
+  APPROVED
+  REVOKED
+  FAILED
+}
+
+/// Uma conexão por plataforma e empresa. A URL do webhook leva `webhookKey`; o `secret` (cifrado) confere a origem.
+model ExternalIntegration {
+  id         String               @id @default(cuid())
+  companyId  String
+  company    Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  provider   ExternalProvider
+  webhookKey String               @unique
+  secret     String
+  active     Boolean              @default(true)
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  products   ExternalProductMap[]
+
+  @@unique([companyId, provider])
+}
+
+/// Produto da plataforma externa → curso liberado aqui.
+model ExternalProductMap {
+  id                String              @id @default(cuid())
+  integrationId     String
+  integration       ExternalIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  externalProductId String
+  courseId          String
+  course            Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt         DateTime            @default(now())
+
+  @@unique([integrationId, externalProductId, courseId])
+}
+
+/// Venda recebida de uma plataforma externa (idempotente por transação e produto).
+model ExternalSale {
+  id                String             @id @default(cuid())
+  companyId         String
+  company           Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  provider          ExternalProvider
+  transactionId     String
+  externalProductId String
+  email             String
+  name              String?
+  userId            String?
+  user              User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status            ExternalSaleStatus
+  courseIds         String[]           @default([])
+  error             String?
+  lastEvent         String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@unique([companyId, provider, transactionId, externalProductId])
+  @@index([companyId, createdAt])
 }
