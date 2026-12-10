@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Prisma, SubscriptionInterval } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { notify } from "@/server/notifications";
 import { AppError, conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { can, assertCan, type AuthContext } from "@/lib/rbac/context";
 import { getPaymentProvider, providerByName, PaymentConfigError, type ProviderSubscription, type ProviderSubscriptionCharge } from "@/lib/payments";
@@ -212,6 +213,9 @@ export async function applySubscriptionCharge(providerName: string, c: ProviderS
     const status = cur.status === "CANCELLED" ? "CANCELLED" : "ACTIVE";
     await tx.subscription.update({ where: { id: cur.id }, data: { currentPeriodEnd: periodEnd, status } });
     await syncAccess(tx, cur.id);
+    await notify(tx, cur.companyId, [cur.userId], cur.status === "ACTIVE"
+      ? { kind: "subscription", title: "Assinatura renovada", body: `Pagamento confirmado. Seu acesso vale até ${periodEnd.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`, url: "/assinaturas/minhas" }
+      : { kind: "subscription", title: "Assinatura ativa", body: "Pagamento confirmado. Os cursos do seu plano já estão liberados.", url: "/aprender" });
     await audit({ action: "subscription.charged", companyId: cur.companyId, actorUserId: cur.userId, entityType: "subscription", entityId: cur.id, metadata: { amount: c.amountCents, until: periodEnd.toISOString() } }, tx);
     return { status, periodEnd };
   });

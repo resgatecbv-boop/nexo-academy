@@ -104,6 +104,9 @@ model Company {
   subscriptionPlans    SubscriptionPlan[]
   subscriptions        Subscription[]
   externalSales        ExternalSale[]
+  notifications        Notification[]
+  pushDevices          PushDevice[]
+  broadcasts           NotificationBroadcast[]
 }
 
 model Branding {
@@ -160,8 +163,8 @@ model User {
   sessions        Session[]
   tokens          VerificationToken[]
   consents        Consent[]
-  auditLogs       AuditLog[]            @relation("AuditActor")
-  ownedCourses    Course[]              @relation("CourseOwner")
+  auditLogs       AuditLog[]              @relation("AuditActor")
+  ownedCourses    Course[]                @relation("CourseOwner")
   instructing     CourseInstructor[]
   uploadedAssets  MediaAsset[]
   subscriptions   Subscription[]
@@ -171,14 +174,14 @@ model User {
   orders          Order[]
   examAttempts    ExamAttempt[]
   certificates    Certificate[]
-  practicalsGiven PracticalAssessment[] @relation("PracticalEvaluator")
+  practicalsGiven PracticalAssessment[]   @relation("PracticalEvaluator")
   aiConversations AiConversation[]
   aiDrafts        AiDraft[]
   aiUsage         AiUsage[]
   mentorProfiles  MentorProfile[]
   mentorCredits   MentorshipCredit[]
-  mentorBookings  MentorshipBooking[]   @relation("BookingStudent")
-  mentorGoals     MentorshipGoal[]      @relation("GoalStudent")
+  mentorBookings  MentorshipBooking[]     @relation("BookingStudent")
+  mentorGoals     MentorshipGoal[]        @relation("GoalStudent")
   groupMembers    GroupMember[]
   groupPosts      GroupPost[]
   communityPosts  CommunityPost[]
@@ -186,6 +189,9 @@ model User {
   partners        Partner[]
   employments     Employee[]
   orgManagerships OrgManager[]
+  notifications   Notification[]
+  pushDevices     PushDevice[]
+  broadcastsSent  NotificationBroadcast[]
 
   @@index([status])
   @@index([createdAt])
@@ -2079,4 +2085,68 @@ model SubscriptionCharge {
   chargedAt        DateTime     @default(now())
 
   @@unique([subscriptionId, providerChargeId])
+}
+
+// ───────────────────────────────────────────── avisos (sininho e celular)
+
+/**
+ * Aviso para uma pessoa: aparece no sininho e, se ela ativou, chega no celular/computador.
+ */
+model Notification {
+  id          String                 @id @default(cuid())
+  companyId   String
+  company     Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  broadcastId String?
+  broadcast   NotificationBroadcast? @relation(fields: [broadcastId], references: [id], onDelete: SetNull)
+  kind        String                 @default("info")
+  title       String
+  body        String
+  url         String?
+  readAt      DateTime?
+  pushedAt    DateTime?
+  createdAt   DateTime               @default(now())
+
+  @@index([userId, companyId, createdAt])
+  @@index([pushedAt, createdAt])
+}
+
+/**
+ * Aparelho que aceitou receber avisos (Web Push). Um por navegador.
+ */
+model PushDevice {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+
+  @@index([userId, companyId])
+}
+
+/**
+ * Aviso enviado pela escola para um grupo de alunos.
+ */
+model NotificationBroadcast {
+  id            String         @id @default(cuid())
+  companyId     String
+  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  authorId      String
+  author        User           @relation(fields: [authorId], references: [id])
+  courseId      String?
+  title         String
+  body          String
+  url           String?
+  recipients    Int            @default(0)
+  createdAt     DateTime       @default(now())
+  notifications Notification[]
+
+  @@index([companyId, createdAt])
 }

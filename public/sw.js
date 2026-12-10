@@ -4,7 +4,7 @@
  * - Páginas, dados de alunos, arquivos dos cursos e APIs NUNCA são guardados: dependem de login e permissão.
  * - Sem rede, a navegação mostra /offline.
  */
-const VERSION = "nexo-v1";
+const VERSION = "nexo-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline";
 const PRECACHE = [OFFLINE_URL, "/brand/nexo-icon-192.png", "/brand/nexo-icon-512.png", "/brand/nexo-logo.webp"];
@@ -44,3 +44,33 @@ self.addEventListener("fetch", (event) => {
   }
   // Demais requisições (API, arquivos de curso, imagens privadas): rede, sem cache.
 });
+
+// Notificações (Web Push): o servidor manda título, texto e a página a abrir.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
+  const title = data.title || "Novo aviso";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || "",
+    icon: "/brand/nexo-icon-192.png",
+    badge: "/brand/nexo-icon-192.png",
+    tag: data.tag,
+    data: { url: typeof data.url === "string" && data.url.startsWith("/") && !data.url.startsWith("//") ? data.url : "/avisos" },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data && event.notification.data.url || "/avisos", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((wins) => {
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin && "focus" in w) { w.focus(); return w.navigate ? w.navigate(target) : undefined; }
+      }
+      return self.clients.openWindow(target);
+    }),
+  );
+});
+
+// O navegador trocou a inscrição: a página pede de novo ao abrir a tela de avisos.
+self.addEventListener("pushsubscriptionchange", () => undefined);

@@ -162,6 +162,16 @@ estende o acesso por mais um período (+3 dias de tolerância); cancelar mantém
 No painel do Mercado Pago, em Webhooks, marque também os eventos **Planos e assinaturas** (`subscription_preapproval` e
 `subscription_authorized_payment`) na mesma URL de notificação dos pagamentos.
 
+## Avisos e notificações no celular
+
+O aplicativo (instalável pelo navegador, sem loja) tem um sininho com os avisos de cada pessoa: compra aprovada, curso
+liberado, assinatura ativa ou renovada, certificado emitido e comunicados da escola. Em **Educacional › Enviar avisos**,
+quem tem a permissão "Enviar avisos aos alunos" manda um comunicado para a escola toda ou para os alunos de um curso.
+Quem ativar em **Avisos › Ativar notificações** recebe também no celular ou no computador (Web Push; no iPhone, a partir
+do iOS 16.4 e depois de instalar o aplicativo na Tela de Início). O envio para os aparelhos é feito pelo worker. Para
+ligar, gere as chaves uma vez com `npm run push:chaves` e coloque `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e
+`VAPID_SUBJECT` no `.env.producao`. Sem as chaves, os avisos continuam aparecendo no sininho.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).

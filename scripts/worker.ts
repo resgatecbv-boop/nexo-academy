@@ -13,6 +13,7 @@ import { sendGroupReminders } from "../src/server/mentorship/groups";
 import { releaseCommissions } from "../src/server/marketplace/ledger";
 import { sendComplianceAlerts } from "../src/server/corporate/compliance";
 import { billingCycle } from "../src/server/saas/plans";
+import { deliverPush } from "../src/server/notifications";
 
 let lastExpire = 0;
 let lastCertCheck = 0;
@@ -48,6 +49,8 @@ async function loop() {
         if (r) console.log(`[worker] ${r} comissão(ões) liberada(s) para repasse.`);
         lastReminders = Date.now();
       }
+      const p = await deliverPush();
+      if (p) console.log(`[worker] ${p} notificação(ões) enviada(s) aos aparelhos.`);
       const n = await processPendingAssets(3);
       if (n === 0) await new Promise((r) => setTimeout(r, 5000));
     } catch (e) {
@@ -56,5 +59,5 @@ async function loop() {
     }
   }
 }
-console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias e matriz corporativa e faturas SaaS).");
+console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias, matriz corporativa, faturas SaaS e notificações).");
 void loop();

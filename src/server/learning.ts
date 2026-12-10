@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Enrollment, Lesson, LessonItem, MediaAsset, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { notify } from "@/server/notifications";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, canViewCourseStudents } from "@/server/course-access";
@@ -38,7 +39,7 @@ export async function selfEnroll(ctx: AuthContext, courseId: string) {
   return upsertEnrollment(ctx, course, ctx.userId, "SELF");
 }
 
-async function upsertEnrollment(ctx: AuthContext, course: { id: string; companyId: string; accessDays: number | null }, userId: string, source: "MANUAL" | "SELF") {
+async function upsertEnrollment(ctx: AuthContext, course: { id: string; title: string; companyId: string; accessDays: number | null }, userId: string, source: "MANUAL" | "SELF") {
   const existing = await db.enrollment.findUnique({ where: { userId_courseId: { userId, courseId: course.id } } });
   if (existing && existing.status === "ACTIVE" && (!existing.expiresAt || existing.expiresAt > new Date())) throw conflict("Esta pessoa já está matriculada neste curso.");
   if (existing?.status === "COMPLETED") throw conflict("Esta pessoa já concluiu este curso.");
@@ -46,6 +47,7 @@ async function upsertEnrollment(ctx: AuthContext, course: { id: string; companyI
     const row = existing
       ? await tx.enrollment.update({ where: { id: existing.id }, data: { status: "ACTIVE", source, enrolledAt: new Date(), expiresAt: expiresFor(course.accessDays), cancelledAt: null } })
       : await tx.enrollment.create({ data: { companyId: course.companyId, userId, courseId: course.id, source, expiresAt: expiresFor(course.accessDays) } });
+    if (source === "MANUAL") await notify(tx, course.companyId, [userId], { kind: "enrollment", title: "Novo curso liberado", body: `Você foi matriculado em "${course.title}".`, url: `/aprender/${course.id}` });
     await audit({ action: "enrollment.created", companyId: course.companyId, actorUserId: ctx.userId, entityType: "enrollment", entityId: row.id, metadata: { userId, courseId: course.id, source }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
     return row;
   });
