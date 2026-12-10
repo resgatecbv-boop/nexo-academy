@@ -9,6 +9,7 @@ import { myCompanies } from "@/server/companies";
 import { showPlatformBrand } from "@/server/tenant";
 import { InstallPrompt } from "@/components/pwa";
 import { NAV } from "./nav";
+import { unreadCount } from "@/server/notifications";
 import { DemoBanner } from "@/components/demo-banner";
 import { BottomNav, SideNav } from "./shell-nav";
 
@@ -20,12 +21,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     : i.anyPerm ? i.anyPerm.some((p) => perms.has(p))
     : !i.perm || perms.has(i.perm))
     .map(({ href, label, icon, mobile, short, section }) => ({ href, label, icon, mobile, short, section }));
-  const [branding, companies, platformBrand, sub] = await Promise.all([
+  const [branding, companies, platformBrand, sub, unread] = await Promise.all([
     ctx.companyId ? db.branding.findUnique({ where: { companyId: ctx.companyId } }) : null,
     myCompanies(ctx),
     showPlatformBrand(ctx.companyId),
     ctx.companyId && can(ctx, "company.settings") ? db.companySubscription.findUnique({ where: { companyId: ctx.companyId }, select: { status: true } }) : null,
+    unreadCount(ctx),
   ]);
+  const bell = (
+    <Link href="/avisos" aria-label={unread ? `Avisos: ${unread} não lido(s)` : "Avisos"} className="relative grid min-h-11 min-w-11 place-items-center rounded-lg hover:bg-surface-2">
+      <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+      {unread > 0 && <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-4 text-brand-fg">{unread > 99 ? "99+" : unread}</span>}
+    </Link>
+  );
   const current = companies.find((c) => c.id === ctx.companyId);
   const roleLabel = ctx.platform?.roleName ?? ctx.membership?.roleName ?? "Sem cargo";
 
@@ -63,8 +71,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           ) : (
             <span className="hidden truncate text-sm font-medium text-muted lg:inline">{current?.name ?? "Sem empresa vinculada"}</span>
           )}
-          <div className="hidden items-center gap-3 lg:flex"><Link href="/conta" className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-surface-2"><span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-strong">{ctx.name.slice(0,1).toUpperCase()}</span><span className="max-w-40 truncate text-sm font-semibold">{ctx.name}</span></Link></div>
+          <div className="hidden items-center gap-3 lg:flex">{bell}<Link href="/conta" className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-surface-2"><span className="grid size-9 place-items-center rounded-full bg-brand-soft text-sm font-bold text-brand-strong">{ctx.name.slice(0,1).toUpperCase()}</span><span className="max-w-40 truncate text-sm font-semibold">{ctx.name}</span></Link></div>
           <div className="flex items-center gap-1 lg:hidden">
+            {bell}
             <ThemeToggle />
             <form action={logoutAction}><button className="min-h-11 rounded-lg px-3 text-sm text-muted">Sair</button></form>
           </div>

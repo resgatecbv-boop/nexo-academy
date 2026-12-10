@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { notify } from "@/server/notifications";
 import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { getPaymentProvider, PaymentConfigError, providerByName, type PaymentProvider, type ProviderPayment } from "@/lib/payments";
@@ -476,6 +477,7 @@ export async function applyPayment(providerName: string, p: ProviderPayment) {
       if (order.couponId) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { increment: 1 } } });
       await grantAccess(tx, order);
       await createCommissions(tx, order.id);
+      await notify(tx, order.companyId, [order.userId], { kind: "order", title: "Compra aprovada", body: `Pedido nº ${order.number} confirmado. O que você comprou já está liberado.`, url: `/pedidos/${order.id}` });
       await audit({ ...base, action: "order.paid", actorUserId: order.userId, metadata: { number: order.number, total: order.totalCents, method: p.method } }, tx);
       return { status: "PAID" };
     }

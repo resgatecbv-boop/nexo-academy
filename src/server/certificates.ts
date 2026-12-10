@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { notify } from "@/server/notifications";
 import { sendMail } from "@/lib/mail";
 import { storage, sniffImage } from "@/lib/storage";
 import { invalid, notFound } from "@/lib/errors";
@@ -49,6 +50,7 @@ export async function issueCertificate(enrollmentId: string, grade: number | nul
           syllabus: c.syllabus, completedAt, expiresAt,
         },
       });
+      await notify(db, e.companyId, [e.userId], { kind: "certificate", title: "Certificado emitido", body: `Parabéns! Seu certificado de "${c.title}" está pronto.`, url: "/certificados" }).catch(() => undefined);
       await audit({ action: "certificate.issued", companyId: e.companyId, actorUserId: e.userId, entityType: "certificate", entityId: cert.id, metadata: { code: cert.code, course: c.title } });
       await sendMail({
         to: e.user.email, subject: `Seu certificado: ${c.title}`,

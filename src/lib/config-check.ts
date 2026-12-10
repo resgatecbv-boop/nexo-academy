@@ -42,6 +42,10 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   if (!env("SMTP_HOST")) add("E-mail", "SMTP", prod ? "erro" : "aviso", "Sem SMTP: convites, recuperação de senha e avisos não são enviados (só aparecem no log).");
   else add("E-mail", "SMTP", /exemplo\.com/.test(env("SMTP_FROM")) ? "aviso" : "ok", /exemplo\.com/.test(env("SMTP_FROM")) ? "Remetente ainda é de exemplo (SMTP_FROM)." : "Configurado.");
 
+  // Notificações no celular
+  if (!env("VAPID_PUBLIC_KEY") || !env("VAPID_PRIVATE_KEY")) add("Notificações", "VAPID", "aviso", "Sem chaves: os avisos aparecem só no sininho, não chegam no celular. Gere com npm run push:chaves.");
+  else add("Notificações", "VAPID", "ok", "Notificações no celular ligadas.");
+
   // Pagamentos
   const pay = env("PAYMENT_PROVIDER");
   if (!pay) add("Pagamentos", "PAYMENT_PROVIDER", "aviso", "Sem provedor: o checkout fica indisponível.");

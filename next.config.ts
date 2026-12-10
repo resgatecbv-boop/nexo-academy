@@ -11,7 +11,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["bcryptjs", "nodemailer"],
+  serverExternalPackages: ["bcryptjs", "nodemailer", "web-push"],
   experimental: {
     serverActions: { bodySizeLimit: "4mb" },
   },

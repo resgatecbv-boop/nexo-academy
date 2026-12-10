@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ExternalProvider, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { notify } from "@/server/notifications";
 import { decrypt, encrypt, randomToken } from "@/lib/crypto";
 import { AppError } from "@/lib/errors";
 import { issueToken } from "@/lib/auth/tokens";
@@ -180,6 +181,7 @@ async function approve(companyId: string, provider: ExternalProvider, ev: Normal
       }
       const data = { email: ev.email, name: ev.name, userId: user.id, status: "APPROVED" as const, courseIds: granted, error: null, lastEvent: ev.event };
       await tx.externalSale.upsert({ where: key, create: { companyId, provider, transactionId: ev.transactionId, externalProductId: productId, ...data }, update: data });
+      if (granted.length) await notify(tx, companyId, [user.id], { kind: "order", title: "Acesso liberado", body: "Sua compra foi aprovada e os cursos já estão na sua área de aluno.", url: "/aprender" });
       await audit({ action: "external_sale.approved", companyId, entityType: "external_sale", entityId: ev.transactionId, metadata: { provider, productId, courses: granted } }, tx);
       return { userId: user.id, needsPassword: !user.passwordHash, newMember: !member };
     });
