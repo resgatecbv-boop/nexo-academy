@@ -6,6 +6,7 @@ import { paymentsAvailable } from "@/lib/payments";
 import { removeFromCartAction } from "@/app/actions/commerce";
 import { Alert, Card, EmptyState, PageHeader } from "@/components/ui";
 import { CheckoutForm } from "./checkout";
+import { BumpOffer } from "./bump";
 
 export const metadata = { title: "Carrinho" };
 
@@ -22,6 +23,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         <EmptyState title="Seu carrinho está vazio"><Link href="/cursos" className="text-brand hover:underline">Ver cursos disponíveis</Link></EmptyState>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-4">
           <Card className="p-0">
             <ul className="divide-y divide-line">
               {cart.lines.map((l) => (
@@ -40,6 +42,8 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
               ))}
             </ul>
           </Card>
+          {cart.bumps.map((b) => <BumpOffer key={b.courseId} offer={b} price={formatCurrency(b.priceCents)} list={formatCurrency(b.listCents)} />)}
+          </div>
           <Card className="h-fit space-y-4">
             <form className="flex gap-2" aria-label="Cupom de desconto">
               <input name="cupom" defaultValue={code ?? ""} placeholder="Cupom de desconto" aria-label="Cupom de desconto" className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 uppercase" />
@@ -55,7 +59,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             {blocked ? <Alert tone="error">Remova os itens indicados para finalizar.</Alert>
               : !paymentsAvailable() && cart.total > 0 ? <Alert>As vendas on-line ainda não foram ativadas nesta plataforma.</Alert>
               : <CheckoutForm coupon={cart.coupon?.code ?? ""} free={cart.total === 0} />}
-            <p className="text-xs text-muted">Você será levado à página segura do provedor para pagar com Pix ou cartão. A matrícula é liberada automaticamente após a confirmação do pagamento.</p>
+            <p className="text-xs text-muted">Você será levado à página segura do provedor para pagar com Pix, cartão (em até 12x) ou boleto. A matrícula é liberada automaticamente após a confirmação do pagamento.</p>
           </Card>
         </div>
       )}

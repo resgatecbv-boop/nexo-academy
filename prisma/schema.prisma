@@ -439,6 +439,12 @@ model Course {
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
 
+  /// Oferta extra no carrinho (order bump): outro curso por um preço especial para quem compra este.
+  bumpCourseId     String?
+  bumpCourse       Course?              @relation("CourseBump", fields: [bumpCourseId], references: [id], onDelete: SetNull)
+  bumpOf           Course[]             @relation("CourseBump")
+  bumpPriceCents   Int?
+  bumpCartItems    CartItem[]           @relation("CartBump")
   externalProducts ExternalProductMap[]
   instructors      CourseInstructor[]
   communityPosts   CommunityPost[]
@@ -727,6 +733,9 @@ model CartItem {
   mentorshipPackage   MentorshipPackage? @relation(fields: [mentorshipPackageId], references: [id], onDelete: Cascade)
   mentorshipGroupId   String?
   mentorshipGroup     MentorshipGroup?   @relation(fields: [mentorshipGroupId], references: [id], onDelete: Cascade)
+  /// Item adicionado como oferta extra de outro curso do carrinho (preço especial enquanto o curso principal estiver junto).
+  bumpOfCourseId      String?
+  bumpOfCourse        Course?            @relation("CartBump", fields: [bumpOfCourseId], references: [id], onDelete: SetNull)
   createdAt           DateTime           @default(now())
 
   @@unique([userId, companyId, courseId])

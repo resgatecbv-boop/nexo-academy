@@ -23,7 +23,7 @@ export async function addToCartAction(_: ActionState, fd: FormData): Promise<Act
   const ctx = await getAuth();
   if (!ctx) redirect(`/entrar?next=${encodeURIComponent(back)}`);
   try {
-    await commerce.addToCart(ctx, { courseId: str(fd, "courseId") || undefined, comboId: str(fd, "comboId") || undefined, packageId: str(fd, "packageId") || undefined, groupId: str(fd, "groupId") || undefined });
+    await commerce.addToCart(ctx, { courseId: str(fd, "courseId") || undefined, comboId: str(fd, "comboId") || undefined, packageId: str(fd, "packageId") || undefined, groupId: str(fd, "groupId") || undefined, bumpOf: str(fd, "bumpOf") || undefined });
   } catch (e) { return toActionState(e); }
   revalidatePath("/", "layout");
   redirect(str(fd, "go") === "cart" ? "/carrinho" : `${back}${back.includes("?") ? "&" : "?"}adicionado=1`);
@@ -120,4 +120,13 @@ export async function simulatePaymentAction(_: ActionState, fd: FormData): Promi
     if (r.status !== 200) return { error: r.message };
   } catch (e) { return toActionState(e); }
   redirect(`/pedidos/${orderId}`);
+}
+
+export async function setCourseBumpAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const courseId = str(fd, "courseId");
+    await commerce.setCourseBump(await requireAuth(), courseId, { bumpCourseId: str(fd, "bumpCourseId"), bumpPrice: str(fd, "bumpPrice") });
+    revalidatePath(`/painel/cursos/${courseId}`);
+    return { ok: true, message: str(fd, "bumpCourseId") ? "Oferta extra salva." : "Oferta extra desligada." };
+  } catch (e) { return toActionState(e); }
 }
