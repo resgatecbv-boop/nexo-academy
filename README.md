@@ -172,6 +172,15 @@ do iOS 16.4 e depois de instalar o aplicativo na Tela de Início). O envio para 
 ligar, gere as chaves uma vez com `npm run push:chaves` e coloque `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` e
 `VAPID_SUBJECT` no `.env.producao`. Sem as chaves, os avisos continuam aparecendo no sininho.
 
+## Automações
+
+Em **Educacional › Automações**, a escola cria e-mails e avisos que saem sozinhos: compra aprovada (boas-vindas),
+pedido não pago (recuperar carrinho, Pix ou boleto), matrícula, curso concluído, aluno parado há X dias e assinatura
+cancelada, com espera opcional em horas e filtro por curso. Os textos aceitam `{nome}`, `{curso}`, `{link}` e
+`{escola}` e já vêm sugeridos. O worker roda as regras a cada 5 minutos; cada pessoa recebe uma vez por acontecimento,
+só contam fatos depois de ligar a regra (exceto "aluno parado") e todo e-mail traz o link `/descadastrar` para a pessoa
+deixar de receber as mensagens automáticas da escola.
+
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).
