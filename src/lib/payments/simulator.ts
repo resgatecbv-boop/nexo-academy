@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { safeEqual } from "@/lib/crypto";
-import type { CheckoutInput, PaymentProvider, PaymentStatusCode, ProviderPayment, WebhookParse } from "./types";
+import type { CheckoutInput, PaymentProvider, PaymentStatusCode, ProviderPayment, ProviderSubscription, ProviderSubscriptionCharge, SubscriptionInput, WebhookParse } from "./types";
 
 /**
  * Simulador local de pagamentos, SOMENTE para desenvolvimento e testes.
@@ -34,6 +34,9 @@ export class SimulatorProvider implements PaymentProvider {
   async parseWebhook(req: { headers: Headers; body: string }): Promise<WebhookParse> {
     const sig = req.headers.get("x-sim-signature") ?? "";
     if (!sig || !safeEqual(SimulatorProvider.sign(req.body), sig)) return { ok: false, reason: "Assinatura inválida." };
+    const raw = JSON.parse(req.body) as { kind?: string; eventId: string; subscription?: ProviderSubscription; charge?: Omit<ProviderSubscriptionCharge, "chargedAt"> & { chargedAt: string } };
+    if (raw.kind === "subscription" && raw.subscription) return { ok: true, eventKey: raw.eventId, subscription: raw.subscription };
+    if (raw.kind === "subscription_charge" && raw.charge) return { ok: true, eventKey: raw.eventId, subscriptionCharge: { ...raw.charge, chargedAt: new Date(raw.charge.chargedAt) } };
     const b = JSON.parse(req.body) as { eventId: string; paymentId: string; orderId: string; status: PaymentStatusCode; method: string; amountCents: number; feeCents?: number };
     return {
       ok: true, eventKey: b.eventId,
@@ -42,4 +45,18 @@ export class SimulatorProvider implements PaymentProvider {
   }
 
   async refund() { /* nada a fazer: o webhook de estorno é gerado pela própria plataforma */ }
+
+  async createSubscription(i: SubscriptionInput) {
+    return { ref: `simsub-${i.subscriptionId}`, url: `/checkout/simulador/assinatura/${i.subscriptionId}` };
+  }
+
+  async fetchSubscription(): Promise<ProviderSubscription> {
+    throw new Error("O simulador envia a assinatura completa no webhook.");
+  }
+
+  async fetchSubscriptionCharge(): Promise<ProviderSubscriptionCharge> {
+    throw new Error("O simulador envia a cobrança completa no webhook.");
+  }
+
+  async cancelSubscription() { /* nada a fazer no simulador */ }
 }

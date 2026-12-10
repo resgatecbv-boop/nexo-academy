@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { db } from "@/lib/db";
 import { headers } from "next/headers";
 import { resolvePublicCompany, showPlatformBrand } from "@/server/tenant";
 import { BrandLogo, BrandStyle, PlatformMark } from "@/components/brand";
@@ -16,6 +17,7 @@ export default async function PublicLayout({ children }: { children: React.React
   const cart = ctx ? await cartCount(ctx) : 0;
   const platformBrand = await showPlatformBrand(company?.id);
   const pixels = await trackingFor(company?.id);
+  const hasPlans = company ? (await db.subscriptionPlan.count({ where: { companyId: company.id, active: true } })) > 0 : false;
   return (
     <div className="flex min-h-dvh flex-col">
       <BrandStyle branding={b} />
@@ -25,6 +27,7 @@ export default async function PublicLayout({ children }: { children: React.React
           <Link href="/" aria-label="Página inicial" className="min-w-0 shrink overflow-hidden"><BrandLogo branding={b} className="h-8 sm:h-9" /></Link>
           <nav className="flex shrink-0 items-center gap-0.5 text-sm sm:gap-1">
             <Link href="/cursos" className="rounded-lg px-2 py-2 font-medium hover:bg-surface-2 sm:px-3">Cursos</Link>
+            {hasPlans && <Link href="/assinaturas" className="hidden rounded-lg px-2 py-2 font-medium hover:bg-surface-2 sm:inline-block sm:px-3">Planos</Link>}
             <ThemeToggle className="hidden min-h-11 min-w-11 items-center justify-center rounded-lg text-lg hover:bg-surface-2 sm:inline-flex" />
             {ctx ? (
               <>
