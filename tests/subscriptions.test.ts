@@ -121,4 +121,59 @@ describe("assinaturas e clube", () => {
     expect(await db.enrollment.findUnique({ where: { userId_courseId: { userId: aluno.userId, courseId: c3.id } } })).toMatchObject({ source: "SUBSCRIPTION", subscriptionId });
     expect((await S.listSubscribers(admin)).map((s) => s.id)).toContain(subscriptionId);
   });
+
+  it("soma de meses respeita o fim do mês", () => {
+    expect(S.addMonths(new Date("2027-01-31T12:00:00Z"), 1).toISOString()).toBe("2027-02-28T12:00:00.000Z");
+    expect(S.addMonths(new Date("2028-01-31T12:00:00Z"), 1).toISOString()).toBe("2028-02-29T12:00:00.000Z");
+    expect(S.addMonths(new Date("2027-11-30T00:00:00Z"), 3).toISOString()).toBe("2028-02-29T00:00:00.000Z");
+    expect(S.addMonths(new Date("2027-03-15T08:00:00Z"), 12).toISOString()).toBe("2028-03-15T08:00:00.000Z");
+  });
+
+  it("período pago não depende da ordem em que os avisos chegam", async () => {
+    const { admin, aluno, c1 } = await setup();
+    const plan = await S.savePlan(admin, null, { name: "Plano", price: "29,90", interval: "MONTHLY" }, [c1.id]);
+    const subA = await S.subscribe(aluno, plan.id, BASE);
+    const refA = (await db.subscription.findUniqueOrThrow({ where: { id: subA.subscriptionId } })).providerRef!;
+    const t0 = new Date(Date.now() - 10 * 86400_000);
+    const t1 = S.addMonths(t0, 1);
+    // renovação chega antes da primeira cobrança
+    await charge(refA, "b-2", 2990, t1);
+    await charge(refA, "b-1", 2990, t0);
+    const a = await db.subscription.findUniqueOrThrow({ where: { id: subA.subscriptionId } });
+    expect(a.currentPeriodEnd!.toISOString()).toBe(S.addMonths(S.addMonths(t0, 1), 1).toISOString());
+
+    // mesma sequência na ordem certa dá o mesmo resultado
+    const other = await setup();
+    const plan2 = await S.savePlan(other.admin, null, { name: "Plano", price: "29,90", interval: "MONTHLY" }, [other.c1.id]);
+    const subB = await S.subscribe(other.aluno, plan2.id, BASE);
+    const refB = (await db.subscription.findUniqueOrThrow({ where: { id: subB.subscriptionId } })).providerRef!;
+    await charge(refB, "b-1", 2990, t0);
+    await charge(refB, "b-2", 2990, t1);
+    expect((await db.subscription.findUniqueOrThrow({ where: { id: subB.subscriptionId } })).currentPeriodEnd).toEqual(a.currentPeriodEnd);
+  });
+
+  it("publicar um curso que já estava no plano libera para quem assina", async () => {
+    const { admin, aluno, c1 } = await setup();
+    const draft = await publishedCourse(admin, false);
+    const plan = await S.savePlan(admin, null, { name: "Plano", price: "29,90", interval: "MONTHLY" }, [c1.id, draft.id]);
+    const { subscriptionId } = await S.subscribe(aluno, plan.id, BASE);
+    const ref = (await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } })).providerRef!;
+    await charge(ref, "ch-1", 2990, new Date());
+    expect(await db.enrollment.findUnique({ where: { userId_courseId: { userId: aluno.userId, courseId: draft.id } } })).toBeNull();
+    await courses.setCourseStatus(admin, draft.id, "PUBLISHED");
+    expect(await db.enrollment.findUnique({ where: { userId_courseId: { userId: aluno.userId, courseId: draft.id } } })).toMatchObject({ source: "SUBSCRIPTION", subscriptionId, status: "ACTIVE" });
+  });
+
+  it("matrícula de outra origem que acabaria antes da assinatura passa a valer até o fim do período", async () => {
+    const { company, admin, aluno, c1 } = await setup();
+    const soon = new Date(Date.now() + 5 * 86400_000);
+    await db.enrollment.create({ data: { companyId: company.id, userId: aluno.userId, courseId: c1.id, source: "MANUAL", expiresAt: soon } });
+    const plan = await S.savePlan(admin, null, { name: "Plano", price: "29,90", interval: "MONTHLY" }, [c1.id]);
+    const { subscriptionId } = await S.subscribe(aluno, plan.id, BASE);
+    const ref = (await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } })).providerRef!;
+    await charge(ref, "ch-1", 2990, new Date());
+    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: c1.id } } });
+    expect(e).toMatchObject({ source: "SUBSCRIPTION", subscriptionId, status: "ACTIVE" });
+    expect(e.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 28 * 86400_000);
+  });
 });

@@ -21,7 +21,16 @@ export const INTERVAL_LABEL: Record<SubscriptionInterval, string> = { MONTHLY: "
 /** Dias de tolerância depois do fim do período, para a cobrança seguinte ser processada sem cortar o acesso. */
 export const GRACE_DAYS = 3;
 
-const addMonths = (d: Date, months: number) => { const x = new Date(d); x.setMonth(x.getMonth() + months); return x; };
+/** Soma meses sem estourar o mês: 31/01 + 1 mês = último dia de fevereiro. */
+export function addMonths(d: Date, months: number) {
+  const x = new Date(d);
+  const day = x.getUTCDate();
+  x.setUTCDate(1);
+  x.setUTCMonth(x.getUTCMonth() + months);
+  const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate();
+  x.setUTCDate(Math.min(day, last));
+  return x;
+}
 const withGrace = (d: Date) => new Date(d.getTime() + GRACE_DAYS * 86400_000);
 
 // ───────────────────────────────────────────── planos (painel)
@@ -192,8 +201,14 @@ export async function applySubscriptionCharge(providerName: string, c: ProviderS
       await audit({ action: "subscription.amount_mismatch", companyId: cur.companyId, entityType: "subscription", entityId: cur.id, metadata: { paid: c.amountCents, expected: cur.priceCents } }, tx);
       return { status: cur.status, mismatch: true };
     }
-    const base = cur.currentPeriodEnd && cur.currentPeriodEnd > c.chargedAt ? cur.currentPeriodEnd : c.chargedAt;
-    const periodEnd = addMonths(base, INTERVAL_MONTHS[cur.interval]);
+    // Recalcula a cobertura a partir de todas as cobranças aprovadas em ordem de data, para não depender da ordem dos avisos.
+    const paid = await tx.subscriptionCharge.findMany({ where: { subscriptionId: cur.id, approved: true, amountCents: { gte: cur.priceCents } }, orderBy: [{ chargedAt: "asc" }, { id: "asc" }], select: { chargedAt: true } });
+    let periodEnd = c.chargedAt;
+    let covered: Date | null = null;
+    for (const ch of paid) {
+      covered = addMonths(covered && covered > ch.chargedAt ? covered : ch.chargedAt, INTERVAL_MONTHS[cur.interval]);
+    }
+    if (covered) periodEnd = covered;
     const status = cur.status === "CANCELLED" ? "CANCELLED" : "ACTIVE";
     await tx.subscription.update({ where: { id: cur.id }, data: { currentPeriodEnd: periodEnd, status } });
     await syncAccess(tx, cur.id);
@@ -226,7 +241,8 @@ export async function syncAccess(tx: Tx, subscriptionId: string) {
       if (!e.expiresAt || e.expiresAt < until || e.status === "CANCELLED" || e.status === "EXPIRED") {
         await tx.enrollment.update({ where: { id: e.id }, data: { expiresAt: e.expiresAt && e.expiresAt > until ? e.expiresAt : until, subscriptionId: sub.id, ...(e.status === "CANCELLED" || e.status === "EXPIRED" ? { status: "ACTIVE", cancelledAt: null } : {}) } });
       }
-    } else if (e.status === "CANCELLED" || e.status === "EXPIRED" || (e.expiresAt && e.expiresAt <= now)) {
+    } else if (e.status === "CANCELLED" || e.status === "EXPIRED" || (e.expiresAt && e.expiresAt < until)) {
+      // Matrícula de outra origem que acabaria antes da assinatura: passa a valer pela assinatura.
       await tx.enrollment.update({ where: { id: e.id }, data: { status: e.status === "COMPLETED" ? "COMPLETED" : "ACTIVE", source: "SUBSCRIPTION", subscriptionId: sub.id, expiresAt: until, cancelledAt: null } });
     }
   }
@@ -236,6 +252,12 @@ export async function syncAccess(tx: Tx, subscriptionId: string) {
 export async function syncPlan(planId: string) {
   const subs = await db.subscription.findMany({ where: { planId, status: { in: ["ACTIVE", "CANCELLED", "PAUSED"] }, currentPeriodEnd: { gt: new Date(Date.now() - GRACE_DAYS * 86400_000) } }, select: { id: true } });
   for (const s of subs) await db.$transaction((tx) => syncAccess(tx, s.id));
+}
+
+/** Ao publicar um curso: atualiza os clubes (todos os cursos) e os planos que já incluem esse curso. */
+export async function syncPlansForCourse(companyId: string, courseId: string) {
+  const plans = await db.subscriptionPlan.findMany({ where: { companyId, OR: [{ allCourses: true }, { courses: { some: { courseId } } }] }, select: { id: true } });
+  for (const p of plans) await syncPlan(p.id);
 }
 
 export async function syncCompanyClubs(companyId: string) {
