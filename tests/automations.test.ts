@@ -98,6 +98,22 @@ describe("automações", () => {
     expect((await A.listRules(admin))[0].active).toBe(true);
   });
 
+  it("rematrícula conta como nova matrícula; links usam o endereço da própria escola", async () => {
+    const { company, admin, user, course } = await setup();
+    await db.company.update({ where: { id: company.id }, data: { customDomain: `escola-${uid()}.com.br` } });
+    await A.saveRule(admin, null, { ...base, name: "Matrícula", trigger: "ENROLLED", sendNotification: "" });
+    const e = await db.enrollment.create({ data: { companyId: company.id, userId: user.id, courseId: course.id, source: "MANUAL", enrolledAt: new Date(Date.now() + 1000) } });
+    expect(await A.runAutomations(new Date(Date.now() + 5000), company.id)).toBe(1);
+    const domain = (await db.company.findUniqueOrThrow({ where: { id: company.id } })).customDomain!;
+    const m = mailsTo(user.email).at(-1)!;
+    expect(m.text).toContain(`://${domain}/aprender/${course.id}`);
+    expect(m.text).toContain(`://${domain}/descadastrar?`);
+    // cancelada e reaberta depois: mesma matrícula, novo acontecimento
+    await db.enrollment.update({ where: { id: e.id }, data: { status: "ACTIVE", enrolledAt: new Date(Date.now() + 10_000) } });
+    expect(await A.runAutomations(new Date(Date.now() + 20_000), company.id)).toBe(1);
+    expect(await A.runAutomations(new Date(Date.now() + 30_000), company.id)).toBe(0);
+  });
+
   it("modelo troca as variáveis conhecidas", () => {
     expect(A.render("Oi {nome}, {Curso} em {link} ({escola}) {outra}", { nome: "Ana", curso: "NR-10", link: "https://x/y", escola: "Escola" })).toBe("Oi Ana, NR-10 em https://x/y (Escola) {outra}");
   });

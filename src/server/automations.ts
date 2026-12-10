@@ -9,6 +9,7 @@ import { invalid, notFound } from "@/lib/errors";
 import { assertCan, type AuthContext } from "@/lib/rbac/context";
 import { log } from "@/lib/log";
 import { notify } from "@/server/notifications";
+import { companyBaseUrl } from "@/server/tenant";
 
 /**
  * Automações: "quando acontecer X (compra aprovada, pedido não pago, matrícula, conclusão, aluno parado,
@@ -144,7 +145,8 @@ function candidatesSql(rule: AutomationRule, now: Date): Prisma.Sql {
     case "COURSE_COMPLETED": {
       const done = rule.trigger === "COURSE_COMPLETED";
       const at = done ? Prisma.sql`e."completedAt"` : Prisma.sql`e."enrolledAt"`;
-      const key = Prisma.sql`${Prisma.raw(done ? "'completed:'" : "'enrolled:'")} || e.id`;
+            // Inclui o momento do fato: rematrícula (mesma matrícula reaberta) conta como novo acontecimento.
+      const key = Prisma.sql`${Prisma.raw(done ? "'completed:'" : "'enrolled:'")} || e.id || ':' || floor(extract(epoch from ${at}))::bigint::text`;
       const state = done ? Prisma.sql`e."completedAt" IS NOT NULL` : Prisma.sql`e.status IN ('ACTIVE', 'COMPLETED')`;
       const course = rule.courseId ? Prisma.sql`AND e."courseId" = ${rule.courseId}` : Prisma.empty;
       return Prisma.sql`
@@ -181,13 +183,11 @@ function candidatesSql(rule: AutomationRule, now: Date): Prisma.Sql {
   }
 }
 
-const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-
 export function render(template: string, v: { nome: string; curso: string; link: string; escola: string }) {
   return template.replace(/\{(nome|curso|link|escola)\}/gi, (_, k: string) => v[k.toLowerCase() as keyof typeof v]);
 }
 
-async function deliver(rule: AutomationRule, school: string, c: Candidate) {
+async function deliver(rule: AutomationRule, school: string, baseUrl: string, c: Candidate) {
   // Reserva o disparo antes de enviar: se dois workers rodarem juntos, só um envia.
   try {
     await db.automationRun.create({ data: { ruleId: rule.id, companyId: rule.companyId, userId: c.userId, refKey: c.refKey, status: "SENT" } });
@@ -195,10 +195,10 @@ async function deliver(rule: AutomationRule, school: string, c: Candidate) {
     if ((e as { code?: string }).code === "P2002") return false;
     throw e;
   }
-  const vars = { nome: c.name.split(/\s+/)[0] || c.name, curso: c.courseTitle ?? "", link: `${appUrl()}${c.path}`, escola: school };
+  const vars = { nome: c.name.split(/\s+/)[0] || c.name, curso: c.courseTitle ?? "", link: `${baseUrl}${c.path}`, escola: school };
   try {
     if (rule.sendEmail) {
-      const text = `${render(rule.message, vars)}\n\n—\n${school}\nPara não receber mais estas mensagens automáticas: ${appUrl()}${optOutPath(rule.companyId, c.userId)}\n`;
+      const text = `${render(rule.message, vars)}\n\n—\n${school}\nPara não receber mais estas mensagens automáticas: ${baseUrl}${optOutPath(rule.companyId, c.userId)}\n`;
       await sendMail({ to: c.email, subject: render(rule.subject, vars), text });
     }
     if (rule.sendNotification) {
@@ -215,12 +215,14 @@ async function deliver(rule: AutomationRule, school: string, c: Candidate) {
 
 /** Roda todas as regras ativas (worker). Devolve quantas mensagens saíram. */
 export async function runAutomations(now = new Date(), companyId?: string) {
-  const rules = await db.automationRule.findMany({ where: { active: true, ...(companyId ? { companyId } : {}), company: { status: "ACTIVE" } }, include: { company: { select: { name: true, branding: { select: { displayName: true } } } } } });
+  const rules = await db.automationRule.findMany({ where: { active: true, ...(companyId ? { companyId } : {}), company: { status: "ACTIVE" } }, include: { company: { select: { name: true, slug: true, customDomain: true, branding: { select: { displayName: true } } } } } });
   let sent = 0;
   for (const { company, ...rule } of rules) {
     const school = company.branding?.displayName ?? company.name;
+    // Links pelo endereço da própria escola (domínio ou subdomínio): as páginas públicas identificam a escola pelo endereço.
+    const baseUrl = companyBaseUrl(company);
     const rows = await db.$queryRaw<Candidate[]>(candidatesSql(rule, now));
-    for (const c of rows) if (await deliver(rule, school, c)) sent++;
+    for (const c of rows) if (await deliver(rule, school, baseUrl, c)) sent++;
   }
   return sent;
 }
