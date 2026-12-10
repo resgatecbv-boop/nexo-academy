@@ -34,7 +34,8 @@ export function PushToggle({ publicKey }: { publicKey: string | null }) {
       if (Notification.permission === "denied") { setState("denied"); return; }
       const reg = await navigator.serviceWorker.getRegistration("/");
       const sub = await reg?.pushManager.getSubscription();
-      setState(sub ? "on" : "off");
+      // A inscrição do navegador pode ser de outra pessoa ou empresa: só mostra "ativado" se o servidor confirmar.
+      setState(sub && (await A.deviceStatusAction(sub.endpoint)) ? "on" : "off");
     })().catch(() => setState("unsupported"));
   }, []);
 

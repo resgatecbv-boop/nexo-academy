@@ -71,8 +71,17 @@ export function vapidConfig() {
 
 export const pushPublicKey = () => vapidConfig()?.publicKey ?? null;
 
+/** Só os serviços de push dos navegadores (Chrome/Android, Firefox, Safari/iPhone, Edge/Windows): nunca um endereço qualquer. */
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /^([a-z0-9-]+\.)*push\.services\.mozilla\.com$/, /^([a-z0-9-]+\.)*push\.apple\.com$/, /^([a-z0-9-]+\.)*notify\.windows\.com$/];
+export function isPushEndpoint(endpoint: string) {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && !u.port && !u.username && !u.password && PUSH_HOSTS.some((re) => re.test(u.hostname.toLowerCase()));
+  } catch { return false; }
+}
+
 const deviceSchema = z.object({
-  endpoint: z.string().url().max(1000).refine((u) => u.startsWith("https://"), "Endereço inválido."),
+  endpoint: z.string().max(1000).refine(isPushEndpoint, "Serviço de notificação não reconhecido."),
   keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }),
 });
 
@@ -86,6 +95,12 @@ export async function registerDevice(ctx: AuthContext, input: unknown, userAgent
 
 export async function removeDevice(ctx: AuthContext, endpoint: string) {
   await db.pushDevice.deleteMany({ where: { endpoint, userId: ctx.userId } });
+}
+
+/** Este aparelho está ligado à pessoa e à empresa atuais? (outra pessoa ou empresa no mesmo navegador precisa ativar de novo) */
+export async function deviceIsMine(ctx: AuthContext, endpoint: string) {
+  if (!ctx.companyId || !endpoint) return false;
+  return !!(await db.pushDevice.findFirst({ where: { endpoint, userId: ctx.userId, companyId: ctx.companyId }, select: { id: true } }));
 }
 
 export async function myDeviceCount(ctx: AuthContext) {
@@ -120,6 +135,7 @@ export async function deliverPush(limit = 200, sender?: Sender | null) {
     const devices = await db.pushDevice.findMany({ where: { userId: n.userId, companyId: n.companyId } });
     const payload = JSON.stringify({ title: n.title, body: n.body, url: n.url ?? "/avisos", tag: n.id });
     for (const d of devices) {
+      if (!isPushEndpoint(d.endpoint)) { await db.pushDevice.deleteMany({ where: { id: d.id } }); continue; }
       try {
         await send(d, payload);
         sent++;

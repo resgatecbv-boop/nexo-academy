@@ -57,12 +57,20 @@ describe("avisos e notificações no celular", () => {
   it("envio aos aparelhos: entrega uma vez, apaga aparelho que não existe mais e respeita a empresa", async () => {
     const company = await makeCompany();
     const { user, ctx } = await makeUser({ companyId: company.id });
-    const ok = `https://push.exemplo.com/${uid()}`;
-    const gone = `https://push.exemplo.com/${uid()}`;
+    const ok = `https://fcm.googleapis.com/fcm/send/${uid()}`;
+    const gone = `https://web.push.apple.com/${uid()}`;
     await N.registerDevice(ctx, { endpoint: ok, keys });
     await N.registerDevice(ctx, { endpoint: gone, keys });
-    await expect(N.registerDevice(ctx, { endpoint: "http://inseguro.com/x", keys })).rejects.toThrow();
+    for (const bad of ["http://fcm.googleapis.com/x", "https://10.0.0.5/x", "https://interno.local/x", "https://fcm.googleapis.com.golpe.com/x", "https://fcm.googleapis.com:8443/x"]) {
+      await expect(N.registerDevice(ctx, { endpoint: bad, keys })).rejects.toThrow();
+    }
     expect(await N.myDeviceCount(ctx)).toBe(2);
+    expect(await N.deviceIsMine(ctx, ok)).toBe(true);
+    // mesmo navegador, outra pessoa: não aparece como ativado para ela até ativar de novo (e aí passa a ser dela)
+    const { ctx: outra } = await makeUser({ companyId: company.id });
+    expect(await N.deviceIsMine(outra, ok)).toBe(false);
+    // aparelho gravado antes com endereço não permitido é descartado no envio
+    const legacy = await db.pushDevice.create({ data: { companyId: company.id, userId: user.id, endpoint: `https://interno.local/${uid()}`, ...keys } });
 
     await N.notify(db, company.id, [user.id], { title: "Compra aprovada", body: "Seu pedido foi confirmado.", url: "/pedidos" });
     const got: { endpoint: string; payload: string }[] = [];
@@ -75,6 +83,8 @@ describe("avisos e notificações no celular", () => {
     expect(mine).toHaveLength(1);
     expect(JSON.parse(mine[0].payload)).toMatchObject({ title: "Compra aprovada", url: "/pedidos" });
     expect(await db.pushDevice.count({ where: { endpoint: gone } })).toBe(0);
+    expect(await db.pushDevice.count({ where: { id: legacy.id } })).toBe(0);
+    expect(got.some((g) => g.endpoint === legacy.endpoint)).toBe(false);
 
     // não reenvia
     await N.deliverPush(5000, sender);

@@ -36,3 +36,7 @@ export async function removeDeviceAction(endpoint: string): Promise<ActionState>
     return { ok: true, message: "Avisos desativados neste aparelho." };
   } catch (e) { return toActionState(e); }
 }
+
+export async function deviceStatusAction(endpoint: string): Promise<boolean> {
+  try { return await N.deviceIsMine(await requireAuth(), String(endpoint)); } catch { return false; }
+}
