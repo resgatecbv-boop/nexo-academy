@@ -14,6 +14,7 @@ import { releaseCommissions } from "../src/server/marketplace/ledger";
 import { sendComplianceAlerts } from "../src/server/corporate/compliance";
 import { billingCycle } from "../src/server/saas/plans";
 import { deliverPush } from "../src/server/notifications";
+import { runAutomations } from "../src/server/automations";
 
 let lastExpire = 0;
 let lastCertCheck = 0;
@@ -45,6 +46,8 @@ async function loop() {
       if (Date.now() - lastReminders > 5 * 60_000) {
         const n = (await sendBookingReminders()) + (await sendGroupReminders());
         if (n) console.log(`[worker] ${n} lembrete(s) de mentoria enviados.`);
+        const a = await runAutomations();
+        if (a) console.log(`[worker] ${a} mensagem(ns) automática(s) enviada(s).`);
         const r = await releaseCommissions();
         if (r) console.log(`[worker] ${r} comissão(ões) liberada(s) para repasse.`);
         lastReminders = Date.now();
@@ -59,5 +62,5 @@ async function loop() {
     }
   }
 }
-console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias, matriz corporativa, faturas SaaS e notificações).");
+console.log("Worker iniciado (mídia, pedidos, certificados, base de conhecimento, mentorias, matriz corporativa, faturas SaaS, notificações e automações).");
 void loop();

@@ -107,6 +107,7 @@ model Company {
   notifications        Notification[]
   pushDevices          PushDevice[]
   broadcasts           NotificationBroadcast[]
+  automationRules      AutomationRule[]
 }
 
 model Branding {
@@ -2149,4 +2150,71 @@ model NotificationBroadcast {
   notifications Notification[]
 
   @@index([companyId, createdAt])
+}
+
+// ───────────────────────────────────────────── automações (e-mail e aviso automáticos)
+
+enum AutomationTrigger {
+  ORDER_PAID // compra aprovada
+  ORDER_PENDING // pedido não pago (carrinho/boleto/Pix abandonado)
+  ENROLLED // matrícula nova
+  COURSE_COMPLETED // curso concluído
+  INACTIVE // aluno parado há X dias
+  SUBSCRIPTION_CANCELLED // assinatura cancelada
+}
+
+/**
+ * Regra "quando acontecer X, depois de Y horas, mande esta mensagem".
+ */
+model AutomationRule {
+  id               String            @id @default(cuid())
+  companyId        String
+  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name             String
+  trigger          AutomationTrigger
+  courseId         String? // só para este curso (opcional)
+  delayHours       Int               @default(0)
+  inactiveDays     Int? // para INACTIVE
+  sendEmail        Boolean           @default(true)
+  sendNotification Boolean           @default(true)
+  subject          String
+  message          String
+  active           Boolean           @default(true)
+  /**
+   * Só fatos a partir daqui contam (evita disparar para todo o histórico ao criar a regra).
+   */
+  activeSince      DateTime          @default(now())
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  runs             AutomationRun[]
+
+  @@index([companyId, active])
+}
+
+/**
+ * Um disparo de uma regra para uma pessoa e um fato (idempotente por regra + fato).
+ */
+model AutomationRun {
+  id        String         @id @default(cuid())
+  ruleId    String
+  rule      AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+  companyId String
+  userId    String
+  refKey    String
+  status    String // SENT | SKIPPED | FAILED
+  createdAt DateTime       @default(now())
+
+  @@unique([ruleId, refKey])
+  @@index([companyId, createdAt])
+}
+
+/**
+ * Pessoa que pediu para não receber mensagens automáticas desta escola.
+ */
+model AutomationOptOut {
+  companyId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@id([companyId, userId])
 }

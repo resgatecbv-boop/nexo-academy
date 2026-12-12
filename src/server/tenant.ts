@@ -37,3 +37,17 @@ export async function showPlatformBrand(companyId: string | null | undefined) {
   if (!b?.hidePlatformBrand) return true;
   return !!sub && (sub.status === "CANCELLED" || !sub.plan.whiteLabel);
 }
+
+/**
+ * Endereço público de uma empresa, para links em e-mails: domínio próprio, senão subdomínio da plataforma,
+ * senão o endereço da instalação (APP_URL), que serve a empresa padrão.
+ */
+export function companyBaseUrl(company: { slug: string; customDomain: string | null }) {
+  const app = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+  const proto = app.startsWith("http://") ? "http" : "https";
+  if (company.customDomain) return `${proto}://${company.customDomain}`;
+  const base = (process.env.PLATFORM_BASE_DOMAIN ?? "").trim().toLowerCase();
+  const defaultSlug = process.env.DEFAULT_COMPANY_SLUG ?? "resgate-e-combate";
+  if (base && company.slug !== defaultSlug) return `${proto}://${company.slug}.${base}`;
+  return app;
+}

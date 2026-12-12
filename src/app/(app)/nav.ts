@@ -18,6 +18,7 @@ export const NAV: NavItem[] = [
   { href: "/painel/categorias", label: "Categorias", icon: "🏷", perm: "categories.manage", section: "Educacional" },
   { href: "/painel/certificados", label: "Certificados", icon: "🏅", perm: "certificates.manage", section: "Educacional" },
   { href: "/painel/avisos", label: "Enviar avisos", icon: "📣", perm: "notifications.send", section: "Educacional" },
+  { href: "/painel/automacoes", label: "Automações", icon: "⚙", perm: "automations.manage", section: "Educacional" },
   { href: "/painel/biblioteca", label: "Biblioteca", icon: "🗂", anyPerm: ["courses.manage_all", "courses.manage_own"], section: "Educacional" },
   { href: "/painel/mentoria", label: "Minha mentoria", icon: "📅", perm: "mentorships.manage_own", section: "Mentorias" },
   { href: "/painel/mentorias", label: "Mentores", icon: "🧑‍🏫", perm: "mentorships.manage_all", section: "Mentorias" },

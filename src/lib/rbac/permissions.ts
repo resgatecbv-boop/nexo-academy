@@ -49,6 +49,7 @@ export const PERMISSIONS = {
   "learning.self": "Acessar a área do aluno",
   "community.moderate": "Moderar a comunidade: fixar, ocultar e excluir publicações e publicar comunicados",
   "notifications.send": "Enviar avisos aos alunos (sininho e notificação no celular)",
+  "automations.manage": "Criar e-mails e avisos automáticos (automações)",
 } as const;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -66,7 +67,7 @@ export const PERMISSION_GROUPS: { label: string; prefix: string[] }[] = [
   { label: "Educacional", prefix: ["courses.", "categories.", "enrollments.", "students.", "practical.", "certificates.", "learning.", "mentorships."] },
   { label: "Comercial e financeiro", prefix: ["sales.", "finance.", "marketplace.", "affiliate."] },
   { label: "Corporativo e suporte", prefix: ["corporate.", "support."] },
-  { label: "Comunidade e avisos", prefix: ["community.", "notifications."] },
+  { label: "Comunidade e avisos", prefix: ["community.", "notifications.", "automations."] },
   { label: "Inteligência artificial", prefix: ["ai."] },
 ];
 
