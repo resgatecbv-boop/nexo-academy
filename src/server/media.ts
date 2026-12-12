@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -211,7 +212,8 @@ async function renderPdf(assetId: string, companyId: string, pdfFile: string): P
 async function convertPresentation(assetId: string, companyId: string, file: string) {
   const tmp = await mkdtemp(path.join(tmpdir(), "nexo-ppt-"));
   try {
-    const profile = `file://${path.join(tmp, "profile")}`;
+    // URL de arquivo válida também no Windows (file:///C:/...).
+    const profile = pathToFileURL(path.join(tmp, "profile")).href;
     await run(process.env.SOFFICE_PATH ?? "soffice", [`-env:UserInstallation=${profile}`, "--headless", "--convert-to", "pdf", "--outdir", tmp, file], { timeout: 10 * 60_000 });
     const pdf = (await readdir(tmp)).find((f) => f.endsWith(".pdf"));
     if (!pdf) throw new Error("Conversão não gerou PDF.");

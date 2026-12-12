@@ -1,5 +1,7 @@
 # Colocar a plataforma no ar (VPS com Docker)
 
+> Servidor Windows? Veja [windows/LEIAME-WINDOWS.md](windows/LEIAME-WINDOWS.md).
+
 Servidor recomendado: VPS Ubuntu 24.04 com 2 vCPU e 8 GB de RAM, datacenter no Brasil.
 
 ## 1. DNS (registro.br)
