@@ -228,6 +228,11 @@ VAPID_SUBJECT="mailto:$email"
   Ok "Criado $EnvFile"
 }
 
+# Só Administradores e o sistema (serviços) acessam: backups têm o banco inteiro e os arquivos dos cursos.
+function Protect-Dir($dir) {
+  icacls $dir /inheritance:r /grant:r "*S-1-5-32-544:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" /T /C /Q | Out-Null
+}
+
 function Add-EnvLine($name, $value) {
   $lines = [IO.File]::ReadAllLines($EnvFile) | Where-Object { $_ -notmatch "^\s*$name\s*=" }
   $lines += "$name=`"$value`""
@@ -253,9 +258,19 @@ function Setup-Database($superPass) {
   }
   # O banco só aceita conexões do próprio servidor.
   Run $psql @("-U", "postgres", "-h", "127.0.0.1", "-c", "ALTER SYSTEM SET listen_addresses = 'localhost'")
+  # Reinicia o serviço desta instalação do PostgreSQL (o nome varia se já estava instalado) e confere a regra.
+  $bin = Pg-Bin
+  $pgSvc = Get-CimInstance Win32_Service | Where-Object { $_.PathName -and $_.PathName.ToLower().Contains($bin.ToLower()) } | Select-Object -First 1
+  if (-not $pgSvc) { Fail "Não achei o serviço do PostgreSQL de $bin." }
+  Restart-Service $pgSvc.Name -Force
+  $listen = ""
+  for ($i = 0; $i -lt 15; $i++) {
+    Start-Sleep -Seconds 2
+    $listen = & $psql -U postgres -h 127.0.0.1 -tAc "SHOW listen_addresses"
+    if ($LASTEXITCODE -eq 0) { break }
+  }
   Remove-Item env:PGPASSWORD
-  Restart-Service postgresql-16 -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 3
+  if ("$listen".Trim() -ne "localhost") { Fail "O PostgreSQL não ficou restrito ao próprio servidor (listen_addresses = '$listen')." }
   Ok "Banco pronto (só acessível pelo próprio servidor)."
 }
 
@@ -435,6 +450,7 @@ function Do-Backup {
   $dir = $vars["BACKUP_DIR"]; $storage = $vars["STORAGE_DIR"]
   $keep = 14; if ($vars["BACKUP_KEEP"]) { $keep = [int]$vars["BACKUP_KEEP"] }
   New-Item -ItemType Directory -Force -Path $dir, $storage | Out-Null
+  Protect-Dir $dir
   $stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMdd-HHmmss")
   $work = Join-Path $env:TEMP "nexo-backup-$stamp"
   New-Item -ItemType Directory -Force -Path $work | Out-Null
@@ -496,6 +512,7 @@ switch ($Comando) {
   "instalar" {
     Assert-Admin
     New-Item -ItemType Directory -Force -Path $Root, $Tools, $Data, (Join-Path $Data "storage"), (Join-Path $Data "backups"), $Logs | Out-Null
+    Protect-Dir $Data
     # Mantém uma cópia deste script em C:\nexo para os próximos comandos.
     if ($PSCommandPath -and ((Resolve-Path $PSCommandPath).Path -ne (Join-Path $Root "nexo.ps1"))) { Copy-Item $PSCommandPath (Join-Path $Root "nexo.ps1") -Force }
 
