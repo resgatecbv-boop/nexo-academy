@@ -85,9 +85,22 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   if (!bdir) add("Backup", "BACKUP_DIR", prod ? "erro" : "aviso", "Pasta de backups não configurada (scripts/backup.sh).");
   else {
     try {
-      const files = (await fs.readdir(bdir)).filter((f) => f.startsWith("nexo-") && f.endsWith(".tar.gz"));
-      const stats = await Promise.all(files.map((f) => fs.stat(path.join(bdir, f))));
-      const newest = Math.max(0, ...stats.map((s) => s.mtimeMs));
+      const entries = await fs.readdir(bdir, { withFileTypes: true });
+      const dates: number[] = [];
+      for (const entry of entries) {
+        try {
+          if (entry.isFile() && entry.name.startsWith("nexo-") && entry.name.endsWith(".tar.gz")) {
+            const stat = await fs.stat(path.join(bdir, entry.name));
+            if (stat.size > 0) dates.push(stat.mtimeMs);
+          }
+          if (entry.isDirectory() && entry.name.startsWith("auto-")) {
+            const dump = await fs.stat(path.join(bdir, entry.name, "nexo.dump"));
+            const storage = await fs.stat(path.join(bdir, entry.name, "storage"));
+            if (dump.isFile() && dump.size > 0 && storage.isDirectory()) dates.push(dump.mtimeMs);
+          }
+        } catch { /* Ignora backups incompletos. */ }
+      }
+      const newest = Math.max(0, ...dates);
       const hours = newest ? (Date.now() - newest) / 3600_000 : Infinity;
       add("Backup", "Último backup", hours <= 26 ? "ok" : "erro", newest ? `Há ${Math.round(hours)} hora(s).` : "Nenhum backup encontrado.");
     } catch { add("Backup", "BACKUP_DIR", "erro", "Pasta de backups inacessível."); }
