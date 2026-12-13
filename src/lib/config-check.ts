@@ -64,6 +64,7 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   const ai = env("AI_PROVIDER");
   if (!ai) add("Inteligência artificial", "AI_PROVIDER", "aviso", "Sem provedor: recursos de IA indisponíveis.");
   else if (ai === "teste") add("Inteligência artificial", "AI_PROVIDER", prod ? "erro" : "aviso", "Provedor de teste: só para desenvolvimento.");
+  else if (ai === "openai") add("Inteligência artificial", "OpenAI", env("OPENAI_API_KEY") ? "ok" : "erro", env("OPENAI_API_KEY") ? `Chave presente; modelo ${env("AI_MODEL") || "gpt-5.4-mini"}. Teste a API antes de liberar.` : "Falta OPENAI_API_KEY.");
   else if (ai === "anthropic") add("Inteligência artificial", "Anthropic", env("ANTHROPIC_API_KEY") ? "ok" : "erro", env("ANTHROPIC_API_KEY") ? `Chave presente; modelo ${env("AI_MODEL") || "padrão"}.` : "Falta ANTHROPIC_API_KEY.");
 
   // Domínios
@@ -84,9 +85,22 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   if (!bdir) add("Backup", "BACKUP_DIR", prod ? "erro" : "aviso", "Pasta de backups não configurada (scripts/backup.sh).");
   else {
     try {
-      const files = (await fs.readdir(bdir)).filter((f) => f.startsWith("nexo-") && f.endsWith(".tar.gz"));
-      const stats = await Promise.all(files.map((f) => fs.stat(path.join(bdir, f))));
-      const newest = Math.max(0, ...stats.map((s) => s.mtimeMs));
+      const entries = await fs.readdir(bdir, { withFileTypes: true });
+      const dates: number[] = [];
+      for (const entry of entries) {
+        try {
+          if (entry.isFile() && entry.name.startsWith("nexo-") && entry.name.endsWith(".tar.gz")) {
+            const stat = await fs.stat(path.join(bdir, entry.name));
+            if (stat.size > 0) dates.push(stat.mtimeMs);
+          }
+          if (entry.isDirectory() && entry.name.startsWith("auto-")) {
+            const dump = await fs.stat(path.join(bdir, entry.name, "nexo.dump"));
+            const storage = await fs.stat(path.join(bdir, entry.name, "storage"));
+            if (dump.isFile() && dump.size > 0 && storage.isDirectory()) dates.push(dump.mtimeMs);
+          }
+        } catch { /* Ignora backups incompletos. */ }
+      }
+      const newest = Math.max(0, ...dates);
       const hours = newest ? (Date.now() - newest) / 3600_000 : Infinity;
       add("Backup", "Último backup", hours <= 26 ? "ok" : "erro", newest ? `Há ${Math.round(hours)} hora(s).` : "Nenhum backup encontrado.");
     } catch { add("Backup", "BACKUP_DIR", "erro", "Pasta de backups inacessível."); }

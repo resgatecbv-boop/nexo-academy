@@ -17,11 +17,11 @@ export default async function AiSettingsPage() {
     <div className="space-y-4">
       <PageHeader title="Inteligência artificial" description="Ative ou desative recursos, defina limites e acompanhe o consumo do mês." />
       {!r.status.available ? (
-        <Alert tone="error">Nenhum provedor de IA configurado nesta instalação. Defina AI_PROVIDER=anthropic e ANTHROPIC_API_KEY no servidor.</Alert>
+        <Alert tone="error">Nenhum provedor de IA configurado nesta instalação. Defina AI_PROVIDER=openai e OPENAI_API_KEY no servidor (ou configure Anthropic).</Alert>
       ) : r.status.testMode ? (
         <Alert>Modo de teste ativo (AI_PROVIDER=teste): nenhuma IA é chamada e o custo é zero. Use só em desenvolvimento.</Alert>
       ) : (
-        <Alert tone="success">Provedor: Anthropic · modelo {r.status.model}. A chave fica somente no servidor.</Alert>
+        <Alert tone="success">Provedor: {r.status.provider === "openai" ? "OpenAI" : "Anthropic"} · modelo {r.status.model}. A chave fica somente no servidor.</Alert>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card><h2 className="mb-3 font-semibold">Recursos e limites</h2><AiSettingsForm values={r.settings} /></Card>
