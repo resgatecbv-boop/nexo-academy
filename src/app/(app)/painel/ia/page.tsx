@@ -45,7 +45,7 @@ export default async function AdminAssistantPage({ searchParams }: { searchParam
           {can(ctx, "ai.manage") && <ButtonLink variant="secondary" href="/painel/ia/configuracoes">Configurações e consumo</ButtonLink>}
         </>}
       />
-      {!status.available ? <Alert tone="error">A inteligência artificial ainda não foi configurada nesta instalação (variáveis AI_PROVIDER e ANTHROPIC_API_KEY).</Alert>
+      {!status.available ? <Alert tone="error">A inteligência artificial ainda não foi configurada nesta instalação (variáveis AI_PROVIDER e chave do provedor).</Alert>
         : !settings.enabled || !settings.adminEnabled ? <Alert tone="error">O assistente administrativo está desativado nas configurações de IA.</Alert>
         : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
