@@ -64,6 +64,7 @@ export async function checkConfig(opts: { db?: () => Promise<void> } = {}): Prom
   const ai = env("AI_PROVIDER");
   if (!ai) add("Inteligência artificial", "AI_PROVIDER", "aviso", "Sem provedor: recursos de IA indisponíveis.");
   else if (ai === "teste") add("Inteligência artificial", "AI_PROVIDER", prod ? "erro" : "aviso", "Provedor de teste: só para desenvolvimento.");
+  else if (ai === "openai") add("Inteligência artificial", "OpenAI", env("OPENAI_API_KEY") ? "ok" : "erro", env("OPENAI_API_KEY") ? `Chave presente; modelo ${env("AI_MODEL") || "gpt-5.4-mini"}. Teste a API antes de liberar.` : "Falta OPENAI_API_KEY.");
   else if (ai === "anthropic") add("Inteligência artificial", "Anthropic", env("ANTHROPIC_API_KEY") ? "ok" : "erro", env("ANTHROPIC_API_KEY") ? `Chave presente; modelo ${env("AI_MODEL") || "padrão"}.` : "Falta ANTHROPIC_API_KEY.");
 
   // Domínios
