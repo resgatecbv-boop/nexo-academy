@@ -1,0 +1,138 @@
+{
+  "codigo": "ALT-EQEM",
+  "slug": "equipes-de-emergencia",
+  "nome": "Equipes de Emergência em Altura",
+  "versao": "0.9",
+  "subtitulo": "Curso presencial de 24 horas para equipes internas de resposta a emergências em altura.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 24,
+  "validadeMeses": 24,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Curso para equipes internas que vão responder a emergências em altura. Os cenários vêm do local de trabalho do cliente. São oito horas de teoria e dezesseis de prática, com simulados medidos.\n\nA carga horária é uma proposta da escola. A NR-35 deixa a definição para a empresa, conforme os seus cenários.",
+  "objetivos": "Explicar o papel, os limites e a base legal da equipe.\nMontar um plano de resgate para um cenário do local.\nDefinir prioridades conforme o estado da vítima.\nConferir o kit e a ancoragem do resgate.\nEscolher a técnica que expõe menos pessoas.\nPrestar primeiros socorros e passar o caso ao serviço de saúde.\nParar diante de risco sem controle e manter a equipe pronta.",
+  "publico": "Trabalhadores indicados pela empresa para a equipe interna de emergência em altura e supervisores dessa equipe.",
+  "prerequisitos": "Treinamento de NR-35 válido, aptidão no ASO para altura e para a função na equipe e indicação formal da empresa.",
+  "conteudo": [
+    "Base legal, papéis e limites da equipe",
+    "Cenários, plano de resgate, comando e comunicação",
+    "Vítima suspensa e prioridades",
+    "Kit de resgate, ancoragem e inspeção",
+    "Técnicas, da menor para a maior exposição",
+    "Primeiros socorros e passagem de caso",
+    "Riscos combinados e critérios de parada",
+    "Prontidão e simulados",
+    "Prática com kit, manequim e três simulados completos"
+  ],
+  "baseLegal": "NR-35 (itens 35.7.1 a 35.7.3.1 e Anexo II)",
+  "modulos": [
+    {
+      "titulo": "Papel, limites e base legal da equipe",
+      "aulas": [
+        {
+          "titulo": "Aula 1: papel, limites e base legal da equipe",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Cenários, plano de resgate e comando",
+      "aulas": [
+        {
+          "titulo": "Aula 2: cenários, plano de resgate e comando",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Vítima suspensa: riscos e prioridades",
+      "aulas": [
+        {
+          "titulo": "Aula 3: vítima suspensa: riscos e prioridades",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Equipamentos e ancoragem para o resgate",
+      "aulas": [
+        {
+          "titulo": "Aula 4: equipamentos e ancoragem para o resgate",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Técnicas: da menor para a maior exposição",
+      "aulas": [
+        {
+          "titulo": "Aula 5: técnicas: da menor para a maior exposição",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Primeiros socorros na cena de resgate",
+      "aulas": [
+        {
+          "titulo": "Aula 6: primeiros socorros na cena de resgate",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Resgate com riscos combinados",
+      "aulas": [
+        {
+          "titulo": "Aula 7: resgate com riscos combinados",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Prontidão, simulados e melhoria",
+      "aulas": [
+        {
+          "titulo": "Aula 8: prontidão, simulados e melhoria",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Atividades práticas presenciais",
+      "aulas": [
+        {
+          "titulo": "Prática 1: comando, comunicação e isolamento",
+          "minutos": 90
+        },
+        {
+          "titulo": "Prática 2: conferência e montagem do kit",
+          "minutos": 150
+        },
+        {
+          "titulo": "Prática 3: retirada à distância com carga de teste",
+          "minutos": 180
+        },
+        {
+          "titulo": "Prática 4: içar e descer com obstáculo",
+          "minutos": 180
+        },
+        {
+          "titulo": "Prática 5: primeiros socorros e movimentação",
+          "minutos": 150
+        },
+        {
+          "titulo": "Prática 6: simulados completos",
+          "minutos": 150
+        },
+        {
+          "titulo": "Prática 7: avaliação final em equipe",
+          "minutos": 60
+        }
+      ]
+    }
+  ],
+  "categoria": "Trabalho em Altura"
+}

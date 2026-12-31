@@ -1,0 +1,1314 @@
+[
+ {
+  "id": "NR35-REC-M1-01",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "De quanto em quanto tempo é feito o treinamento periódico da NR-35?",
+  "options": [
+   {
+    "text": "A cada dois anos",
+    "correct": true
+   },
+   {
+    "text": "Só quando houver acidente",
+    "correct": false
+   },
+   {
+    "text": "A cada cinco anos",
+    "correct": false
+   },
+   {
+    "text": "A cada ano",
+    "correct": false
+   }
+  ],
+  "explanation": "O periódico é bienal, com no mínimo 8 horas.",
+  "reference": "NR-35, 35.4.2.2"
+ },
+ {
+  "id": "NR35-REC-M1-02",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a carga horária mínima do treinamento periódico?",
+  "options": [
+   {
+    "text": "8 horas",
+    "correct": true
+   },
+   {
+    "text": "16 horas",
+    "correct": false
+   },
+   {
+    "text": "4 horas",
+    "correct": false
+   },
+   {
+    "text": "2 horas",
+    "correct": false
+   }
+  ],
+  "explanation": "A norma fixa o mínimo de 8 horas.",
+  "reference": "NR-35, 35.4.2.2"
+ },
+ {
+  "id": "NR35-REC-M1-03",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem define o conteúdo do treinamento periódico?",
+  "options": [
+   {
+    "text": "O fabricante do cinturão",
+    "correct": false
+   },
+   {
+    "text": "O empregador",
+    "correct": true
+   },
+   {
+    "text": "O trabalhador mais antigo",
+    "correct": false
+   },
+   {
+    "text": "O Corpo de Bombeiros",
+    "correct": false
+   }
+  ],
+  "explanation": "Por isso o curso pode ser ajustado aos riscos da empresa.",
+  "reference": "NR-35, 35.4.2.2"
+ },
+ {
+  "id": "NR35-REC-M1-04",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Em qual modalidade os treinamentos da NR-35 devem ser feitos?",
+  "options": [
+   {
+    "text": "A distância, com prova presencial",
+    "correct": false
+   },
+   {
+    "text": "Semipresencial em qualquer caso",
+    "correct": false
+   },
+   {
+    "text": "A que for mais barata para a empresa",
+    "correct": false
+   },
+   {
+    "text": "Presencial",
+    "correct": true
+   }
+  ],
+  "explanation": "O item foi incluído pela Portaria MTE nº 1.259/2026.",
+  "reference": "NR-35, 35.4.5"
+ },
+ {
+  "id": "NR35-REC-M1-05",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Bia fez o periódico há 25 meses. O ASO está em dia. Ela pode trabalhar em altura hoje?",
+  "options": [
+   {
+    "text": "Sim, porque o ASO está em dia",
+    "correct": false
+   },
+   {
+    "text": "Não, o periódico passou de dois anos",
+    "correct": true
+   },
+   {
+    "text": "Sim, até completar três anos",
+    "correct": false
+   },
+   {
+    "text": "Sim, se um colega experiente acompanhar",
+    "correct": false
+   }
+  ],
+  "explanation": "A capacitação precisa estar válida.",
+  "reference": "NR-35, 35.4.1.1 e 35.4.2.2"
+ },
+ {
+  "id": "NR35-REC-M1-06",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Rui voltou de 200 dias de afastamento, com periódico feito há um ano. O que é preciso?",
+  "options": [
+   {
+    "text": "Apenas assinar de novo a ficha de entrega de EPI",
+    "correct": false
+   },
+   {
+    "text": "Nada, porque o periódico está em dia",
+    "correct": false
+   },
+   {
+    "text": "Treinamento eventual antes de retomar",
+    "correct": true
+   },
+   {
+    "text": "Esperar o próximo periódico",
+    "correct": false
+   }
+  ],
+  "explanation": "O retorno de afastamento superior a 180 dias pede treinamento eventual.",
+  "reference": "NR-01, 1.7.1.2.3"
+ },
+ {
+  "id": "NR35-REC-M1-07",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Onde deve constar a autorização para trabalho em altura?",
+  "options": [
+   {
+    "text": "Nos documentos funcionais do empregado",
+    "correct": true
+   },
+   {
+    "text": "No mural do refeitório",
+    "correct": false
+   },
+   {
+    "text": "Na nota fiscal do cinturão",
+    "correct": false
+   },
+   {
+    "text": "Somente em um cartaz na entrada do setor",
+    "correct": false
+   }
+  ],
+  "explanation": "A empresa também precisa de um sistema que permita conhecer a abrangência da autorização.",
+  "reference": "NR-35, 35.4.1.3"
+ },
+ {
+  "id": "NR35-REC-M1-08",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "O certificado do periódico, sozinho, autoriza o trabalho em altura.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Faltam a aptidão de saúde e a autorização formal.",
+  "reference": "NR-35, 35.4.1"
+ },
+ {
+  "id": "NR35-REC-M1-09",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O trabalhador pode interromper a atividade diante de risco grave e iminente.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "É o direito de recusa, com comunicação imediata ao superior.",
+  "reference": "NR-01, 1.4.3"
+ },
+ {
+  "id": "NR35-REC-M1-10",
+  "module": 1,
+  "moduleTitle": "O que mudou e quem pode subir",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que é preciso para estar autorizado? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Aptidão de saúde avaliada",
+    "correct": true
+   },
+   {
+    "text": "Capacitação válida",
+    "correct": true
+   },
+   {
+    "text": "Registro formal da empresa",
+    "correct": true
+   },
+   {
+    "text": "Ter cinturão próprio",
+    "correct": false
+   }
+  ],
+  "explanation": "A autorização considera as atividades, a capacitação e a aptidão.",
+  "reference": "NR-35, 35.4.1"
+ },
+ {
+  "id": "NR35-REC-M2-01",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que é um quase acidente?",
+  "options": [
+   {
+    "text": "Um erro sem nenhum risco",
+    "correct": false
+   },
+   {
+    "text": "Um acidente com lesão leve e sem afastamento",
+    "correct": false
+   },
+   {
+    "text": "Uma falta ao trabalho",
+    "correct": false
+   },
+   {
+    "text": "Um evento que podia ferir, mas não feriu",
+    "correct": true
+   }
+  ],
+  "explanation": "Ele mostra uma falha que pode se repetir com dano.",
+  "reference": "Gestão de riscos, NR-01"
+ },
+ {
+  "id": "NR35-REC-M2-02",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A ferramenta caiu a um metro de um colega. Qual é a melhor ação?",
+  "options": [
+   {
+    "text": "Parar, registrar e corrigir a causa",
+    "correct": true
+   },
+   {
+    "text": "Recolher e seguir o serviço",
+    "correct": false
+   },
+   {
+    "text": "Trocar por uma ferramenta mais leve e continuar",
+    "correct": false
+   },
+   {
+    "text": "Contar só ao colega",
+    "correct": false
+   }
+  ],
+  "explanation": "Registrar permite corrigir antes que alguém se machuque.",
+  "reference": "NR-35, 35.5.5.1, f"
+ },
+ {
+  "id": "NR35-REC-M2-03",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual resposta de investigação ajuda mais a prevenir?",
+  "options": [
+   {
+    "text": "Foi azar",
+    "correct": false
+   },
+   {
+    "text": "O trabalhador foi descuidado",
+    "correct": false
+   },
+   {
+    "text": "Ele já tinha sido avisado sobre o risco antes",
+    "correct": false
+   },
+   {
+    "text": "Faltou uma barreira que segurasse o erro",
+    "correct": true
+   }
+  ],
+  "explanation": "Barreiras funcionam mesmo quando alguém erra.",
+  "reference": "NR-35, 35.5.2"
+ },
+ {
+  "id": "NR35-REC-M2-04",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Um guarda-corpo é retirado para passar carga. O que deve existir enquanto a borda está aberta?",
+  "options": [
+   {
+    "text": "Um aviso verbal ao grupo",
+    "correct": false
+   },
+   {
+    "text": "Uma fita no chão e um colega avisando de longe",
+    "correct": false
+   },
+   {
+    "text": "Outra medida de proteção e acesso controlado",
+    "correct": true
+   },
+   {
+    "text": "Nada, se for rápido",
+    "correct": false
+   }
+  ],
+  "explanation": "A borda aberta sem proteção é causa típica de queda.",
+  "reference": "NR-35, 35.5.2 e 35.6"
+ },
+ {
+  "id": "NR35-REC-M2-05",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual superfície exige passarela apoiada na estrutura?",
+  "options": [
+   {
+    "text": "Piso industrial",
+    "correct": false
+   },
+   {
+    "text": "Telha de fibrocimento",
+    "correct": true
+   },
+   {
+    "text": "Laje de concreto pronta",
+    "correct": false
+   },
+   {
+    "text": "Calçada",
+    "correct": false
+   }
+  ],
+  "explanation": "Telha frágil não suporta o peso de uma pessoa.",
+  "reference": "NR-35, 35.5.5.1, a"
+ },
+ {
+  "id": "NR35-REC-M2-06",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Na AR estava previsto trocar uma telha. No local, são dez e chegou outra equipe embaixo. O que fazer?",
+  "options": [
+   {
+    "text": "Pedir que a outra equipe olhe para cima e seguir",
+    "correct": false
+   },
+   {
+    "text": "Trocar só as que der tempo",
+    "correct": false
+   },
+   {
+    "text": "Seguir, porque o risco é o mesmo",
+    "correct": false
+   },
+   {
+    "text": "Parar e refazer a análise antes de seguir",
+    "correct": true
+   }
+  ],
+  "explanation": "Mudou o serviço e surgiu trabalho simultâneo.",
+  "reference": "NR-35, 35.5.4 e 35.5.5.1, g"
+ },
+ {
+  "id": "NR35-REC-M2-07",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A desconexão por poucos segundos é uma causa típica de queda.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A conexão deve ser mantida durante toda a exposição.",
+  "reference": "NR-35, 35.6.11, a"
+ },
+ {
+  "id": "NR35-REC-M2-08",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Se ninguém se machucou, não há o que registrar.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O registro serve para corrigir a causa.",
+  "reference": "NR-01, gerenciamento de riscos"
+ },
+ {
+  "id": "NR35-REC-M2-09",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Fita zebrada, sozinha, impede a entrada de pessoas na área de queda de objetos.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Ela avisa. Para impedir, use barreira física e controle de acesso.",
+  "reference": "NR-35, 35.5.5.1, b"
+ },
+ {
+  "id": "NR35-REC-M2-10",
+  "module": 2,
+  "moduleTitle": "Lições de acidentes e quase acidentes",
+  "type": "MULTIPLE",
+  "difficulty": 3,
+  "statement": "Quais medidas dependem menos da atenção de cada pessoa? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Plataforma com piso completo",
+    "correct": true
+   },
+   {
+    "text": "Fechamento fixo de abertura",
+    "correct": true
+   },
+   {
+    "text": "Guarda-corpo",
+    "correct": true
+   },
+   {
+    "text": "Aviso verbal antes do turno",
+    "correct": false
+   }
+  ],
+  "explanation": "As coletivas protegem mesmo quando alguém se distrai.",
+  "reference": "NR-35, 35.5.2 e 35.6.3"
+ },
+ {
+  "id": "NR35-REC-M3-01",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a primeira pergunta do planejamento?",
+  "options": [
+   {
+    "text": "Dá para fazer sem subir?",
+    "correct": true
+   },
+   {
+    "text": "Qual cinturão está livre?",
+    "correct": false
+   },
+   {
+    "text": "Quanto tempo temos?",
+    "correct": false
+   },
+   {
+    "text": "Quem está de folga?",
+    "correct": false
+   }
+  ],
+  "explanation": "Evitar o trabalho em altura é a primeira medida.",
+  "reference": "NR-35, 35.5.2"
+ },
+ {
+  "id": "NR35-REC-M3-02",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma atividade habitual, feita uma vez por ano, é:",
+  "options": [
+   {
+    "text": "proibida",
+    "correct": false
+   },
+   {
+    "text": "rotineira",
+    "correct": true
+   },
+   {
+    "text": "não rotineira",
+    "correct": false
+   },
+   {
+    "text": "dispensada de análise",
+    "correct": false
+   }
+  ],
+  "explanation": "O que conta é ser habitual no processo de trabalho.",
+  "reference": "NR-35, Glossário e 35.5.6"
+ },
+ {
+  "id": "NR35-REC-M3-03",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Atividade não rotineira precisa de:",
+  "options": [
+   {
+    "text": "somente ficha de EPI",
+    "correct": false
+   },
+   {
+    "text": "somente certificado",
+    "correct": false
+   },
+   {
+    "text": "somente aviso por escrito ao cliente",
+    "correct": false
+   },
+   {
+    "text": "AR e Permissão de Trabalho",
+    "correct": true
+   }
+  ],
+  "explanation": "A PT autoriza previamente a atividade.",
+  "reference": "NR-35, 35.5.7"
+ },
+ {
+  "id": "NR35-REC-M3-04",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual frase define melhor um limite de clima na AR?",
+  "options": [
+   {
+    "text": "Avaliar com bom senso",
+    "correct": false
+   },
+   {
+    "text": "Terminar antes da chuva",
+    "correct": false
+   },
+   {
+    "text": "Parar com vento acima do valor definido, medido no local",
+    "correct": true
+   },
+   {
+    "text": "Parar se ventar muito",
+    "correct": false
+   }
+  ],
+  "explanation": "O limite precisa ser objetivo e verificável.",
+  "reference": "NR-35, 35.5.5.1, d e j"
+ },
+ {
+  "id": "NR35-REC-M3-05",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A PT é da manhã. À tarde, continuam as mesmas condições e a mesma equipe, no mesmo turno. O que fazer?",
+  "options": [
+   {
+    "text": "Pode ser revalidada por quem aprovou",
+    "correct": true
+   },
+   {
+    "text": "Trabalhar sem PT",
+    "correct": false
+   },
+   {
+    "text": "Trocar a data a lápis",
+    "correct": false
+   },
+   {
+    "text": "Usar a mesma por mais 30 dias, sem anotar nada",
+    "correct": false
+   }
+  ],
+  "explanation": "Mudança de condição ou de equipe impede a revalidação.",
+  "reference": "NR-35, 35.5.8.2"
+ },
+ {
+  "id": "NR35-REC-M3-06",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Onde a PT deve ficar durante o serviço?",
+  "options": [
+   {
+    "text": "No escritório central",
+    "correct": false
+   },
+   {
+    "text": "Acessível no local",
+    "correct": true
+   },
+   {
+    "text": "Na casa do supervisor",
+    "correct": false
+   },
+   {
+    "text": "No arquivo morto",
+    "correct": false
+   }
+  ],
+  "explanation": "Todos precisam poder consultar.",
+  "reference": "NR-35, 35.5.8"
+ },
+ {
+  "id": "NR35-REC-M3-07",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Copiar a AR do serviço anterior, sem ir ao local, é suficiente.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O local e o entorno são o primeiro item da análise.",
+  "reference": "NR-35, 35.5.5.1, a"
+ },
+ {
+  "id": "NR35-REC-M3-08",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "A AR deve tratar o resgate e os primeiros socorros.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Isso reduz o tempo de suspensão inerte.",
+  "reference": "NR-35, 35.5.5.1, k"
+ },
+ {
+  "id": "NR35-REC-M3-09",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que a AR deve considerar? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Condições impeditivas",
+    "correct": true
+   },
+   {
+    "text": "Preço do serviço",
+    "correct": false
+   },
+   {
+    "text": "Trabalhos simultâneos",
+    "correct": true
+   },
+   {
+    "text": "Queda de materiais",
+    "correct": true
+   }
+  ],
+  "explanation": "São itens da lista mínima da norma.",
+  "reference": "NR-35, 35.5.5.1"
+ },
+ {
+  "id": "NR35-REC-M3-10",
+  "module": 3,
+  "moduleTitle": "Análise de Risco que serve para o dia",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A AR diz: \"resgate: ligar 193\". O que falta?",
+  "options": [
+   {
+    "text": "A assinatura do cliente",
+    "correct": false
+   },
+   {
+    "text": "O telefone do fabricante do cinturão usado",
+    "correct": false
+   },
+   {
+    "text": "O valor do kit",
+    "correct": false
+   },
+   {
+    "text": "Equipe, equipamento e tempo estimado",
+    "correct": true
+   }
+  ],
+  "explanation": "O procedimento considera equipe, técnicas, equipamentos e tempo.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "NR35-REC-M4-01",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quando é feita a inspeção rotineira?",
+  "options": [
+   {
+    "text": "Depois de um acidente com vítima",
+    "correct": false
+   },
+   {
+    "text": "Uma vez por ano",
+    "correct": false
+   },
+   {
+    "text": "Antes do início dos trabalhos",
+    "correct": true
+   },
+   {
+    "text": "Quando o fiscal pede",
+    "correct": false
+   }
+  ],
+  "explanation": "É a conferência de quem vai usar.",
+  "reference": "NR-35, 35.6.6.2"
+ },
+ {
+  "id": "NR35-REC-M4-02",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é o intervalo máximo da inspeção periódica do SPIQ?",
+  "options": [
+   {
+    "text": "36 meses",
+    "correct": false
+   },
+   {
+    "text": "24 meses",
+    "correct": false
+   },
+   {
+    "text": "12 meses",
+    "correct": true
+   },
+   {
+    "text": "5 anos",
+    "correct": false
+   }
+  ],
+  "explanation": "O intervalo pode ser menor, conforme o uso e o fabricante.",
+  "reference": "NR-35, 35.6.6.3"
+ },
+ {
+  "id": "NR35-REC-M4-03",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O talabarte segurou uma queda e parece perfeito. O que fazer?",
+  "options": [
+   {
+    "text": "Inutilizar e descartar",
+    "correct": true
+   },
+   {
+    "text": "Guardar como reserva",
+    "correct": false
+   },
+   {
+    "text": "Usar só para posicionamento",
+    "correct": false
+   },
+   {
+    "text": "Lavar e devolver ao uso",
+    "correct": false
+   }
+  ],
+  "explanation": "O impacto causa dano que pode não aparecer.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "NR35-REC-M4-04",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Talabarte de 1,5 m, queda de 3 m até ser detido. Qual é o fator de queda?",
+  "options": [
+   {
+    "text": "1",
+    "correct": false
+   },
+   {
+    "text": "3",
+    "correct": false
+   },
+   {
+    "text": "0,5",
+    "correct": false
+   },
+   {
+    "text": "2",
+    "correct": true
+   }
+  ],
+  "explanation": "3 dividido por 1,5 é igual a 2.",
+  "reference": "NR-35, 35.6.11, c"
+ },
+ {
+  "id": "NR35-REC-M4-05",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Ponto a 7 m do piso, máquina de 2 m embaixo, ZLQ do conjunto 5,5 m. O conjunto serve?",
+  "options": [
+   {
+    "text": "Sim, se a pessoa for leve",
+    "correct": false
+   },
+   {
+    "text": "Sim, porque 7 é maior que 5,5",
+    "correct": false
+   },
+   {
+    "text": "Sim, com talabarte maior",
+    "correct": false
+   },
+   {
+    "text": "Não, o espaço livre é 5 m",
+    "correct": true
+   }
+  ],
+  "explanation": "Conta-se até o primeiro obstáculo: 7 menos 2 é 5 m.",
+  "reference": "NR-35, 35.6.11, e"
+ },
+ {
+  "id": "NR35-REC-M4-06",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual é a força máxima de impacto que pode chegar ao trabalhador?",
+  "options": [
+   {
+    "text": "6 kN",
+    "correct": true
+   },
+   {
+    "text": "12 kN",
+    "correct": false
+   },
+   {
+    "text": "2 kN",
+    "correct": false
+   },
+   {
+    "text": "22 kN",
+    "correct": false
+   }
+  ],
+  "explanation": "O sistema deve ser selecionado para esse limite.",
+  "reference": "NR-35, 35.6.7"
+ },
+ {
+  "id": "NR35-REC-M4-07",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que é efeito pêndulo?",
+  "options": [
+   {
+    "text": "O recuo da escada",
+    "correct": false
+   },
+   {
+    "text": "O giro do capacete",
+    "correct": false
+   },
+   {
+    "text": "A folga da fivela",
+    "correct": false
+   },
+   {
+    "text": "O balanço lateral depois da queda",
+    "correct": true
+   }
+  ],
+  "explanation": "Ele joga a pessoa contra a estrutura quando o ponto está longe, para o lado.",
+  "reference": "NR-35, 35.6.11.1, b"
+ },
+ {
+  "id": "NR35-REC-M4-08",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Pode-se emendar dois talabartes para ganhar alcance.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A conexão entre talabartes não é permitida, salvo especificação do fabricante.",
+  "reference": "NR-35, 35.6.11.1.1, a"
+ },
+ {
+  "id": "NR35-REC-M4-09",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "O talabarte usado para retenção de queda deve ser integrado com absorvedor de energia.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A redação atual veio da Portaria MTE nº 1.680/2025.",
+  "reference": "NR-35, 35.6.9.1.1"
+ },
+ {
+  "id": "NR35-REC-M4-10",
+  "module": 4,
+  "moduleTitle": "Sistema individual sem erro de conta",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que tira um cinturão de uso? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Costura rompida",
+    "correct": true
+   },
+   {
+    "text": "Poeira que sai com pano úmido",
+    "correct": false
+   },
+   {
+    "text": "Queimadura na fita",
+    "correct": true
+   },
+   {
+    "text": "Etiqueta ilegível, sem rastreio",
+    "correct": true
+   }
+  ],
+  "explanation": "Defeito ou falta de identificação impedem o uso.",
+  "reference": "NR-35, 35.6.6; HSE, INDG367"
+ },
+ {
+  "id": "NR35-REC-M5-01",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que o procedimento de emergência deve estimar?",
+  "options": [
+   {
+    "text": "O tempo para o resgate",
+    "correct": true
+   },
+   {
+    "text": "O custo da ambulância",
+    "correct": false
+   },
+   {
+    "text": "A idade da equipe",
+    "correct": false
+   },
+   {
+    "text": "O número de visitantes",
+    "correct": false
+   }
+  ],
+  "explanation": "O tempo estimado é item obrigatório.",
+  "reference": "NR-35, 35.7.1, c"
+ },
+ {
+  "id": "NR35-REC-M5-02",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O colega está suspenso e consciente. O que orientar?",
+  "options": [
+   {
+    "text": "Tentar pular",
+    "correct": false
+   },
+   {
+    "text": "Soltar o cinturão",
+    "correct": false
+   },
+   {
+    "text": "Mover as pernas e manter contato",
+    "correct": true
+   },
+   {
+    "text": "Ficar imóvel e em silêncio até o socorro",
+    "correct": false
+   }
+  ],
+  "explanation": "O movimento ajuda a circulação enquanto o resgate chega.",
+  "reference": "ICAR MEDCOM, 2023"
+ },
+ {
+  "id": "NR35-REC-M5-03",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A vítima chegou ao solo, consciente. Como posicionar?",
+  "options": [
+   {
+    "text": "Agachada por 30 minutos",
+    "correct": false
+   },
+   {
+    "text": "Caminhando",
+    "correct": false
+   },
+   {
+    "text": "Deitada",
+    "correct": true
+   },
+   {
+    "text": "Em pé, apoiada",
+    "correct": false
+   }
+  ],
+  "explanation": "As orientações atuais são deitar e fazer os primeiros socorros usuais.",
+  "reference": "HSE, 2008; ICAR, 2023"
+ },
+ {
+  "id": "NR35-REC-M5-04",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A vítima não responde e não respira normalmente. O que fazer?",
+  "options": [
+   {
+    "text": "Compressões no peito, DEA e 192",
+    "correct": true
+   },
+   {
+    "text": "Dar água",
+    "correct": false
+   },
+   {
+    "text": "Virar de lado e esperar a ambulância chegar",
+    "correct": false
+   },
+   {
+    "text": "Levar de carro",
+    "correct": false
+   }
+  ],
+  "explanation": "Trata-se como parada cardiorrespiratória.",
+  "reference": "Suporte básico de vida"
+ },
+ {
+  "id": "NR35-REC-M5-05",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem pode fazer o salvamento?",
+  "options": [
+   {
+    "text": "Quem tem capacitação em resgate e aptidão",
+    "correct": true
+   },
+   {
+    "text": "Quem estiver mais perto",
+    "correct": false
+   },
+   {
+    "text": "O visitante",
+    "correct": false
+   },
+   {
+    "text": "Qualquer pessoa que esteja de cinturão no local",
+    "correct": false
+   }
+  ],
+  "explanation": "A equipe precisa de capacitação própria.",
+  "reference": "NR-35, 35.7.3"
+ },
+ {
+  "id": "NR35-REC-M5-06",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O kit de resgate está trancado e a chave ficou com quem saiu. Qual é a falha?",
+  "options": [
+   {
+    "text": "O plano não garantiu o recurso no local",
+    "correct": true
+   },
+   {
+    "text": "Excesso de treinamento",
+    "correct": false
+   },
+   {
+    "text": "Falta de capacete",
+    "correct": false
+   },
+   {
+    "text": "Nenhuma, basta esperar a pessoa voltar com a chave",
+    "correct": false
+   }
+  ],
+  "explanation": "A empresa deve assegurar os recursos para a resposta.",
+  "reference": "NR-35, 35.7.2"
+ },
+ {
+  "id": "NR35-REC-M5-07",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "O telefone do Corpo de Bombeiros, sozinho, é um plano de resgate.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O plano define equipe, técnica, equipamento e tempo.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "NR35-REC-M5-08",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Toda vítima de suspensão deve ser avaliada por serviço de saúde.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Os sintomas podem aparecer depois.",
+  "reference": "HSE, 2008"
+ },
+ {
+  "id": "NR35-REC-M5-09",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que verificar no plano antes de subir? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Onde está o kit",
+    "correct": true
+   },
+   {
+    "text": "Como chamar ajuda e indicar o local",
+    "correct": true
+   },
+   {
+    "text": "Quem resgata neste turno",
+    "correct": true
+   },
+   {
+    "text": "Quem vai pagar o almoço",
+    "correct": false
+   }
+  ],
+  "explanation": "São as respostas mínimas para agir rápido.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "NR35-REC-M5-10",
+  "module": 5,
+  "moduleTitle": "Emergência: o plano funciona?",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por que medir o tempo no simulado?",
+  "options": [
+   {
+    "text": "Para saber se o plano funciona e melhorar",
+    "correct": true
+   },
+   {
+    "text": "Para cumprir a escala",
+    "correct": false
+   },
+   {
+    "text": "Para premiar o mais rápido",
+    "correct": false
+   },
+   {
+    "text": "Para punir quem demorar",
+    "correct": false
+   }
+  ],
+  "explanation": "O tempo real mostra onde o plano trava.",
+  "reference": "NR-35, 35.7.1, c"
+ }
+]

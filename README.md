@@ -112,6 +112,22 @@ de venda: fundo escuro, fotos reais, cor de destaque, contador regressivo e bot�
 - **Demonstração** (desenvolvimento): `npx tsx --env-file=.env --tsconfig tsconfig.json scripts/demo-vendas/seed.ts`
   cria a mentoria fictícia de Segurança do Trabalho com fotos reais (créditos em `scripts/demo-vendas/fotos/CREDITOS.md`).
 
+## Cursos prontos (importação em rascunho)
+
+Cada pasta de `conteudo/cursos` traz um curso: dados (`curso.json`), banco de questões (`questoes.json`), capa e apostila.
+
+```bash
+npm run cursos:importar -- --conferir                              # só confere os arquivos
+npm run cursos:importar -- --responsavel=pessoa@escola.com.br      # cria os rascunhos
+```
+
+No Docker de produção, rode no contêiner do worker, que tem o projeto completo e o mesmo armazenamento:
+`docker compose exec worker npm run cursos:importar -- --responsavel=pessoa@escola.com.br`.
+
+O comando nunca publica, não define preço e pula o curso que já existe, para preservar o que foi editado no painel.
+O worker converte a apostila em páginas alguns segundos depois. Antes de publicar, a pessoa responsável técnica precisa
+aprovar o conteúdo e a escola precisa definir o preço.
+
 ## Comunidade
 
 Mural em `/comunidade` (menu do aluno e menu inferior do celular): espaço "Geral" da escola e um espaço por curso,

@@ -1,0 +1,1314 @@
+[
+ {
+  "id": "ALT-INSP-M1-01",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quando é feita a inspeção inicial?",
+  "options": [
+   {
+    "text": "Entre o recebimento e o primeiro uso",
+    "correct": true
+   },
+   {
+    "text": "No dia do descarte do equipamento",
+    "correct": false
+   },
+   {
+    "text": "Somente depois de uma queda",
+    "correct": false
+   },
+   {
+    "text": "Depois do primeiro mês de uso",
+    "correct": false
+   }
+  ],
+  "explanation": "Ela evita que um item com defeito de fábrica ou de transporte entre em uso.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-02",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é o prazo máximo entre inspeções periódicas do SPIQ?",
+  "options": [
+   {
+    "text": "12 meses",
+    "correct": true
+   },
+   {
+    "text": "36 meses",
+    "correct": false
+   },
+   {
+    "text": "24 meses",
+    "correct": false
+   },
+   {
+    "text": "18 meses",
+    "correct": false
+   }
+  ],
+  "explanation": "O prazo pode ser menor, conforme o uso e o fabricante.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-03",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A inspeção rotineira reprovou um talabarte. O que fazer com o registro?",
+  "options": [
+   {
+    "text": "Registrar só no fim do ano",
+    "correct": false
+   },
+   {
+    "text": "Registrar a reprovação",
+    "correct": true
+   },
+   {
+    "text": "Não registrar, por ser rotineira",
+    "correct": false
+   },
+   {
+    "text": "Avisar de boca e seguir o serviço",
+    "correct": false
+   }
+  ],
+  "explanation": "A rotineira que recusa um item precisa de registro.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-04",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O fabricante pede inspeção a cada 6 meses. Qual prazo vale para esse item?",
+  "options": [
+   {
+    "text": "12 meses, porque a norma permite",
+    "correct": false
+   },
+   {
+    "text": "18 meses, somando os dois",
+    "correct": false
+   },
+   {
+    "text": "O que a empresa achar melhor",
+    "correct": false
+   },
+   {
+    "text": "6 meses",
+    "correct": true
+   }
+  ],
+  "explanation": "O limite da norma é o máximo; o manual pode reduzir.",
+  "reference": "NR-35, 35.6.5 e 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-05",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem faz a inspeção rotineira?",
+  "options": [
+   {
+    "text": "Somente o fabricante",
+    "correct": false
+   },
+   {
+    "text": "Quem vai usar o equipamento",
+    "correct": true
+   },
+   {
+    "text": "O cliente que contratou o serviço",
+    "correct": false
+   },
+   {
+    "text": "Somente a pessoa do almoxarifado",
+    "correct": false
+   }
+  ],
+  "explanation": "O usuário confere o que vai segurar a própria vida.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-06",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A periódica foi feita ontem e hoje a fivela não trava. Qual é a decisão?",
+  "options": [
+   {
+    "text": "Usar com a fita amarrada por cima",
+    "correct": false
+   },
+   {
+    "text": "Usar, porque a periódica está em dia",
+    "correct": false
+   },
+   {
+    "text": "Separar o item e registrar",
+    "correct": true
+   },
+   {
+    "text": "Esperar a próxima periódica",
+    "correct": false
+   }
+  ],
+  "explanation": "A periódica mostra a condição daquele dia. A rotineira vale para hoje.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-07",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A inspeção periódica dispensa a conferência antes de cada trabalho.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "As duas são exigidas e têm funções diferentes.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-08",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A inspeção inicial deve ser registrada.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A inicial e a periódica sempre têm registro.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M1-09",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Uso intenso e ambiente agressivo podem exigir inspeções mais frequentes.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A frequência depende das condições de uso.",
+  "reference": "NR-35, 35.6.6; HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M1-10",
+  "module": 1,
+  "moduleTitle": "Por que inspecionar e o que a norma pede",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "Quais situações pedem inspeção detalhada por pessoa designada? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Vencimento do prazo periódico",
+    "correct": true
+   },
+   {
+    "text": "Recebimento de equipamento novo",
+    "correct": true
+   },
+   {
+    "text": "Dúvida do usuário sobre um defeito",
+    "correct": true
+   },
+   {
+    "text": "Troca de turno sem nenhum problema",
+    "correct": false
+   }
+  ],
+  "explanation": "Na dúvida, o usuário separa e chama.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M2-01",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que fazer quando a etiqueta não pode mais ser lida e não há como identificar o item?",
+  "options": [
+   {
+    "text": "Copiar a etiqueta de outro igual",
+    "correct": false
+   },
+   {
+    "text": "Escrever o nome do dono na fita",
+    "correct": false
+   },
+   {
+    "text": "Usar somente no piso",
+    "correct": false
+   },
+   {
+    "text": "Tirar de uso",
+    "correct": true
+   }
+  ],
+  "explanation": "Sem identificação, não há como conferir lote, uso e histórico.",
+  "reference": "HSE, INDG367; manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M2-02",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Para que serve o número de série ou lote?",
+  "options": [
+   {
+    "text": "Rastrear aquele equipamento",
+    "correct": true
+   },
+   {
+    "text": "Mostrar o preço de compra",
+    "correct": false
+   },
+   {
+    "text": "Indicar o tamanho do usuário",
+    "correct": false
+   },
+   {
+    "text": "Substituir a inspeção",
+    "correct": false
+   }
+  ],
+  "explanation": "O rastreio liga o item ao histórico e a avisos do fabricante.",
+  "reference": "NR-35, Anexo II; boas práticas"
+ },
+ {
+  "id": "ALT-INSP-M2-03",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A validade do CA é igual à vida útil do equipamento?",
+  "options": [
+   {
+    "text": "Sim, se o equipamento for importado",
+    "correct": false
+   },
+   {
+    "text": "Sim, as duas datas são sempre iguais",
+    "correct": false
+   },
+   {
+    "text": "Não, a vida útil é sempre de dez anos",
+    "correct": false
+   },
+   {
+    "text": "Não, a vida útil vem do fabricante",
+    "correct": true
+   }
+  ],
+  "explanation": "São informações diferentes e as duas precisam ser conferidas.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M2-04",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual documento informa os limites de uso do equipamento?",
+  "options": [
+   {
+    "text": "A nota fiscal de compra",
+    "correct": false
+   },
+   {
+    "text": "O contrato com o cliente",
+    "correct": false
+   },
+   {
+    "text": "O manual do fabricante",
+    "correct": true
+   },
+   {
+    "text": "O crachá do trabalhador",
+    "correct": false
+   }
+  ],
+  "explanation": "A NR-35 exige que o fabricante forneça essas informações.",
+  "reference": "NR-35, 35.6.5"
+ },
+ {
+  "id": "ALT-INSP-M2-05",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Um mosquetão bonito e barato não tem trava nem marcação. Ele serve para o SPIQ?",
+  "options": [
+   {
+    "text": "Sim, para pessoas leves",
+    "correct": false
+   },
+   {
+    "text": "Não, falta identificação e trava",
+    "correct": true
+   },
+   {
+    "text": "Sim, se for de metal grosso",
+    "correct": false
+   },
+   {
+    "text": "Sim, com dois nós na corda",
+    "correct": false
+   }
+  ],
+  "explanation": "A aparência não prova resistência.",
+  "reference": "NR-35, 35.6.5"
+ },
+ {
+  "id": "ALT-INSP-M2-06",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que a ficha de vida deve mostrar?",
+  "options": [
+   {
+    "text": "Apenas a cor e o tamanho",
+    "correct": false
+   },
+   {
+    "text": "Apenas o nome do comprador",
+    "correct": false
+   },
+   {
+    "text": "Somente a foto do equipamento",
+    "correct": false
+   },
+   {
+    "text": "Compra, uso, inspeções e quedas",
+    "correct": true
+   }
+  ],
+  "explanation": "O histórico ajuda a decidir se o item continua em uso.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M2-07",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Chegou um cinturão usado, em bom estado, sem ficha e sem dono conhecido. O que fazer?",
+  "options": [
+   {
+    "text": "Criar uma ficha nova e liberar no mesmo dia",
+    "correct": false
+   },
+   {
+    "text": "Não usar: não dá para saber se sofreu queda",
+    "correct": true
+   },
+   {
+    "text": "Usar só para trabalhos rápidos",
+    "correct": false
+   },
+   {
+    "text": "Usar depois de lavar bem",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem histórico, o risco é desconhecido.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M2-08",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Cada equipamento deve ter identificação própria no controle da empresa.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "É o que permite ligar o item ao registro.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M2-09",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Se o CA está válido, não é preciso inspecionar.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O CA não mostra a condição da peça hoje.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M2-10",
+  "module": 2,
+  "moduleTitle": "Conhecer o equipamento e ler a etiqueta",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "Quais dados devem ser procurados na etiqueta ou no manual? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Data de fabricação",
+    "correct": true
+   },
+   {
+    "text": "Lote ou número de série",
+    "correct": true
+   },
+   {
+    "text": "Fabricante",
+    "correct": true
+   },
+   {
+    "text": "Nome do supervisor da obra",
+    "correct": false
+   }
+  ],
+  "explanation": "Eles identificam a peça e permitem o rastreio.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M3-01",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a melhor forma de achar cortes na borda da fita?",
+  "options": [
+   {
+    "text": "Dobrar em U e seguir por todo o comprimento",
+    "correct": true
+   },
+   {
+    "text": "Olhar de longe com pouca luz",
+    "correct": false
+   },
+   {
+    "text": "Molhar e esperar secar",
+    "correct": false
+   },
+   {
+    "text": "Puxar com o peso do corpo",
+    "correct": false
+   }
+  ],
+  "explanation": "A dobra abre a borda e mostra o dano.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M3-02",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A fita tem um trecho duro e brilhante. O que isso indica?",
+  "options": [
+   {
+    "text": "Excesso de lavagem",
+    "correct": false
+   },
+   {
+    "text": "Dano por calor",
+    "correct": true
+   },
+   {
+    "text": "Fita nova de boa qualidade",
+    "correct": false
+   },
+   {
+    "text": "Tinta do fabricante",
+    "correct": false
+   }
+  ],
+  "explanation": "O calor derrete a fibra e reduz a resistência.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M3-03",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Há um corte de 1 mm na borda. Qual é a decisão?",
+  "options": [
+   {
+    "text": "Aceitar até chegar a 1 cm",
+    "correct": false
+   },
+   {
+    "text": "Costurar com linha forte",
+    "correct": false
+   },
+   {
+    "text": "Usar só do outro lado",
+    "correct": false
+   },
+   {
+    "text": "Recusar",
+    "correct": true
+   }
+  ],
+  "explanation": "Ensaios citados pelo HSE mostram perda importante já com cortes de 1 mm.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M3-04",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O absorvedor está com a capa rasgada e a fita aparecendo. O que fazer?",
+  "options": [
+   {
+    "text": "Usar com um trabalhador mais leve",
+    "correct": false
+   },
+   {
+    "text": "Dobrar a fita para dentro",
+    "correct": false
+   },
+   {
+    "text": "Tirar de uso",
+    "correct": true
+   },
+   {
+    "text": "Fechar com fita adesiva",
+    "correct": false
+   }
+  ],
+  "explanation": "O absorvedor pode ter sido acionado ou estar danificado.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "ALT-INSP-M3-05",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "A poeira saiu com pano úmido e não há dano por baixo. O que fazer?",
+  "options": [
+   {
+    "text": "Aprovar, depois de olhar tudo",
+    "correct": true
+   },
+   {
+    "text": "Pintar a fita",
+    "correct": false
+   },
+   {
+    "text": "Lavar com solvente",
+    "correct": false
+   },
+   {
+    "text": "Descartar, porque sujou",
+    "correct": false
+   }
+  ],
+  "explanation": "Sujeira simples não é defeito, mas pode escondê-lo.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M3-06",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O cinturão tem uma mancha de produto desconhecido e a fita está quebradiça. Qual é a decisão?",
+  "options": [
+   {
+    "text": "Lavar com sabão forte e liberar",
+    "correct": false
+   },
+   {
+    "text": "Recusar e investigar o contato",
+    "correct": true
+   },
+   {
+    "text": "Usar até a próxima periódica",
+    "correct": false
+   },
+   {
+    "text": "Trocar só a parte manchada",
+    "correct": false
+   }
+  ],
+  "explanation": "O ataque químico pode continuar por dentro da fibra.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M3-07",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Onde guardar cinturões e cordas?",
+  "options": [
+   {
+    "text": "Em local seco, ventilado e sem sol",
+    "correct": true
+   },
+   {
+    "text": "Na carroceria, para secar mais rápido",
+    "correct": false
+   },
+   {
+    "text": "No chão, perto do local de uso",
+    "correct": false
+   },
+   {
+    "text": "Junto com solventes e tintas",
+    "correct": false
+   }
+  ],
+  "explanation": "Sol, umidade e produto químico degradam a fibra.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M3-08",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Uma costura com poucos fios rompidos pode continuar em uso.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A costura transmite a carga. Costura rompida reprova.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M3-09",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O contato com quina sob carga pode cortar corda e fita.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Por isso a rota é planejada e a quina, protegida.",
+  "reference": "NR-35, 35.6.11"
+ },
+ {
+  "id": "ALT-INSP-M3-10",
+  "module": 3,
+  "moduleTitle": "Fitas, costuras e cordas",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "Quais sinais reprovam uma fita? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Costura solta",
+    "correct": true
+   },
+   {
+    "text": "Parte derretida",
+    "correct": true
+   },
+   {
+    "text": "Poeira que sai com pano úmido",
+    "correct": false
+   },
+   {
+    "text": "Corte na borda",
+    "correct": true
+   }
+  ],
+  "explanation": "Os três primeiros mostram perda de resistência.",
+  "reference": "HSE, INDG367"
+ },
+ {
+  "id": "ALT-INSP-M4-01",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O gatilho do conector não fecha sozinho. O que fazer?",
+  "options": [
+   {
+    "text": "Amarrar com arame",
+    "correct": false
+   },
+   {
+    "text": "Fechar com a mão a cada uso",
+    "correct": false
+   },
+   {
+    "text": "Tirar de uso",
+    "correct": true
+   },
+   {
+    "text": "Usar com o gatilho para cima",
+    "correct": false
+   }
+  ],
+  "explanation": "O fechamento automático faz parte da segurança.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M4-02",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando se pode lubrificar um conector?",
+  "options": [
+   {
+    "text": "Nunca, em nenhuma situação",
+    "correct": false
+   },
+   {
+    "text": "Toda semana, com qualquer óleo",
+    "correct": false
+   },
+   {
+    "text": "Quando o manual do fabricante permitir",
+    "correct": true
+   },
+   {
+    "text": "Sempre que chover",
+    "correct": false
+   }
+  ],
+  "explanation": "O produto errado atrai sujeira ou ataca partes sintéticas.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M4-03",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Como testar um trava-queda deslizante?",
+  "options": [
+   {
+    "text": "No piso, puxando para baixo para ver se trava",
+    "correct": true
+   },
+   {
+    "text": "Pendurando um colega por pouco tempo",
+    "correct": false
+   },
+   {
+    "text": "Batendo a peça na bancada",
+    "correct": false
+   },
+   {
+    "text": "Subindo e se soltando de propósito",
+    "correct": false
+   }
+  ],
+  "explanation": "O teste não expõe ninguém.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M4-04",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O retrátil segurou uma queda. O cabo ainda entra e sai bem. O que fazer?",
+  "options": [
+   {
+    "text": "Trocar o gancho e liberar",
+    "correct": false
+   },
+   {
+    "text": "Usar só em altura menor",
+    "correct": false
+   },
+   {
+    "text": "Continuar, porque voltou a funcionar",
+    "correct": false
+   },
+   {
+    "text": "Tirar de uso e seguir o fabricante",
+    "correct": true
+   }
+  ],
+  "explanation": "Depois do impacto, o mecanismo precisa de avaliação prevista pelo fabricante ou descarte.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "ALT-INSP-M4-05",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O trava-queda é para corda de 12 mm. A linha instalada é cabo de aço de 8 mm. Pode usar?",
+  "options": [
+   {
+    "text": "Sim, se apertar bem o corpo da peça",
+    "correct": false
+   },
+   {
+    "text": "Sim, porque cabo é mais forte",
+    "correct": false
+   },
+   {
+    "text": "Sim, em subidas curtas",
+    "correct": false
+   },
+   {
+    "text": "Não, os dois não são compatíveis",
+    "correct": true
+   }
+  ],
+  "explanation": "O trava-queda só funciona na linha indicada.",
+  "reference": "NR-35, 35.6.10"
+ },
+ {
+  "id": "ALT-INSP-M4-06",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que uma trinca em metal significa?",
+  "options": [
+   {
+    "text": "Reprovação",
+    "correct": true
+   },
+   {
+    "text": "Falta de limpeza",
+    "correct": false
+   },
+   {
+    "text": "Desgaste normal",
+    "correct": false
+   },
+   {
+    "text": "Sinal de peça nova",
+    "correct": false
+   }
+  ],
+  "explanation": "A trinca pode crescer e romper sob carga.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M4-07",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma argola está torta. Alguém quer desentortar com alicate. Qual é a resposta certa?",
+  "options": [
+   {
+    "text": "Sim, com aprovação do colega",
+    "correct": false
+   },
+   {
+    "text": "Sim, com a peça aquecida",
+    "correct": false
+   },
+   {
+    "text": "Sim, se for devagar",
+    "correct": false
+   },
+   {
+    "text": "Não: a peça sai de uso",
+    "correct": true
+   }
+  ],
+  "explanation": "A deformação mostra sobrecarga e o reparo não autorizado enfraquece.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M4-08",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Conserto de fita ou conector pode ser feito na oficina da empresa sem autorização do fabricante.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Reparo e alteração dependem do fabricante.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M4-09",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Um trava-queda montado de cabeça para baixo pode não travar.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "O sentido de montagem é indicado na peça.",
+  "reference": "NR-35, 35.6.10"
+ },
+ {
+  "id": "ALT-INSP-M4-10",
+  "module": 4,
+  "moduleTitle": "Metais, conectores e trava-quedas",
+  "type": "MULTIPLE",
+  "difficulty": 3,
+  "statement": "O que testar em um conector? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Gatilho livre",
+    "correct": true
+   },
+   {
+    "text": "Brilho do metal",
+    "correct": false
+   },
+   {
+    "text": "Trava funcionando",
+    "correct": true
+   },
+   {
+    "text": "Fechamento completo",
+    "correct": true
+   }
+  ],
+  "explanation": "O brilho não mostra se a peça funciona.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-INSP-M5-01",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Onde deve ficar um item em dúvida?",
+  "options": [
+   {
+    "text": "Separado e identificado",
+    "correct": true
+   },
+   {
+    "text": "Na mesma prateleira dos aprovados",
+    "correct": false
+   },
+   {
+    "text": "Pendurado no local do serviço",
+    "correct": false
+   },
+   {
+    "text": "Na mochila de quem achou o defeito",
+    "correct": false
+   }
+  ],
+  "explanation": "A separação evita o uso por engano.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M5-02",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual descrição ajuda mais na ficha?",
+  "options": [
+   {
+    "text": "Não gostei do aspecto da fita",
+    "correct": false
+   },
+   {
+    "text": "Cinturão em mau estado de conservação",
+    "correct": false
+   },
+   {
+    "text": "Costura da coxa esquerda com 4 cm soltos",
+    "correct": true
+   },
+   {
+    "text": "Equipamento com problema, favor verificar",
+    "correct": false
+   }
+  ],
+  "explanation": "Lugar e tamanho permitem conferir e comparar.",
+  "reference": "Boas práticas de registro"
+ },
+ {
+  "id": "ALT-INSP-M5-03",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por que cortar as fitas do cinturão reprovado?",
+  "options": [
+   {
+    "text": "Para aproveitar os metais em outro",
+    "correct": false
+   },
+   {
+    "text": "Para mandar as fitas à lavagem",
+    "correct": false
+   },
+   {
+    "text": "Para impedir que alguém use de novo",
+    "correct": true
+   },
+   {
+    "text": "Para ocupar menos espaço na lixeira",
+    "correct": false
+   }
+  ],
+  "explanation": "Descartar sem inutilizar permite o reuso.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "ALT-INSP-M5-04",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Um item sofreu impacto de queda. Em qual situação ele poderia voltar ao uso?",
+  "options": [
+   {
+    "text": "Se a restauração for prevista em norma e pelo fabricante",
+    "correct": true
+   },
+   {
+    "text": "Se ficar um mês sem uso",
+    "correct": false
+   },
+   {
+    "text": "Se o usuário assinar um termo",
+    "correct": false
+   },
+   {
+    "text": "Se passar em um teste com peso na obra",
+    "correct": false
+   }
+  ],
+  "explanation": "É a única exceção da norma.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "ALT-INSP-M5-05",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O talabarte tem remendo de fita adesiva no absorvedor. Qual é a decisão?",
+  "options": [
+   {
+    "text": "Reprovar e registrar a adulteração",
+    "correct": true
+   },
+   {
+    "text": "Trocar a fita por uma mais nova",
+    "correct": false
+   },
+   {
+    "text": "Liberar para trabalhos no piso",
+    "correct": false
+   },
+   {
+    "text": "Tirar a fita e devolver ao uso",
+    "correct": false
+   }
+  ],
+  "explanation": "O remendo pode esconder o acionamento.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M5-06",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem libera um item que estava em quarentena?",
+  "options": [
+   {
+    "text": "A pessoa designada, com registro",
+    "correct": true
+   },
+   {
+    "text": "Quem fez a limpeza do dia",
+    "correct": false
+   },
+   {
+    "text": "O primeiro que precisar usar",
+    "correct": false
+   },
+   {
+    "text": "O entregador do fornecedor",
+    "correct": false
+   }
+  ],
+  "explanation": "A liberação precisa de critério e de responsável.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-INSP-M5-07",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual informação mostra quando inspecionar de novo?",
+  "options": [
+   {
+    "text": "Cor da etiqueta de preço",
+    "correct": false
+   },
+   {
+    "text": "Data da próxima inspeção",
+    "correct": true
+   },
+   {
+    "text": "Tamanho do cinturão",
+    "correct": false
+   },
+   {
+    "text": "Número da nota fiscal",
+    "correct": false
+   }
+  ],
+  "explanation": "A data evita que o prazo vença sem ninguém ver.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-INSP-M5-08",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "\"Usar só mais hoje\" é uma decisão válida para item reprovado.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Reprovado sai de uso na hora.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "ALT-INSP-M5-09",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O registro das inspeções ajuda a achar defeitos que se repetem.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Repetição indica problema de uso, guarda ou compra.",
+  "reference": "NR-01, gerenciamento de riscos"
+ },
+ {
+  "id": "ALT-INSP-M5-10",
+  "module": 5,
+  "moduleTitle": "Decidir, registrar e descartar",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que deve constar na ficha? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Identificação do equipamento",
+    "correct": true
+   },
+   {
+    "text": "Opinião sobre a marca",
+    "correct": false
+   },
+   {
+    "text": "Resultado da inspeção",
+    "correct": true
+   },
+   {
+    "text": "Quem inspecionou e quando",
+    "correct": true
+   }
+  ],
+  "explanation": "São os dados que sustentam a decisão.",
+  "reference": "NR-35, 35.6.6"
+ }
+]

@@ -1,0 +1,1506 @@
+[
+ {
+  "id": "ALT-EQEM-M1-01",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que a NR-35 exige de quem faz salvamento?",
+  "options": [
+   {
+    "text": "Capacitação em resgate e primeiros socorros",
+    "correct": true
+   },
+   {
+    "text": "Autorização do Corpo de Bombeiros da cidade",
+    "correct": false
+   },
+   {
+    "text": "Somente força física acima da média do grupo",
+    "correct": false
+   },
+   {
+    "text": "Mais de cinco anos de empresa",
+    "correct": false
+   }
+  ],
+  "explanation": "Também é preciso aptidão física e mental compatível.",
+  "reference": "NR-35, 35.7.3"
+ },
+ {
+  "id": "ALT-EQEM-M1-02",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem define a carga horária da equipe interna?",
+  "options": [
+   {
+    "text": "A organização, conforme os cenários",
+    "correct": true
+   },
+   {
+    "text": "Cada integrante, conforme a experiência",
+    "correct": false
+   },
+   {
+    "text": "O cliente que contratou o serviço",
+    "correct": false
+   },
+   {
+    "text": "O fabricante do cinturão usado no local de trabalho",
+    "correct": false
+   }
+  ],
+  "explanation": "A norma deixa conteúdo e carga para a organização.",
+  "reference": "NR-35, 35.7.3.1"
+ },
+ {
+  "id": "ALT-EQEM-M1-03",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Metade da equipe faltou e o plano exige quatro pessoas. O que fazer?",
+  "options": [
+   {
+    "text": "Iniciar só com os serviços mais rápidos",
+    "correct": false
+   },
+   {
+    "text": "Não iniciar até completar a equipe",
+    "correct": true
+   },
+   {
+    "text": "Iniciar e avisar o serviço público",
+    "correct": false
+   },
+   {
+    "text": "Colocar dois colegas sem treino no lugar",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem equipe, não há resposta à emergência.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "ALT-EQEM-M1-04",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Este curso equivale à qualificação da ABNT NBR 16710?",
+  "options": [
+   {
+    "text": "Sim, porque a carga horária é parecida",
+    "correct": false
+   },
+   {
+    "text": "Sim, para quem tirar nota máxima",
+    "correct": false
+   },
+   {
+    "text": "Sim, se houver simulado filmado",
+    "correct": false
+   },
+   {
+    "text": "Não, a equivalência não é afirmada",
+    "correct": true
+   }
+  ],
+  "explanation": "O responsável técnico precisa conferir os requisitos da norma.",
+  "reference": "Dossiê do curso"
+ },
+ {
+  "id": "ALT-EQEM-M1-05",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem assegura os recursos da equipe?",
+  "options": [
+   {
+    "text": "O sindicato da categoria",
+    "correct": false
+   },
+   {
+    "text": "A organização",
+    "correct": true
+   },
+   {
+    "text": "O serviço público local",
+    "correct": false
+   },
+   {
+    "text": "A equipe, em rateio",
+    "correct": false
+   }
+  ],
+  "explanation": "Recursos incluem equipamento e pessoal.",
+  "reference": "NR-35, 35.7.2"
+ },
+ {
+  "id": "ALT-EQEM-M1-06",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A aptidão mental também conta para participar da equipe.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A norma cita aptidão física e mental.",
+  "reference": "NR-35, 35.7.3"
+ },
+ {
+  "id": "ALT-EQEM-M1-07",
+  "module": 1,
+  "moduleTitle": "Papel, limites e base legal da equipe",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que a empresa precisa garantir? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Equipe capacitada",
+    "correct": true
+   },
+   {
+    "text": "Vídeo de divulgação",
+    "correct": false
+   },
+   {
+    "text": "Plano por cenário",
+    "correct": true
+   },
+   {
+    "text": "Equipamento compatível",
+    "correct": true
+   }
+  ],
+  "explanation": "Os três sustentam a resposta à emergência.",
+  "reference": "NR-35, 35.7"
+ },
+ {
+  "id": "ALT-EQEM-M2-01",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem controla o tempo e a segurança geral na emergência?",
+  "options": [
+   {
+    "text": "Quem chegou por último",
+    "correct": false
+   },
+   {
+    "text": "A pessoa que está operando a corda",
+    "correct": false
+   },
+   {
+    "text": "A vítima, se estiver consciente",
+    "correct": false
+   },
+   {
+    "text": "O comando",
+    "correct": true
+   }
+  ],
+  "explanation": "O comando não entra na operação.",
+  "reference": "Organização da resposta"
+ },
+ {
+  "id": "ALT-EQEM-M2-02",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que muda de um cenário para outro?",
+  "options": [
+   {
+    "text": "Acesso, técnica, equipe e tempo",
+    "correct": true
+   },
+   {
+    "text": "Apenas o nome do local",
+    "correct": false
+   },
+   {
+    "text": "Apenas a cor da sinalização do local",
+    "correct": false
+   },
+   {
+    "text": "Nada, o plano serve para todos",
+    "correct": false
+   }
+  ],
+  "explanation": "Por isso cada cenário tem Análise de Risco.",
+  "reference": "NR-35, 35.7.1.1"
+ },
+ {
+  "id": "ALT-EQEM-M2-03",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Como confirmar uma ordem pelo rádio?",
+  "options": [
+   {
+    "text": "Apertando o botão do rádio duas vezes",
+    "correct": false
+   },
+   {
+    "text": "Ficando em silêncio",
+    "correct": false
+   },
+   {
+    "text": "Acenando para o comando",
+    "correct": false
+   },
+   {
+    "text": "Repetindo a mensagem recebida",
+    "correct": true
+   }
+  ],
+  "explanation": "A repetição evita erro de entendimento.",
+  "reference": "Comunicação operacional"
+ },
+ {
+  "id": "ALT-EQEM-M2-04",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem pode dizer \"pare\"?",
+  "options": [
+   {
+    "text": "Somente o comando",
+    "correct": false
+   },
+   {
+    "text": "Somente a vítima",
+    "correct": false
+   },
+   {
+    "text": "Qualquer pessoa",
+    "correct": true
+   },
+   {
+    "text": "Somente o instrutor",
+    "correct": false
+   }
+  ],
+  "explanation": "Perigo visto por uma pessoa vale para todos.",
+  "reference": "Regra de segurança da prática"
+ },
+ {
+  "id": "ALT-EQEM-M2-05",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O plano prevê descer a vítima, mas hoje há um caminhão parado embaixo. Qual é a primeira medida?",
+  "options": [
+   {
+    "text": "Pedir que a vítima se balance",
+    "correct": false
+   },
+   {
+    "text": "Reavaliar o plano antes de começar o serviço",
+    "correct": true
+   },
+   {
+    "text": "Manter o plano e desviar do caminhão na hora",
+    "correct": false
+   },
+   {
+    "text": "Trocar o operador do kit",
+    "correct": false
+   }
+  ],
+  "explanation": "A mudança no local altera o cenário.",
+  "reference": "NR-35, 35.7.1.1"
+ },
+ {
+  "id": "ALT-EQEM-M2-06",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O mesmo plano pode ser copiado para todos os locais, sem análise.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Cada cenário tem perigos e acessos próprios.",
+  "reference": "NR-35, 35.7.1.1"
+ },
+ {
+  "id": "ALT-EQEM-M2-07",
+  "module": 2,
+  "moduleTitle": "Cenários, plano de resgate e comando",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que o plano de um cenário deve responder? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Quem será entrevistado",
+    "correct": false
+   },
+   {
+    "text": "Como chegar à vítima",
+    "correct": true
+   },
+   {
+    "text": "Quem faz cada papel",
+    "correct": true
+   },
+   {
+    "text": "Para onde levar",
+    "correct": true
+   }
+  ],
+  "explanation": "São decisões que não podem ficar para a hora.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "ALT-EQEM-M3-01",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual vítima suspensa tem prioridade?",
+  "options": [
+   {
+    "text": "A que não responde",
+    "correct": true
+   },
+   {
+    "text": "A que fala mais alto",
+    "correct": false
+   },
+   {
+    "text": "A que está mais perto da escada ou da saída",
+    "correct": false
+   },
+   {
+    "text": "A que pediu primeiro",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem resposta, o risco é imediato.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M3-02",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que pedir à vítima suspensa e consciente?",
+  "options": [
+   {
+    "text": "Soltar as fitas das coxas",
+    "correct": false
+   },
+   {
+    "text": "Mover as pernas e avisar o que sente",
+    "correct": true
+   },
+   {
+    "text": "Prender a respiração",
+    "correct": false
+   },
+   {
+    "text": "Ficar imóvel e em silêncio até o fim",
+    "correct": false
+   }
+  ],
+  "explanation": "O movimento ajuda a circulação.",
+  "reference": "ICAR, 2023"
+ },
+ {
+  "id": "ALT-EQEM-M3-03",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que evita a segunda vítima?",
+  "options": [
+   {
+    "text": "Chegar o mais rápido possível, sem parar",
+    "correct": false
+   },
+   {
+    "text": "Entrar em dupla, sem equipamento",
+    "correct": false
+   },
+   {
+    "text": "Deixar a área aberta para ajudar",
+    "correct": false
+   },
+   {
+    "text": "Avaliar a cena antes de se aproximar",
+    "correct": true
+   }
+  ],
+  "explanation": "Perigo não controlado atinge quem ajuda.",
+  "reference": "NR-35, 35.7.1, a"
+ },
+ {
+  "id": "ALT-EQEM-M3-04",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Há três vítimas e a equipe tem três pessoas. Qual é a melhor decisão inicial?",
+  "options": [
+   {
+    "text": "Atender por ordem de chegada",
+    "correct": false
+   },
+   {
+    "text": "Esperar o apoio antes de qualquer ação",
+    "correct": false
+   },
+   {
+    "text": "Pedir apoio já e tratar a mais grave primeiro",
+    "correct": true
+   },
+   {
+    "text": "Dividir uma pessoa para cada vítima, sem comando",
+    "correct": false
+   }
+  ],
+  "explanation": "A equipe não dá conta de tudo ao mesmo tempo.",
+  "reference": "Organização da resposta"
+ },
+ {
+  "id": "ALT-EQEM-M3-05",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A vítima diz que consegue esperar mais meia hora. O que fazer?",
+  "options": [
+   {
+    "text": "Continuar a retirada sem demora",
+    "correct": true
+   },
+   {
+    "text": "Fazer uma pausa para o relatório",
+    "correct": false
+   },
+   {
+    "text": "Esperar até ela mudar de ideia",
+    "correct": false
+   },
+   {
+    "text": "Atender ao pedido dela",
+    "correct": false
+   }
+  ],
+  "explanation": "A piora pode ser repentina.",
+  "reference": "HSE, 2008"
+ },
+ {
+  "id": "ALT-EQEM-M3-06",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Existe um tempo de suspensão garantido como seguro.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O tempo varia de pessoa para pessoa.",
+  "reference": "ICAR, 2023"
+ },
+ {
+  "id": "ALT-EQEM-M3-07",
+  "module": 3,
+  "moduleTitle": "Vítima suspensa: riscos e prioridades",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que observar à distância? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Resposta da vítima",
+    "correct": true
+   },
+   {
+    "text": "Movimento e respiração",
+    "correct": true
+   },
+   {
+    "text": "Marca da roupa",
+    "correct": false
+   },
+   {
+    "text": "Perigos em volta",
+    "correct": true
+   }
+  ],
+  "explanation": "Esses dados mudam a prioridade e a técnica.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M4-01",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O ponto da vítima acabou de segurar uma queda. Ele serve para o kit?",
+  "options": [
+   {
+    "text": "Sim, se o kit for leve",
+    "correct": false
+   },
+   {
+    "text": "Sim, porque já provou que aguenta uma pessoa",
+    "correct": false
+   },
+   {
+    "text": "Não, o resgate precisa de ponto próprio",
+    "correct": true
+   },
+   {
+    "text": "Sim, até a chegada do socorro",
+    "correct": false
+   }
+  ],
+  "explanation": "O ponto pode estar danificado.",
+  "reference": "NR-35, Anexo II"
+ },
+ {
+  "id": "ALT-EQEM-M4-02",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quando conferir o kit?",
+  "options": [
+   {
+    "text": "Uma vez, no dia da compra",
+    "correct": false
+   },
+   {
+    "text": "Somente depois de uma emergência real",
+    "correct": false
+   },
+   {
+    "text": "Antes de cada trabalho e nos prazos",
+    "correct": true
+   },
+   {
+    "text": "Quando sobrar tempo no mês",
+    "correct": false
+   }
+  ],
+  "explanation": "O kit segue a mesma lógica de inspeção.",
+  "reference": "NR-35, 35.6.6"
+ },
+ {
+  "id": "ALT-EQEM-M4-03",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A corda do kit é menor que a altura do local. O que fazer?",
+  "options": [
+   {
+    "text": "Trocar o recurso antes do serviço",
+    "correct": true
+   },
+   {
+    "text": "Completar com fita de carga",
+    "correct": false
+   },
+   {
+    "text": "Descer até onde a corda alcançar",
+    "correct": false
+   },
+   {
+    "text": "Emendar duas cordas quaisquer",
+    "correct": false
+   }
+  ],
+  "explanation": "O recurso precisa servir ao cenário.",
+  "reference": "NR-35, 35.7.1, d"
+ },
+ {
+  "id": "ALT-EQEM-M4-04",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "De onde vem o limite de carga do sistema de resgate?",
+  "options": [
+   {
+    "text": "Do peso da pessoa mais leve",
+    "correct": false
+   },
+   {
+    "text": "Da espessura vista a olho nu",
+    "correct": false
+   },
+   {
+    "text": "Da experiência do operador mais antigo",
+    "correct": false
+   },
+   {
+    "text": "Do manual, da placa e do projeto",
+    "correct": true
+   }
+  ],
+  "explanation": "Vale o menor limite entre as peças.",
+  "reference": "NR-35, Anexo II"
+ },
+ {
+  "id": "ALT-EQEM-M4-05",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O lacre do kit está rompido e falta um conector. O serviço começa em dez minutos. O que fazer?",
+  "options": [
+   {
+    "text": "Começar o serviço e buscar o conector depois",
+    "correct": false
+   },
+   {
+    "text": "Usar um mosquetão de chaveiro no lugar",
+    "correct": false
+   },
+   {
+    "text": "Refazer o lacre e anotar no fim do dia",
+    "correct": false
+   },
+   {
+    "text": "Suspender o início e completar o kit",
+    "correct": true
+   }
+  ],
+  "explanation": "Kit incompleto é falta de recurso.",
+  "reference": "NR-35, 35.7.2"
+ },
+ {
+  "id": "ALT-EQEM-M4-06",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "O operador precisa ser treinado no modelo de kit que vai usar.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Cada modelo tem montagem e limites próprios.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-EQEM-M4-07",
+  "module": 4,
+  "moduleTitle": "Equipamentos e ancoragem para o resgate",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que faz parte da conferência do kit? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Cor da mochila",
+    "correct": false
+   },
+   {
+    "text": "Estado da corda",
+    "correct": true
+   },
+   {
+    "text": "Travas dos conectores",
+    "correct": true
+   },
+   {
+    "text": "Lista de peças",
+    "correct": true
+   }
+  ],
+  "explanation": "A lista mostra o que falta e o que está danificado.",
+  "reference": "Manual do fabricante"
+ },
+ {
+  "id": "ALT-EQEM-M5-01",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual técnica deve ser avaliada primeiro?",
+  "options": [
+   {
+    "text": "A que expõe menos pessoas",
+    "correct": true
+   },
+   {
+    "text": "A que a equipe acha mais bonita",
+    "correct": false
+   },
+   {
+    "text": "A que leva alguém até a vítima",
+    "correct": false
+   },
+   {
+    "text": "A que usa mais equipamento",
+    "correct": false
+   }
+  ],
+  "explanation": "Menos exposição reduz o risco da equipe.",
+  "reference": "NR-35, 35.7.1, a"
+ },
+ {
+  "id": "ALT-EQEM-M5-02",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando faz sentido subir a vítima, em vez de descer?",
+  "options": [
+   {
+    "text": "Quando a equipe quiser treinar",
+    "correct": false
+   },
+   {
+    "text": "Sempre que a vítima estiver consciente e calma",
+    "correct": false
+   },
+   {
+    "text": "Quando embaixo há perigo e o kit permite",
+    "correct": true
+   },
+   {
+    "text": "Quando a corda estiver molhada",
+    "correct": false
+   }
+  ],
+  "explanation": "Água, máquina ou produto embaixo mudam a escolha.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "ALT-EQEM-M5-03",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que a plataforma elevatória exige?",
+  "options": [
+   {
+    "text": "Apenas uma pessoa com coragem para subir",
+    "correct": false
+   },
+   {
+    "text": "Somente autorização da vítima",
+    "correct": false
+   },
+   {
+    "text": "Piso firme, alcance e operador treinado",
+    "correct": true
+   },
+   {
+    "text": "Apenas bateria carregada",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem isso, ela vira outro risco.",
+  "reference": "NR-35, 35.7.1, d"
+ },
+ {
+  "id": "ALT-EQEM-M5-04",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A vítima está presa em um paredão, longe da borda. A equipe só treinou retirada à distância. O que fazer?",
+  "options": [
+   {
+    "text": "Acionar equipe especializada e orientar a vítima",
+    "correct": true
+   },
+   {
+    "text": "Improvisar uma descida até ela com a corda do kit",
+    "correct": false
+   },
+   {
+    "text": "Pedir que ela escale sem conexão",
+    "correct": false
+   },
+   {
+    "text": "Puxar a corda com um veículo",
+    "correct": false
+   }
+  ],
+  "explanation": "A técnica está fora do preparo da equipe.",
+  "reference": "NR-35, 35.7.3"
+ },
+ {
+  "id": "ALT-EQEM-M5-05",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A corda vai passar por uma quina de concreto. O que fazer?",
+  "options": [
+   {
+    "text": "Proteger a quina ou mudar o ponto",
+    "correct": true
+   },
+   {
+    "text": "Molhar a corda antes de usar",
+    "correct": false
+   },
+   {
+    "text": "Usar a corda mais fina disponível",
+    "correct": false
+   },
+   {
+    "text": "Passar rápido para não desgastar",
+    "correct": false
+   }
+  ],
+  "explanation": "Sob carga, a quina corta.",
+  "reference": "CBIC, 2022"
+ },
+ {
+  "id": "ALT-EQEM-M5-06",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O plano deve ter uma segunda opção de técnica.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A primeira pode falhar ou não ser possível.",
+  "reference": "Boa prática de planejamento"
+ },
+ {
+  "id": "ALT-EQEM-M5-07",
+  "module": 5,
+  "moduleTitle": "Técnicas: da menor para a maior exposição",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que comparar entre descer e içar? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Distância e esforço",
+    "correct": true
+   },
+   {
+    "text": "Perigos no caminho",
+    "correct": true
+   },
+   {
+    "text": "Capacidade do kit",
+    "correct": true
+   },
+   {
+    "text": "Preferência da vítima por fotos",
+    "correct": false
+   }
+  ],
+  "explanation": "Os três definem a escolha.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "ALT-EQEM-M6-01",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a posição inicial depois da retirada?",
+  "options": [
+   {
+    "text": "Em pé, com apoio",
+    "correct": false
+   },
+   {
+    "text": "Deitada",
+    "correct": true
+   },
+   {
+    "text": "Agachada por 30 minutos",
+    "correct": false
+   },
+   {
+    "text": "Sentada, com as costas apoiadas",
+    "correct": false
+   }
+  ],
+  "explanation": "Depois disso, siga os primeiros socorros usuais.",
+  "reference": "HSE, 2008; ICAR, 2023"
+ },
+ {
+  "id": "ALT-EQEM-M6-02",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A vítima não respira normalmente. Qual é a conduta?",
+  "options": [
+   {
+    "text": "Fazer somente a imobilização do pescoço",
+    "correct": false
+   },
+   {
+    "text": "Aguardar cinco minutos e reavaliar",
+    "correct": false
+   },
+   {
+    "text": "Iniciar compressões e usar o DEA",
+    "correct": true
+   },
+   {
+    "text": "Levar correndo até o portão",
+    "correct": false
+   }
+  ],
+  "explanation": "A circulação precisa ser mantida.",
+  "reference": "Suporte básico de vida"
+ },
+ {
+  "id": "ALT-EQEM-M6-03",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem comanda o movimento para a prancha?",
+  "options": [
+   {
+    "text": "Quem está na cabeça da vítima",
+    "correct": true
+   },
+   {
+    "text": "Quem está nos pés",
+    "correct": false
+   },
+   {
+    "text": "Quem segura a prancha",
+    "correct": false
+   },
+   {
+    "text": "Quem é mais alto",
+    "correct": false
+   }
+  ],
+  "explanation": "A pessoa da cabeça conta e todos movem juntos.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M6-04",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual informação é importante na passagem de caso?",
+  "options": [
+   {
+    "text": "Nome de quem errou",
+    "correct": false
+   },
+   {
+    "text": "Preço do equipamento usado",
+    "correct": false
+   },
+   {
+    "text": "Tempo de empresa e função da vítima antes",
+    "correct": false
+   },
+   {
+    "text": "Tempo em suspensão e o que foi feito",
+    "correct": true
+   }
+  ],
+  "explanation": "A equipe de saúde usa esses dados para decidir.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M6-05",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A vítima está no solo, estável, com dor no pescoço. O SAMU chega em oito minutos. O que fazer?",
+  "options": [
+   {
+    "text": "Manter parada, observar e esperar",
+    "correct": true
+   },
+   {
+    "text": "Girar o pescoço para avaliar",
+    "correct": false
+   },
+   {
+    "text": "Levar de carro para ganhar tempo",
+    "correct": false
+   },
+   {
+    "text": "Ajudar a sentar para aliviar a dor",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem perigo imediato, mover pode piorar.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M6-06",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Remédio para dor pode ser dado enquanto o socorro não chega.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Medicamento depende de profissional de saúde.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M6-07",
+  "module": 6,
+  "moduleTitle": "Primeiros socorros na cena de resgate",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que ameaça a vida e vem primeiro? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Falta de respiração normal",
+    "correct": true
+   },
+   {
+    "text": "Via aérea obstruída",
+    "correct": true
+   },
+   {
+    "text": "Arranhão no braço",
+    "correct": false
+   },
+   {
+    "text": "Sangramento intenso",
+    "correct": true
+   }
+  ],
+  "explanation": "São tratados antes das outras lesões.",
+  "reference": "Primeiros socorros"
+ },
+ {
+  "id": "ALT-EQEM-M7-01",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Uma pessoa está caída em um poço, sem resposta. Não há medição do ar. O que fazer?",
+  "options": [
+   {
+    "text": "Mandar a pessoa mais leve",
+    "correct": false
+   },
+   {
+    "text": "Não entrar e chamar equipe preparada",
+    "correct": true
+   },
+   {
+    "text": "Entrar com uma corda amarrada na cintura",
+    "correct": false
+   },
+   {
+    "text": "Entrar prendendo a respiração",
+    "correct": false
+   }
+  ],
+  "explanation": "Muitas mortes ocorrem com quem entra para ajudar.",
+  "reference": "NR-33"
+ },
+ {
+  "id": "ALT-EQEM-M7-02",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A vítima encosta em cabo elétrico. Qual é a primeira condição?",
+  "options": [
+   {
+    "text": "Usar luva de couro e puxar pela roupa",
+    "correct": false
+   },
+   {
+    "text": "Jogar água para esfriar",
+    "correct": false
+   },
+   {
+    "text": "Empurrar com barra de metal",
+    "correct": false
+   },
+   {
+    "text": "Confirmar o desligamento e o bloqueio",
+    "correct": true
+   }
+  ],
+  "explanation": "Sem isso, a equipe também leva choque.",
+  "reference": "NR-10"
+ },
+ {
+  "id": "ALT-EQEM-M7-03",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Um andaime caiu em parte e o resto balança. O que fazer?",
+  "options": [
+   {
+    "text": "Retirar peças soltas para aliviar o peso",
+    "correct": false
+   },
+   {
+    "text": "Escorar com tábuas e continuar",
+    "correct": false
+   },
+   {
+    "text": "Subir pelo lado que parece firme",
+    "correct": false
+   },
+   {
+    "text": "Isolar e esperar avaliação da estrutura",
+    "correct": true
+   }
+  ],
+  "explanation": "Pode haver novo colapso.",
+  "reference": "NR-35, 35.7.1, a"
+ },
+ {
+  "id": "ALT-EQEM-M7-04",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Raios se aproximam durante um simulado. Qual é a decisão?",
+  "options": [
+   {
+    "text": "Encerrar a atividade em altura",
+    "correct": true
+   },
+   {
+    "text": "Terminar mais rápido",
+    "correct": false
+   },
+   {
+    "text": "Continuar só com os experientes",
+    "correct": false
+   },
+   {
+    "text": "Trocar para corda seca",
+    "correct": false
+   }
+  ],
+  "explanation": "O limite de clima vale também para treino.",
+  "reference": "NR-35, 35.5.5.1"
+ },
+ {
+  "id": "ALT-EQEM-M7-05",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O plano cita altura, mas o acidente ocorreu em altura dentro de um tanque. Qual é a falha?",
+  "options": [
+   {
+    "text": "A equipe demorou a fazer o relatório",
+    "correct": false
+   },
+   {
+    "text": "O tanque deveria ser mais claro",
+    "correct": false
+   },
+   {
+    "text": "O cenário combinado não foi previsto",
+    "correct": true
+   },
+   {
+    "text": "O capacete era de outra cor",
+    "correct": false
+   }
+  ],
+  "explanation": "Entram requisitos de espaço confinado.",
+  "reference": "NR-33; NR-35, 35.7.1.1"
+ },
+ {
+  "id": "ALT-EQEM-M7-06",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "A vontade de ajudar justifica entrar sem controle do perigo.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A equipe só entra com o perigo controlado.",
+  "reference": "NR-35, 35.7.1, a"
+ },
+ {
+  "id": "ALT-EQEM-M7-07",
+  "module": 7,
+  "moduleTitle": "Resgate com riscos combinados",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que é critério de parada? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Falta de foto do local",
+    "correct": false
+   },
+   {
+    "text": "Atmosfera não avaliada",
+    "correct": true
+   },
+   {
+    "text": "Estrutura instável",
+    "correct": true
+   },
+   {
+    "text": "Energia sem bloqueio",
+    "correct": true
+   }
+  ],
+  "explanation": "Sem controle, a operação não continua.",
+  "reference": "NR-35, 35.7.1, a"
+ },
+ {
+  "id": "ALT-EQEM-M8-01",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Para que serve o simulado?",
+  "options": [
+   {
+    "text": "Mostrar a coragem da equipe para a empresa",
+    "correct": false
+   },
+   {
+    "text": "Cumprir a agenda do mês",
+    "correct": false
+   },
+   {
+    "text": "Substituir a inspeção do kit",
+    "correct": false
+   },
+   {
+    "text": "Achar falhas e corrigir o plano",
+    "correct": true
+   }
+  ],
+  "explanation": "O registro precisa virar melhoria.",
+  "reference": "NR-35, 35.7.1"
+ },
+ {
+  "id": "ALT-EQEM-M8-02",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O tempo até o kit chegou a 7 minutos. Qual ação ataca a causa?",
+  "options": [
+   {
+    "text": "Mudar o kit para perto do serviço",
+    "correct": true
+   },
+   {
+    "text": "Reduzir o número de simulados por ano",
+    "correct": false
+   },
+   {
+    "text": "Trocar a cor da bolsa do kit",
+    "correct": false
+   },
+   {
+    "text": "Pedir que todos corram mais",
+    "correct": false
+   }
+  ],
+  "explanation": "A etapa lenta é o acesso ao equipamento.",
+  "reference": "NR-35, 35.7.2"
+ },
+ {
+  "id": "ALT-EQEM-M8-03",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que fazer com o cinturão da vítima depois do acidente?",
+  "options": [
+   {
+    "text": "Entregar ao colega do turno",
+    "correct": false
+   },
+   {
+    "text": "Lavar e devolver ao armário",
+    "correct": false
+   },
+   {
+    "text": "Cortar na hora e jogar fora",
+    "correct": false
+   },
+   {
+    "text": "Preservar e retirar de uso",
+    "correct": true
+   }
+  ],
+  "explanation": "Ele ajuda na investigação e não volta ao uso.",
+  "reference": "NR-35, 35.6.6.5"
+ },
+ {
+  "id": "ALT-EQEM-M8-04",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quando rever o plano?",
+  "options": [
+   {
+    "text": "Quando o local, a equipe ou o serviço mudar",
+    "correct": true
+   },
+   {
+    "text": "Somente a cada cinco anos",
+    "correct": false
+   },
+   {
+    "text": "Somente depois de uma vítima",
+    "correct": false
+   },
+   {
+    "text": "Quando o supervisor sair de férias",
+    "correct": false
+   }
+  ],
+  "explanation": "A mudança pode criar outro cenário.",
+  "reference": "NR-35, 35.7.1.1"
+ },
+ {
+  "id": "ALT-EQEM-M8-05",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O simulado teve tempo bom, mas a dupla esqueceu de travar um conector. Como registrar?",
+  "options": [
+   {
+    "text": "Aprovado, porque o tempo foi bom",
+    "correct": false
+   },
+   {
+    "text": "Aprovado, com elogio à velocidade da dupla",
+    "correct": false
+   },
+   {
+    "text": "Falha crítica, com correção e repetição",
+    "correct": true
+   },
+   {
+    "text": "Sem registro, para não expor a dupla",
+    "correct": false
+   }
+  ],
+  "explanation": "Rapidez não compensa falha crítica.",
+  "reference": "Avaliação prática do curso"
+ },
+ {
+  "id": "ALT-EQEM-M8-06",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A equipe pode precisar de apoio emocional depois de uma emergência.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "O cuidado com as pessoas faz parte da resposta.",
+  "reference": "Boa prática de saúde no trabalho"
+ },
+ {
+  "id": "ALT-EQEM-M8-07",
+  "module": 8,
+  "moduleTitle": "Prontidão, simulados e melhoria",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que conferir no início do turno? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Rádio",
+    "correct": true
+   },
+   {
+    "text": "Escala da equipe",
+    "correct": true
+   },
+   {
+    "text": "Previsão do almoço",
+    "correct": false
+   },
+   {
+    "text": "Kit e acesso",
+    "correct": true
+   }
+  ],
+  "explanation": "São itens que falham sem aviso.",
+  "reference": "NR-35, 35.7.2"
+ }
+]

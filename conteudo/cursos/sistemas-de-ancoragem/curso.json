@@ -1,0 +1,110 @@
+{
+  "codigo": "ALT-ANC",
+  "slug": "sistemas-de-ancoragem",
+  "nome": "Sistemas de Ancoragem para Trabalho em Altura",
+  "versao": "0.9",
+  "subtitulo": "Curso presencial de 16 horas sobre seleção, montagem, uso e inspeção de sistemas de ancoragem.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 16,
+  "validadeMeses": 24,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Curso para quem monta, usa ou fiscaliza ancoragens. A turma aprende a diferença entre ponto definido e ponto improvisado, entende as forças do sistema e pratica a montagem com procedimento.\n\nNão é curso de projeto. O dimensionamento é de profissional legalmente habilitado.",
+  "objetivos": "Dizer quem projeta, seleciona, instala e usa cada ancoragem.\nReconhecer os tipos de dispositivo e ler a marcação.\nExplicar por que ângulo e flecha aumentam a força.\nMontar ancoragem temporária seguindo um procedimento.\nPrever quina, pêndulo, espaço livre e resgate.\nInspecionar, bloquear e registrar.",
+  "publico": "Trabalhadores autorizados para altura, montadores, supervisores e técnicos que montam, usam ou fiscalizam ancoragens.",
+  "prerequisitos": "Treinamento de NR-35 válido e aptidão para trabalho em altura no ASO.",
+  "conteudo": [
+    "Conceitos, responsabilidades e limites de atuação",
+    "Tipos de dispositivos, marcação e conformidade",
+    "Forças, ângulos e linhas horizontais",
+    "Projeto, procedimento e seleção de pontos",
+    "Montagem, compatibilidade, quina, pêndulo e espaço livre",
+    "Inspeção, bloqueio e registro",
+    "Prática de seleção, montagem, uso de linha e inspeção"
+  ],
+  "baseLegal": "NR-35 (Anexo II e itens 35.6 e 35.7)",
+  "modulos": [
+    {
+      "titulo": "O que é ancoragem e quem decide",
+      "aulas": [
+        {
+          "titulo": "Aula 1: O que é ancoragem e quem decide",
+          "minutos": 80
+        }
+      ]
+    },
+    {
+      "titulo": "Tipos de ancoragem e marcação",
+      "aulas": [
+        {
+          "titulo": "Aula 2: tipos de ancoragem e marcação",
+          "minutos": 80
+        }
+      ]
+    },
+    {
+      "titulo": "Forças: por que o ângulo e a flecha importam",
+      "aulas": [
+        {
+          "titulo": "Aula 3: forças: por que o ângulo e a flecha importam",
+          "minutos": 80
+        }
+      ]
+    },
+    {
+      "titulo": "Projeto, procedimento e seleção",
+      "aulas": [
+        {
+          "titulo": "Aula 4: projeto, procedimento e seleção",
+          "minutos": 80
+        }
+      ]
+    },
+    {
+      "titulo": "Montagem, uso e compatibilidade",
+      "aulas": [
+        {
+          "titulo": "Aula 5: montagem, uso e compatibilidade",
+          "minutos": 80
+        }
+      ]
+    },
+    {
+      "titulo": "Inspeção, retirada e registro",
+      "aulas": [
+        {
+          "titulo": "Aula 6: inspeção, retirada e registro",
+          "minutos": 80
+        }
+      ]
+    },
+    {
+      "titulo": "Atividades práticas presenciais",
+      "aulas": [
+        {
+          "titulo": "Prática 1: identificar e ler marcações",
+          "minutos": 60
+        },
+        {
+          "titulo": "Prática 2: selecionar pontos com procedimento",
+          "minutos": 90
+        },
+        {
+          "titulo": "Prática 3: montar ancoragem temporária",
+          "minutos": 130
+        },
+        {
+          "titulo": "Prática 4: linha horizontal: uso e passagem",
+          "minutos": 110
+        },
+        {
+          "titulo": "Prática 5: inspeção, bloqueio e avaliação individual",
+          "minutos": 90
+        }
+      ]
+    }
+  ],
+  "categoria": "Trabalho em Altura"
+}

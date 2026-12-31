@@ -1,0 +1,112 @@
+{
+  "codigo": "NR35-FORM",
+  "slug": "nr-35-formacao",
+  "nome": "NR-35 Trabalho em Altura, Formação",
+  "versao": "0.9",
+  "subtitulo": "Treinamento inicial presencial de 8 horas, com teoria, prática e avaliação.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 8,
+  "validadeMeses": 24,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Formação inicial para quem vai trabalhar acima de 2 metros, com risco de queda. O curso cobre o conteúdo mínimo da NR-35, do planejamento ao simulado de emergência, com metade do tempo em prática.\n\nO treinamento é 100% presencial, como a NR-35 exige desde julho de 2026. A plataforma reúne apostila, prova e certificado.",
+  "objetivos": "Reconhecer o trabalho em altura e suas regras.\nParticipar da Análise de Risco e entender a Permissão de Trabalho.\nInspecionar, ajustar e usar a proteção contra quedas.\nCalcular o fator de queda e conferir a zona livre de queda.\nAgir com segurança em uma emergência.",
+  "publico": "Trabalhadores que vão atuar acima de 2 metros do nível inferior, com risco de queda: manutenção, construção, montagem, limpeza, telecomunicações, energia, armazenagem e serviços.",
+  "prerequisitos": "18 anos completos. Atestado de saúde ocupacional (ASO) com aptidão para trabalho em altura antes da prática.",
+  "conteudo": [
+    "Normas e regulamentos aplicáveis ao trabalho em altura",
+    "Análise de Risco e condições impeditivas",
+    "Riscos potenciais e medidas de prevenção e controle",
+    "Sistemas, equipamentos e procedimentos de proteção coletiva",
+    "EPI para trabalho em altura: seleção, inspeção, conservação e limitação de uso",
+    "Uso seguro de escadas de uso individual",
+    "Acidentes típicos em trabalhos em altura",
+    "Condutas em emergências, com noções de resgate e primeiros socorros",
+    "Prática: inspeção, conexão, deslocamento, escada, planejamento em campo e simulado"
+  ],
+  "baseLegal": "NR-35 (itens 35.4.2 a 35.4.5) e NR-01 (item 1.7)",
+  "modulos": [
+    {
+      "titulo": "Normas, responsabilidades e autorização",
+      "aulas": [
+        {
+          "titulo": "Aula 1: normas, responsabilidades e autorização",
+          "minutos": 40
+        }
+      ]
+    },
+    {
+      "titulo": "Riscos e acidentes típicos",
+      "aulas": [
+        {
+          "titulo": "Aula 2: riscos e acidentes típicos",
+          "minutos": 35
+        }
+      ]
+    },
+    {
+      "titulo": "Análise de Risco, procedimento e Permissão de Trabalho",
+      "aulas": [
+        {
+          "titulo": "Aula 3: Análise de Risco, procedimento e PT",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Proteção coletiva e escadas",
+      "aulas": [
+        {
+          "titulo": "Aula 4: proteção coletiva e escadas",
+          "minutos": 35
+        }
+      ]
+    },
+    {
+      "titulo": "EPI, ancoragem e fator de queda",
+      "aulas": [
+        {
+          "titulo": "Aula 5: EPI, ancoragem e fator de queda",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Emergência, resgate e primeiros socorros",
+      "aulas": [
+        {
+          "titulo": "Aula 6: emergência, resgate e primeiros socorros",
+          "minutos": 35
+        }
+      ]
+    },
+    {
+      "titulo": "Atividades práticas presenciais",
+      "aulas": [
+        {
+          "titulo": "Prática 1: inspeção e ajuste do equipamento",
+          "minutos": 45
+        },
+        {
+          "titulo": "Prática 2: conexão e deslocamento com talabarte duplo",
+          "minutos": 60
+        },
+        {
+          "titulo": "Prática 3: escada e trava-queda em linha vertical",
+          "minutos": 45
+        },
+        {
+          "titulo": "Prática 4: planejamento em campo",
+          "minutos": 40
+        },
+        {
+          "titulo": "Prática 5: simulado de emergência",
+          "minutos": 50
+        }
+      ]
+    }
+  ],
+  "categoria": "Trabalho em Altura"
+}
