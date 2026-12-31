@@ -26,6 +26,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     icons: [
       { src: "/brand/nexo-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/brand/nexo-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/brand/nexo-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
       { name: "Meus cursos", url: "/aprender" },
