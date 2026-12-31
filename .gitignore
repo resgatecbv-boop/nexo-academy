@@ -7,3 +7,5 @@ storage/
 next-env.d.ts
 .env.producao
 backups/
+# Pacotes de curso (gabaritos, apostilas e dossiês) nunca vão para o GitHub
+conteudo/

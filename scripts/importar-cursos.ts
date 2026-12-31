@@ -1,8 +1,9 @@
 /**
- * Importa os cursos prontos de conteudo/cursos como RASCUNHO, sem preço e sem publicar.
+ * Importa cursos prontos como RASCUNHO, sem preço e sem publicar.
  *
- *   npm run cursos:importar -- --responsavel=pessoa@escola.com.br [--empresa=slug] [--conferir] [pasta ...]
+ *   npm run cursos:importar -- --responsavel=pessoa@escola.com.br [--empresa=slug] [--pasta=caminho] [--conferir] [curso ...]
  *
+ * A pasta padrão é conteudo/cursos, que fica fora do Git porque traz o gabarito das provas.
  * --conferir só valida os arquivos, sem tocar no banco. Curso que já existe (mesmo código ou endereço) é pulado.
  */
 import { existsSync, readdirSync } from "node:fs";
@@ -13,15 +14,21 @@ import { importCoursePackage, readCoursePackage } from "../src/server/course-imp
 async function main() {
   const args = process.argv.slice(2);
   const opt = (name: string) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3).trim();
-  const root = path.resolve(__dirname, "../conteudo/cursos");
+  const root = path.resolve(opt("pasta") ?? path.join(__dirname, "../conteudo/cursos"));
+  if (!existsSync(root)) throw new Error(`Pasta de cursos não encontrada: ${root}`);
   const chosen = args.filter((a) => !a.startsWith("--"));
   const dirs = chosen.length
     ? chosen.map((d) => (existsSync(d) ? path.resolve(d) : path.join(root, d)))
     : readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(root, d.name)).sort();
 
   if (args.includes("--conferir")) {
+    const seen = new Set<string>();
     for (const dir of dirs) {
       const p = await readCoursePackage(dir);
+      for (const k of [p.course.codigo, p.course.slug]) {
+        if (seen.has(k)) throw new Error(`Código ou endereço repetido entre os cursos: ${k}`);
+        seen.add(k);
+      }
       console.log(`✓ ${p.course.codigo}: ${p.course.cargaHoras} h, ${p.questions.length} questões, ${p.handout ? "com" : "SEM"} apostila`);
     }
     return;
@@ -37,6 +44,7 @@ async function main() {
   for (const dir of dirs) {
     const r = await importCoursePackage(dir, { companyId: company.id, ownerId: owner.id });
     console.log(r.created ? `✓ ${r.code}: rascunho criado com ${r.questions} questões` : `- ${r.code}: já existe, nada foi alterado`);
+    if (r.created && r.blocked) console.log(`  ! NÃO PUBLICAR ${r.code}: ${r.blocked} O certificado ficou desligado.`);
   }
   console.log("Os cursos estão em rascunho. Defina o preço e publique no painel depois da aprovação do responsável técnico.");
 }

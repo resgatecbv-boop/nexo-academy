@@ -9,7 +9,7 @@ import { sniffFile, sniffImage, storage } from "@/lib/storage";
 import { assertLimit } from "@/server/saas/limits";
 
 /**
- * Importa um curso pronto (pasta em conteudo/cursos) como RASCUNHO.
+ * Importa um curso pronto (pasta fora do repositório, porque traz o gabarito) como RASCUNHO.
  * Nunca publica, nunca define preço e nunca altera um curso que já existe com o mesmo código:
  * o que a equipe editou no painel fica preservado.
  */
@@ -26,6 +26,7 @@ const courseSchema = z.object({
   prerequisitos: z.string().trim().max(2_000),
   conteudo: z.array(z.string().trim().min(3)).min(1),
   baseLegal: z.string().optional(),
+  bloqueio: z.string().trim().min(10).optional(), // impedimento conhecido: o curso entra sem emissão de certificado
   categoria: z.string().optional(),
   modalidade: z.enum(["PRESENCIAL", "HIBRIDO", "ONLINE", "AO_VIVO", "GRAVADO"]),
   cargaHoras: z.number().positive(),
@@ -78,6 +79,11 @@ export async function importCoursePackage(dir: string, target: { companyId: stri
   if (!member) throw invalid("A pessoa responsável precisa ter vínculo ativo com a empresa.");
   const category = c.categoria ? await db.category.findFirst({ where: { companyId, name: c.categoria }, select: { id: true } }) : null;
   const presential = c.modalidade === "PRESENCIAL" || c.modalidade === "HIBRIDO";
+  // No curso híbrido, só a prática é sempre presencial; a teoria segue o que a escola definir para a turma.
+  const activity = (title: string, minutes: number) =>
+    c.modalidade === "PRESENCIAL" || /^prática|\(presencial\)/i.test(title)
+      ? { title: "Atividade presencial", body: `Esta aula é presencial e dura ${minutes} minutos.\n\nMarque como concluída só depois de participar. A presença e a prática são registradas pela equipe do curso.` }
+      : { title: "Aula teórica", body: `Esta aula teórica dura ${minutes} minutos. A escola informa se a sua turma terá a teoria presencial ou on-line.\n\nEstude o tema na apostila e marque como concluída só depois de participar da aula.` };
   const written: string[] = [];
 
   try {
@@ -93,7 +99,7 @@ export async function importCoursePackage(dir: string, target: { companyId: stri
           syllabus: [...c.conteudo, ...(c.baseLegal ? [`Base legal: ${c.baseLegal}`] : [])].join("\n"),
           workloadMinutes: Math.round(c.cargaHoras * 60), modality: c.modalidade, minGrade: c.notaMinima,
           minAttendance: presential ? 100 : null, requiresPractical: c.exigePratica,
-          certificateEnabled: true, certificateValidityMonths: c.validadeMeses ?? null,
+          certificateEnabled: !c.bloqueio, certificateValidityMonths: c.validadeMeses ?? null,
         },
       });
       if (cover) {
@@ -127,7 +133,7 @@ export async function importCoursePackage(dir: string, target: { companyId: stri
           await tx.lesson.create({
             data: {
               courseId: course.id, moduleId: mod.id, title: a.titulo, position: i + 1, durationMinutes: a.minutos,
-              ...(presential ? { items: { create: { position: 1, type: "TEXT" as const, title: "Atividade presencial", body: `Esta aula é presencial e dura ${a.minutos} minutos.\n\nMarque como concluída só depois de participar. A presença e a prática são registradas pela equipe do curso.` } } } : {}),
+              ...(presential ? { items: { create: { position: 1, type: "TEXT" as const, ...activity(a.titulo, a.minutos) } } } : {}),
             },
           });
         }
@@ -155,10 +161,10 @@ export async function importCoursePackage(dir: string, target: { companyId: stri
           questions: { create: ids.map((questionId, i) => ({ questionId, position: i + 1 })) },
         },
       });
-      await audit({ action: "course.imported", companyId, entityType: "course", entityId: course.id, metadata: { code: c.codigo, version: c.versao, questions: ids.length, handout: !!handout } }, tx);
+      await audit({ action: "course.imported", companyId, entityType: "course", entityId: course.id, metadata: { code: c.codigo, version: c.versao, questions: ids.length, handout: !!handout, ...(c.bloqueio ? { blocked: c.bloqueio } : {}) } }, tx);
       return course.id;
     }, { timeout: 120_000, maxWait: 10_000 });
-    return { created: true as const, code: c.codigo, courseId, questions: questions.length };
+    return { created: true as const, code: c.codigo, courseId, questions: questions.length, blocked: c.bloqueio };
   } catch (e) {
     await Promise.all(written.map((k) => storage.remove(k)));
     throw e;
