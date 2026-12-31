@@ -2,7 +2,9 @@ import { academyCover, academyBanner, academyLogo } from "@/lib/academy-art";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/current";
 import { AppError } from "@/lib/errors";
-import { getStudentCourse } from "@/server/learning";
+import { canRestartWithSubscription, getStudentCourse } from "@/server/learning";
+import { coursePrice } from "@/lib/price";
+import { RestartButton } from "./restart";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { Alert, Badge, ButtonLink, Card, EmptyState } from "@/components/ui";
@@ -31,6 +33,7 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
     enrollment && !preview ? completionStatus(enrollment.id) : Promise.resolve(null),
     enrollment ? db.certificate.findUnique({ where: { enrollmentId: enrollment.id }, select: { code: true, status: true } }) : Promise.resolve(null),
   ]);
+  const canRestart = !!enrollment && (canRestartWithSubscription(enrollment) || (coursePrice(course) === 0 && enrollment.status === "COMPLETED")) && course.status === "PUBLISHED";
   const total = modules.reduce((s, m) => s + m.lessons.length, 0);
   const done = modules.reduce((s, m) => s + m.lessons.filter((l) => l.completed).length, 0);
   const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion) ?? academyCover(course.title);
@@ -80,11 +83,13 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
               <ul className="mt-4 space-y-1 border-t border-line pt-3 text-sm">
                 <li>{status.contentDone ? "✓" : "○"} Conteúdo concluído</li>
                 {status.exams.map((x) => <li key={x.examId}>{x.passed ? "✓" : "○"} {x.title} (mínimo {x.passing}%)</li>)}
+                {status.attendance.required && <li>{status.attendance.passed ? "✓" : "○"} Frequência mínima de {status.attendance.min}% {status.attendance.percent === null ? "(ainda não registrada)" : `(registrada: ${status.attendance.percent}%)`}</li>}
                 {status.practical.required && <li>{status.practical.passed ? "✓" : "○"} Avaliação prática {status.practical.last && !status.practical.passed ? "(não apto na última avaliação)" : ""}</li>}
               </ul>
             )}
             {enrollment?.status === "COMPLETED" && <p className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400">Curso concluído.</p>}
             {cert && cert.status === "VALID" && <ButtonLink href={`/api/certificados/${cert.code}/pdf`} variant="secondary" className="mt-3 w-full">Baixar certificado</ButtonLink>}
+            {enrollment?.status === "COMPLETED" && !preview && (canRestart ? <div className="mt-3"><RestartButton courseId={course.id} /></div> : course.status === "PUBLISHED" && <p className="mt-3 text-sm"><Link href={`/cursos/${course.slug}`} className="text-brand hover:underline">Quero refazer este curso</Link></p>)}
           </Card>
           <Card>
             <h2 className="mb-1 font-semibold">Tutor de IA</h2>

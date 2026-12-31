@@ -116,7 +116,7 @@ export async function getEmployee(ctx: AuthContext, orgId: string, employeeId: s
   const enrollments = await db.enrollment.findMany({
     where: { userId: e.userId, license: { orgId } },
     orderBy: { enrolledAt: "desc" },
-    select: { id: true, status: true, progressPercent: true, enrolledAt: true, completedAt: true, course: { select: { title: true } } },
+    select: { id: true, status: true, edition: true, progressPercent: true, enrolledAt: true, completedAt: true, course: { select: { title: true } } },
   });
   return { e, enrollments };
 }

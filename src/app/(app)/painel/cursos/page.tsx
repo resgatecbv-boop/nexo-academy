@@ -3,7 +3,8 @@ import { requireAuth } from "@/lib/auth/current";
 import { can } from "@/lib/rbac/context";
 import { redirect } from "next/navigation";
 import { COURSE_STATUS, listCourses, MODALITIES } from "@/server/courses";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { coursePrice, priceLabel } from "@/lib/price";
+import { formatDate } from "@/lib/format";
 import { Badge, ButtonLink, Card, EmptyState, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui";
 
 export const metadata = { title: "Cursos" };
@@ -45,8 +46,8 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
                 <Td>{c.owner.name}</Td>
                 <Td>{c._count.lessons}</Td>
                 <Td>{c._count.enrollments}</Td>
-                <Td>{c.priceCents ? formatCurrency(c.promoPriceCents ?? c.priceCents) : "Gratuito"}</Td>
-                <Td><Badge tone={tone[c.status]}>{COURSE_STATUS[c.status]}</Badge>{c.isTemplate && <span className="ml-1"><Badge>Modelo</Badge></span>}</Td>
+                <Td>{priceLabel(coursePrice(c))}</Td>
+                <Td><Badge tone={tone[c.status]}>{COURSE_STATUS[c.status]}</Badge>{c.reviewRequestedAt && <span className="ml-1"><Badge tone="brand">Aguardando aprovação</Badge></span>}{c.isTemplate && <span className="ml-1"><Badge>Modelo</Badge></span>}</Td>
               </tr>
             ))}
           </tbody>

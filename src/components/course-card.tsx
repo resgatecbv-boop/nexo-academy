@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatCurrency } from "@/lib/format";
+import { coursePrice, PRICE_UNDEFINED } from "@/lib/price";
 
 /** Capa gerada a partir do nome (sem imagem enviada): gradiente na cor da marca. */
 export function CourseCover({ title, label, className = "" }: { title: string; label?: string | null; className?: string }) {
@@ -15,8 +16,9 @@ export function CourseCover({ title, label, className = "" }: { title: string; l
   );
 }
 
-export function PriceTag({ price, promo, className = "" }: { price: number; promo: number | null; className?: string }) {
-  const final = promo ?? price;
+export function PriceTag({ price, promo, className = "" }: { price: number | null; promo: number | null; className?: string }) {
+  const final = coursePrice({ priceCents: price, promoPriceCents: promo });
+  if (price === null || final === null) return <span className={`font-bold text-muted ${className}`}>{PRICE_UNDEFINED}</span>;
   if (final <= 0) return <span className={`font-bold text-emerald-700 dark:text-emerald-400 ${className}`}>Gratuito</span>;
   return (
     <span className={className}>
@@ -26,7 +28,7 @@ export function PriceTag({ price, promo, className = "" }: { price: number; prom
   );
 }
 
-export function CourseCard({ href, title, subtitle, category, meta, price, promo }: { href: string; title: string; subtitle?: string | null; category?: string | null; meta: string; price: number; promo: number | null }) {
+export function CourseCard({ href, title, subtitle, category, meta, price, promo }: { href: string; title: string; subtitle?: string | null; category?: string | null; meta: string; price: number | null; promo: number | null }) {
   return (
     <Link href={href} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <CourseCover title={title} label={category} />

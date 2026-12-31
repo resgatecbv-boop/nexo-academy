@@ -15,7 +15,7 @@ export type ComplianceCode = keyof typeof COMPLIANCE;
 
 type Req = { id: string; courseId: string; recycleCourseId: string | null; validityMonths: number | null; normRef: string | null; course: { title: string } };
 type Enr = { id: string; courseId: string; status: string; completedAt: Date | null; progressPercent: number; course: { requiresPractical: boolean }; practicals: { result: string }[] };
-type Cert = { courseId: string; completedAt: Date; expiresAt: Date | null; status: string; code: string };
+type Cert = { enrollmentId?: string; courseId: string; completedAt: Date; expiresAt: Date | null; status: string; code: string };
 
 const addMonths = (d: Date, m: number) => { const x = new Date(d); x.setUTCMonth(x.getUTCMonth() + m); return x; };
 
@@ -29,7 +29,7 @@ export function evaluate(req: Req, enrollments: Enr[], certs: Cert[], now: Date,
   }
   for (const e of enrollments) {
     if (!courseIds.includes(e.courseId) || e.status !== "COMPLETED" || !e.completedAt) continue;
-    if (certs.some((c) => c.courseId === e.courseId && c.status !== "REVOKED")) continue; // já contado pelo certificado
+    if (certs.some((c) => (c.enrollmentId ? c.enrollmentId === e.id : c.courseId === e.courseId) && c.status !== "REVOKED")) continue; // já contado pelo certificado
     realized.push({ date: e.completedAt, expiresAt: req.validityMonths ? addMonths(e.completedAt, req.validityMonths) : null, courseId: e.courseId, code: null });
   }
   realized.sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -64,7 +64,7 @@ export async function complianceRows(employeeIds: string[]) {
   const courseIds = [...new Set(emps.flatMap((e) => e.jobRole?.requirements.flatMap((r) => [r.courseId, r.recycleCourseId].filter(Boolean) as string[]) ?? []))];
   const [enrollments, certs] = await Promise.all([
     db.enrollment.findMany({ where: { userId: { in: userIds }, courseId: { in: courseIds } }, select: { id: true, userId: true, courseId: true, status: true, completedAt: true, progressPercent: true, course: { select: { requiresPractical: true } }, practicals: { select: { result: true }, orderBy: { assessedAt: "desc" }, take: 1 } } }),
-    db.certificate.findMany({ where: { userId: { in: userIds }, courseId: { in: courseIds } }, select: { userId: true, courseId: true, completedAt: true, expiresAt: true, status: true, code: true } }),
+    db.certificate.findMany({ where: { userId: { in: userIds }, courseId: { in: courseIds } }, select: { enrollmentId: true, userId: true, courseId: true, completedAt: true, expiresAt: true, status: true, code: true } }),
   ]);
   const now = new Date();
   return emps.map((e) => ({

@@ -1,3 +1,4 @@
+import { accessEnded, CURRENT, currentKey, isFinished, openNewEdition } from "@/server/enrollments";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import type { ExternalProvider, Prisma } from "@prisma/client";
@@ -164,13 +165,17 @@ async function approve(companyId: string, provider: ExternalProvider, ev: Normal
       const t = new Date();
       for (const c of courses) {
         const expiresAt = c.accessDays ? new Date(t.getTime() + c.accessDays * 86400_000) : null;
-        const e = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId: c.id } } });
+        const e = await tx.enrollment.findUnique({ where: currentKey(user.id, c.id) });
         if (!e) {
           await tx.enrollment.create({ data: { companyId, userId: user.id, courseId: c.id, source: "EXTERNAL", expiresAt } });
           granted.push(c.id);
+        } else if (isFinished(e) && accessEnded(e, t)) {
+          // Concluiu, perdeu o acesso e comprou de novo: nova edição, com novo certificado.
+          await openNewEdition(tx, e, { source: "EXTERNAL", expiresAt });
+          granted.push(c.id);
         } else if (e.status === "CANCELLED" || e.status === "EXPIRED" || (e.expiresAt && e.expiresAt <= t)) {
           // Nova compra depois do fim do acesso: reabre com novo prazo.
-          await tx.enrollment.update({ where: { id: e.id }, data: { status: e.status === "COMPLETED" ? "COMPLETED" : "ACTIVE", source: "EXTERNAL", expiresAt, cancelledAt: null } });
+          await tx.enrollment.update({ where: { id: e.id }, data: { status: "ACTIVE", source: "EXTERNAL", expiresAt, cancelledAt: null } });
           granted.push(c.id);
         } else if (e.source === "EXTERNAL") {
           // Já liberado por outra venda externa: esta venda também sustenta o acesso e pode estender o prazo.
@@ -232,7 +237,7 @@ async function revoke(companyId: string, provider: ExternalProvider, ev: Normali
       const others = await tx.externalSale.findMany({ where: { companyId, userId: sale.userId, status: "APPROVED", id: { not: sale.id } }, select: { courseIds: true } });
       const keep = new Set(others.flatMap((o) => o.courseIds));
       cancelled = sale.courseIds.filter((c) => !keep.has(c));
-      await tx.enrollment.updateMany({ where: { userId: sale.userId, courseId: { in: cancelled }, source: "EXTERNAL", status: { in: ["ACTIVE", "COMPLETED"] } }, data: { status: "CANCELLED", cancelledAt: new Date() } });
+      await tx.enrollment.updateMany({ where: { userId: sale.userId, ...CURRENT, courseId: { in: cancelled }, source: "EXTERNAL", status: { in: ["ACTIVE", "COMPLETED"] } }, data: { status: "CANCELLED", cancelledAt: new Date() } });
     }
     await tx.externalSale.update({ where: { id: sale.id }, data: { status: "REVOKED", lastEvent: ev.event } });
     await audit({ action: "external_sale.revoked", companyId, entityType: "external_sale", entityId: ev.transactionId, metadata: { provider, productId, event: ev.event, courses: cancelled } }, tx);

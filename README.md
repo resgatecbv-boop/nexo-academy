@@ -184,3 +184,11 @@ deixar de receber as mensagens automáticas da escola.
 ## Versão de teste on-line
 
 Para testar pelo navegador sem VPS: `deploy/DEMO-ONLINE.md` (Render gratuito, `render.yaml` + `Dockerfile.demo`, `DEMO_MODE=true`).
+
+## Regras de publicação, preço, conclusão e nova edição
+
+- **Preço:** vazio é "a definir" (aparece no catálogo, mas não vende nem libera acesso). Gratuito é só quando o preço é 0.
+- **Aprovação:** quem monta o curso envia para aprovação; só quem tem a permissão "Aprovar e publicar cursos" publica. O nome, a data e os critérios aprovados ficam na auditoria.
+- **Frequência:** curso presencial ou híbrido só conclui e emite certificado com a frequência mínima registrada em Alunos. Se a avaliação prática for exigida, ela também precisa estar registrada como apto.
+- **Nova edição:** quem já concluiu pode refazer (matrícula manual, compra, licença, assinatura ou curso gratuito). A edição anterior, com provas e certificado, fica guardada. Em vendas externas, a nova edição só abre se o acesso anterior tiver terminado.
+- **Questões:** cada tentativa guarda uma cópia das questões. Editar uma questão só vale para as próximas tentativas.

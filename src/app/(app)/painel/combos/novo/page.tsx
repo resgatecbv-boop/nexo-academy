@@ -1,3 +1,4 @@
+import { priceLabel } from "@/lib/price";
 import { requireAuth } from "@/lib/auth/current";
 import { coursePrice, sellableCoursesForCombo } from "@/server/commerce";
 import { formatCurrency } from "@/lib/format";
@@ -12,7 +13,7 @@ export default async function NewComboPage() {
   return (
     <>
       <PageHeader title="Novo combo" />
-      <Card className="max-w-3xl"><ComboForm courses={courses.map((c) => ({ id: c.id, title: c.title, status: c.status, price: formatCurrency(coursePrice(c)) }))} /></Card>
+      <Card className="max-w-3xl"><ComboForm courses={courses.map((c) => ({ id: c.id, title: c.title, status: c.status, price: priceLabel(coursePrice(c)) }))} /></Card>
     </>
   );
 }

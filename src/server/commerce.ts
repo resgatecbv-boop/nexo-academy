@@ -1,4 +1,6 @@
 import { applySubscriptionCharge, applySubscriptionState } from "@/server/subscriptions";
+import { coursePrice } from "@/lib/price";
+import { accessEnded, CURRENT, currentKey, isFinished, openNewEdition } from "@/server/enrollments";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -20,7 +22,7 @@ import { orgAccess, assertOrgWide } from "@/server/corporate/orgs";
 type Tx = Prisma.TransactionClient;
 const now = () => new Date();
 
-export const coursePrice = (c: { priceCents: number; promoPriceCents: number | null }) => c.promoPriceCents ?? c.priceCents;
+export { coursePrice };
 
 // ============================================================ vitrine pública
 
@@ -67,12 +69,19 @@ export async function comboPage(companyId: string, slug: string) {
 
 /** Cursos aos quais o usuário já tem acesso válido. */
 async function activeCourseIds(userId: string, courseIds: string[]) {
-  const rows = await db.enrollment.findMany({ where: { userId, courseId: { in: courseIds }, status: { in: ["ACTIVE", "COMPLETED"] }, OR: [{ expiresAt: null }, { expiresAt: { gt: now() } }] }, select: { courseId: true } });
-  return new Set(rows.map((r) => r.courseId));
+  const rows = await db.enrollment.findMany({ where: { userId, ...CURRENT, courseId: { in: courseIds }, status: { in: ["ACTIVE", "COMPLETED"] }, OR: [{ expiresAt: null }, { expiresAt: { gt: now() } }] }, select: { courseId: true, status: true } });
+  // "studying": ainda em andamento. Quem já concluiu pode comprar de novo para refazer.
+  return { all: new Set(rows.map((r) => r.courseId)), studying: new Set(rows.filter((r) => r.status === "ACTIVE").map((r) => r.courseId)) };
 }
 
 export async function hasAccess(userId: string, courseId: string) {
-  return (await activeCourseIds(userId, [courseId])).has(courseId);
+  return (await activeCourseIds(userId, [courseId])).all.has(courseId);
+}
+
+/** Tem acesso e já concluiu: a página do curso oferece refazer. */
+export async function hasCompleted(userId: string, courseId: string) {
+  const e = await db.enrollment.findUnique({ where: currentKey(userId, courseId) });
+  return !!e && isFinished(e);
 }
 
 // ============================================================ carrinho
@@ -88,9 +97,11 @@ export async function addToCart(ctx: AuthContext, input: { courseId?: string; co
   if (input.courseId) {
     const c = await db.course.findFirst({ where: { ...sellableCourse(companyId), id: input.courseId } });
     if (!c) throw notFound("Curso indisponível para compra.");
-    if (coursePrice(c) <= 0) throw invalid("Este curso é gratuito: use o botão de inscrição.");
+    const price = coursePrice(c);
+    if (price === null) throw invalid("O preço deste curso ainda não foi definido. Fale com a escola.");
+    if (price <= 0) throw invalid("Este curso é gratuito: use o botão de inscrição.");
     if (c.closeAt && c.closeAt < now()) throw invalid("As matrículas deste curso estão encerradas.");
-    if (await hasAccess(ctx.userId, c.id)) throw conflict("Você já tem acesso a este curso.");
+    if ((await activeCourseIds(ctx.userId, [c.id])).studying.has(c.id)) throw conflict("Você já tem acesso a este curso.");
     let bumpOfCourseId: string | null = null;
     if (input.bumpOf) {
       // Oferta extra: só vale com o curso principal no carrinho e enquanto a oferta estiver configurada.
@@ -170,21 +181,22 @@ async function cartLines(ctx: AuthContext): Promise<Line[]> {
     }
     if (i.course) {
       const c = i.course;
+      const price = coursePrice(c);
       const ok = c.status === "PUBLISHED" && !c.isTemplate && c.companyId === companyId && (!c.publishAt || c.publishAt <= t);
       const parent = i.bumpOfCourseId ? inCart.get(i.bumpOfCourseId) : undefined;
-      const bump = parent && parent.bumpCourseId === c.id && parent.bumpPriceCents != null && parent.bumpPriceCents > 0 && parent.bumpPriceCents < coursePrice(c) ? parent.bumpPriceCents : null;
+      const bump = parent && parent.bumpCourseId === c.id && parent.bumpPriceCents != null && parent.bumpPriceCents > 0 && price !== null && parent.bumpPriceCents < price ? parent.bumpPriceCents : null;
       return {
         ...none, kind: "course", cartItemId: i.id, courseId: c.id, title: bump ? `${c.title} (oferta especial)` : c.title, slug: `/cursos/${c.slug}`,
-        unitCents: bump ?? coursePrice(c), listCents: bump ? Math.max(c.priceCents, coursePrice(c)) : c.priceCents, courseIds: [c.id],
-        problem: !ok ? "Curso indisponível" : c.closeAt && c.closeAt < t ? "Matrículas encerradas" : owned.has(c.id) ? "Você já tem acesso" : coursePrice(c) <= 0 ? "Curso gratuito" : null,
+        unitCents: bump ?? price ?? 0, listCents: c.priceCents ?? 0, courseIds: [c.id],
+        problem: !ok ? "Curso indisponível" : c.closeAt && c.closeAt < t ? "Matrículas encerradas" : owned.studying.has(c.id) ? "Você já tem acesso" : price === null ? "Preço a definir" : price <= 0 ? "Curso gratuito" : null,
       };
     }
     const k = i.combo!;
     const ids = k.courses.filter((c) => c.course.status === "PUBLISHED").map((c) => c.courseId);
-    const list = k.courses.filter((c) => c.course.status === "PUBLISHED").reduce((s, c) => s + coursePrice(c.course), 0);
+    const list = k.courses.filter((c) => c.course.status === "PUBLISHED").reduce((s, c) => s + (coursePrice(c.course) ?? 0), 0);
     return {
       ...none, kind: "combo", cartItemId: i.id, comboId: k.id, title: k.title, slug: `/combos/${k.slug}`, unitCents: k.priceCents, listCents: Math.max(list, k.priceCents), courseIds: ids,
-      problem: k.status !== "ACTIVE" || ids.length === 0 ? "Combo indisponível" : ids.every((id) => owned.has(id)) ? "Você já tem todos os cursos" : null,
+      problem: k.status !== "ACTIVE" || ids.length === 0 ? "Combo indisponível" : ids.every((id) => owned.all.has(id)) ? "Você já tem todos os cursos" : null,
     };
   });
 }
@@ -275,10 +287,10 @@ async function bumpOffers(ctx: AuthContext, lines: Line[]) {
   const seen = new Set<string>();
   return parents.flatMap((p) => {
     const b = p.bumpCourse;
-    if (!b || seen.has(b.id) || inCart.has(b.id) || owned.has(b.id)) return [];
+    if (!b || seen.has(b.id) || inCart.has(b.id) || owned.all.has(b.id)) return [];
     const sellable = b.status === "PUBLISHED" && !b.isTemplate && b.companyId === ctx.companyId && (!b.publishAt || b.publishAt <= t) && !(b.closeAt && b.closeAt < t);
     const list = coursePrice(b);
-    if (!sellable || !p.bumpPriceCents || p.bumpPriceCents >= list) return [];
+    if (!sellable || list === null || !p.bumpPriceCents || p.bumpPriceCents >= list) return [];
     seen.add(b.id);
     return [{ parentCourseId: p.id, courseId: b.id, title: b.title, slug: `/cursos/${b.slug}`, priceCents: p.bumpPriceCents, listCents: list, summary: b.subtitle ?? null }];
   });
@@ -304,7 +316,9 @@ export async function setCourseBump(ctx: AuthContext, courseId: string, input: u
     if (!b) throw invalid("O curso da oferta precisa estar publicado e à venda.");
     const price = reais(d.bumpPrice);
     if (!Number.isFinite(price) || price <= 0) throw new z.ZodError([{ code: "custom", path: ["bumpPrice"], message: "Informe o preço especial." }]);
-    if (price >= coursePrice(b)) throw new z.ZodError([{ code: "custom", path: ["bumpPrice"], message: `O preço especial deve ser menor que o preço atual (${(coursePrice(b) / 100).toFixed(2).replace(".", ",")}).` }]);
+    const current = coursePrice(b);
+    if (current === null) throw invalid("Defina o preço do outro curso antes de criar a oferta.");
+    if (price >= current) throw new z.ZodError([{ code: "custom", path: ["bumpPrice"], message: `O preço especial deve ser menor que o preço atual (${(current / 100).toFixed(2).replace(".", ",")}).` }]);
     await db.course.update({ where: { id: course.id }, data: { bumpCourseId: b.id, bumpPriceCents: price } });
   }
   await audit({ action: "course.bump_updated", companyId, actorUserId: ctx.userId, entityType: "course", entityId: course.id, metadata: { bumpCourseId: d.bumpCourseId || null }, ip: ctx.ip, userAgent: ctx.userAgent });
@@ -390,6 +404,7 @@ export async function buyLicenses(ctx: AuthContext, orgId: string, input: unknow
   const course = await db.course.findFirst({ where: { id: d.courseId, ...sellableCourse(s.org.companyId) }, select: { id: true, title: true, priceCents: true, promoPriceCents: true } });
   if (!course) throw invalid("Curso indisponível para venda.");
   const unit = coursePrice(course);
+  if (unit === null) throw invalid("O preço deste curso ainda não foi definido. Fale com a escola.");
   const total = unit * d.quantity;
   let provider: PaymentProvider | null = null;
   if (total > 0) {
@@ -504,13 +519,18 @@ async function grantAccess(tx: Tx, order: { id: string; companyId: string; userI
     if (it.mentorshipGroupId) await addMember(tx, it.mentorshipGroupId, order.userId, order.id);
   }
   const ids = [...new Set(order.items.flatMap((i) => i.courseIds))];
+  const direct = new Set(order.items.map((i) => i.courseId));
   const courses = await tx.course.findMany({ where: { id: { in: ids }, companyId: order.companyId }, select: { id: true, accessDays: true } });
   for (const c of courses) {
     const expiresAt = c.accessDays ? new Date(Date.now() + c.accessDays * 86_400_000) : null;
-    const e = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: order.userId, courseId: c.id } } });
+    const e = await tx.enrollment.findUnique({ where: currentKey(order.userId, c.id) });
     if (!e) {
       await tx.enrollment.create({ data: { companyId: order.companyId, userId: order.userId, courseId: c.id, source: "PURCHASE", orderId: order.id, expiresAt } });
+    } else if (isFinished(e) && (direct.has(c.id) || accessEnded(e))) {
+      // Comprou de novo um curso concluído: começa outra edição, com novo certificado.
+      await openNewEdition(tx, e, { source: "PURCHASE", orderId: order.id, expiresAt });
     } else if (e.status === "COMPLETED") {
+      // Veio dentro de um combo e o acesso ainda vale: mantém a conclusão.
       await tx.enrollment.update({ where: { id: e.id }, data: { orderId: order.id, expiresAt } });
     } else {
       await tx.enrollment.update({ where: { id: e.id }, data: { status: "ACTIVE", source: "PURCHASE", orderId: order.id, expiresAt, cancelledAt: null } });
@@ -522,7 +542,7 @@ async function revokeAccess(tx: Tx, orderId: string) {
   await revokeCreditsForOrder(tx, orderId);
   await removeMembersForOrder(tx, orderId);
   await revokeLicensesForOrder(tx, orderId);
-  await tx.enrollment.updateMany({ where: { orderId, status: { in: ["ACTIVE", "COMPLETED"] } }, data: { status: "CANCELLED", cancelledAt: now() } });
+  await tx.enrollment.updateMany({ where: { orderId, ...CURRENT, status: { in: ["ACTIVE", "COMPLETED"] } }, data: { status: "CANCELLED", cancelledAt: now() } });
 }
 
 /** Processa um webhook já com o corpo bruto. Registra o evento para idempotência. */

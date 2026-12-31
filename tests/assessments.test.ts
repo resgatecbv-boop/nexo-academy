@@ -11,12 +11,12 @@ import type { AuthContext } from "@/lib/rbac/context";
 
 const ago = (s: number) => new Date(Date.now() - s * 1000);
 
-async function course(manager: AuthContext, extra: Record<string, string> = {}) {
-  const c = await courses.createCourse(manager, { title: `Curso ${uid()}`, code: `C-${uid().toUpperCase()}`, modality: "ONLINE", level: "INICIANTE", workloadHours: "8", syllabus: "1. Teoria do fogo\n2. Extintores", ...extra });
+async function course(manager: AuthContext, extra: Record<string, string> = {}, approver = manager) {
+  const c = await courses.createCourse(manager, { title: `Curso ${uid()}`, code: `C-${uid().toUpperCase()}`, modality: "ONLINE", level: "INICIANTE", workloadHours: "8", price: "0", syllabus: "1. Teoria do fogo\n2. Extintores", ...extra });
   const mod = await db.module.findFirstOrThrow({ where: { courseId: c!.id } });
   const l = await content.addLesson(manager, mod.id, "Aula 1");
   const item = await content.addItem(manager, l.id, { type: "TEXT", body: "Conteúdo" });
-  await courses.setCourseStatus(manager, c!.id, "PUBLISHED");
+  await courses.setCourseStatus(approver, c!.id, "PUBLISHED");
   return { course: c!, lesson: l, item };
 }
 
@@ -25,7 +25,7 @@ const q = (statement: string, correct: number, n = 4) => ({
 });
 
 async function finishContent(aluno: AuthContext, courseId: string, lessonId: string, itemId: string) {
-  const e = await learning.selfEnroll(aluno, courseId).catch(async () => db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId } } }));
+  const e = await learning.selfEnroll(aluno, courseId).catch(async () => db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId, archiveKey: "" } } }));
   await learning.openLesson(aluno, courseId, lessonId);
   await db.lessonProgress.updateMany({ where: { enrollmentId: e.id }, data: { startedAt: ago(60) } });
   await learning.confirmItem(aluno, itemId);
@@ -59,7 +59,8 @@ describe("questões", () => {
     const co = await makeCompany();
     const { ctx: p1 } = await makeUser({ companyId: co.id, roleKey: "teacher" });
     const { ctx: p2 } = await makeUser({ companyId: co.id, roleKey: "teacher" });
-    const { course: c } = await course(p1);
+    const { ctx: admin } = await makeUser({ companyId: co.id, roleKey: "company_admin" });
+    const { course: c } = await course(p1, {}, admin);
     await expect(A.createQuestion(p2, c.id, q("Pergunta alheia", 0))).rejects.toThrow(/responsabilidade/);
     await expect(A.listQuestions(p2, c.id)).rejects.toThrow();
   });

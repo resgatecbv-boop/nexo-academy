@@ -12,7 +12,7 @@ const courseInput = (o: Record<string, string> = {}) => ({ title: `Curso ${uid()
 
 /** Curso publicado com 2 aulas de texto; a 2ª depende da 1ª. */
 async function setupCourse(manager: AuthContext, opts: { price?: string } = {}) {
-  const c = await courses.createCourse(manager, courseInput(opts.price ? { price: opts.price } : {}));
+  const c = await courses.createCourse(manager, courseInput({ price: opts.price ?? "0" }));
   const mod = await db.module.findFirstOrThrow({ where: { courseId: c!.id } });
   const l1 = await content.addLesson(manager, mod.id, "Aula 1");
   const l2 = await content.addLesson(manager, mod.id, "Aula 2");

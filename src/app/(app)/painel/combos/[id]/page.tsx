@@ -1,3 +1,4 @@
+import { priceLabel } from "@/lib/price";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/current";
 import { coursePrice, getCombo, sellableCoursesForCombo } from "@/server/commerce";
@@ -18,7 +19,7 @@ export default async function EditComboPage({ params, searchParams }: { params: 
       {sp.salvo && <div className="mb-4 max-w-3xl"><Alert tone="success">Combo salvo.</Alert></div>}
       <Card className="max-w-3xl">
         <ComboForm combo={{ id: combo.id, title: combo.title, description: combo.description, status: combo.status, price: (combo.priceCents / 100).toFixed(2).replace(".", ","), courseIds: combo.courses.map((c) => c.courseId) }}
-          courses={courses.map((c) => ({ id: c.id, title: c.title, status: c.status, price: formatCurrency(coursePrice(c)) }))} />
+          courses={courses.map((c) => ({ id: c.id, title: c.title, status: c.status, price: priceLabel(coursePrice(c)) }))} />
       </Card>
     </>
   );

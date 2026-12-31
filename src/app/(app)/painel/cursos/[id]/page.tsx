@@ -8,7 +8,7 @@ import { companyTz } from "@/server/mentorship/mentors";
 import { ImageUpload } from "@/components/image-upload";
 import { imageUrl } from "@/server/sales-images";
 import { sellableCoursesForCombo } from "@/server/commerce";
-import { formatCurrency } from "@/lib/format";
+import { coursePrice, priceLabel } from "@/lib/price";
 import { BumpForm } from "./bump-form";
 
 export const metadata = { title: "Curso" };
@@ -21,7 +21,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
   const all = can(ctx, "courses.manage_all");
   const [categories, teachers, tz] = await Promise.all([listCategories(ctx.companyId!), listTeachers(ctx), companyTz(ctx.companyId!)]);
   const bumpChoices = can(ctx, "sales.manage")
-    ? (await sellableCoursesForCombo(ctx)).filter((x) => x.id !== c.id && x.status === "PUBLISHED" && (x.promoPriceCents ?? x.priceCents) > 0)
+    ? (await sellableCoursesForCombo(ctx)).filter((x) => x.id !== c.id && x.status === "PUBLISHED" && (coursePrice(x) ?? 0) > 0)
     : null;
   const tlist = [...teachers];
   for (const extra of [c.owner, ...c.instructors.map((i) => i.user)]) if (!tlist.some((t) => t.id === extra.id)) tlist.push(extra);
@@ -37,7 +37,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
         <Card className="mb-4 max-w-4xl space-y-3">
           <h2 className="text-lg font-semibold">Oferta extra no carrinho</h2>
           <p className="text-sm text-muted">Quem colocar este curso no carrinho vê a oferta de outro curso por um preço especial, com um clique para adicionar ao mesmo pedido.</p>
-          <BumpForm courseId={c.id} courses={bumpChoices.map((x) => ({ id: x.id, title: x.title, price: formatCurrency(x.promoPriceCents ?? x.priceCents) }))}
+          <BumpForm courseId={c.id} courses={bumpChoices.map((x) => ({ id: x.id, title: x.title, price: priceLabel(coursePrice(x)) }))}
             bumpCourseId={c.bumpCourseId ?? ""} bumpPrice={c.bumpPriceCents ? (c.bumpPriceCents / 100).toFixed(2).replace(".", ",") : ""} />
         </Card>
       )}
