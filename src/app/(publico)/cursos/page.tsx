@@ -80,7 +80,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
             <h2 className="text-2xl font-extrabold text-brand">Combos</h2>
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {combos.map((k) => {
-                const list = k.courses.reduce((s, c) => s + coursePrice(c.course), 0);
+                const list = k.courses.reduce((s, c) => s + (coursePrice(c.course) ?? 0), 0);
                 const pic = k.courses.find((c) => c.course.coverKey)?.course;
                 return (
                   <OfferCard key={k.id} href={`/combos/${k.slug}`}

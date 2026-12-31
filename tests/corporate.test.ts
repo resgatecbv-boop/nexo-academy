@@ -89,7 +89,7 @@ describe("colaboradores, matriz e licenças", () => {
     const s = await setup();
     const a = await E.addEmployee(s.admin, s.orgId, emp("Ana Souza", s.matriz.id, s.jobRoleId));
     expect(a.enrolled).toHaveLength(1);
-    const enr = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: a.employee.userId, courseId: s.nr10.id } } });
+    const enr = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: a.employee.userId, courseId: s.nr10.id, archiveKey: "" } } });
     expect(enr.source).toBe("CORPORATE");
     expect(enr.licenseId).not.toBeNull();
     await E.addEmployee(s.admin, s.orgId, emp("Bruno Lima", s.matriz.id, s.jobRoleId));
@@ -192,7 +192,7 @@ describe("compra de licenças em lote", () => {
     await L.assignLicense(gestor, s.orgId, e.employee.id, s.recycle.id);
     expect((await simWebhook(orderId, o.totalCents, "REFUNDED")).status).toBe(200);
     expect((await db.orgLicense.findFirstOrThrow({ where: { orderId } })).revokedAt).not.toBeNull();
-    const enr = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: e.employee.userId, courseId: s.recycle.id } } });
+    const enr = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: e.employee.userId, courseId: s.recycle.id, archiveKey: "" } } });
     expect(enr.status).toBe("CANCELLED");
     expect((await L.licenseBalance(s.orgId)).find((b) => b.courseId === s.recycle.id)).toBeUndefined();
   });
@@ -212,7 +212,7 @@ describe("avisos de vencimento", () => {
     const { user: gu } = await makeUser({ companyId: s.company.id, roleKey: "business_manager" });
     await E.addManager(s.admin, s.orgId, { name: gu.name, email: gu.email });
     const e = await E.addEmployee(s.admin, s.orgId, emp("Gabriel", s.matriz.id, s.jobRoleId));
-    const enr = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: e.employee.userId, courseId: s.nr10.id } } });
+    const enr = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: e.employee.userId, courseId: s.nr10.id, archiveKey: "" } } });
     const completedAt = monthsAgo(24, 10); // vence em ~10 dias pela periodicidade de 24 meses
     await db.enrollment.update({ where: { id: enr.id }, data: { status: "COMPLETED", completedAt, progressPercent: 100 } });
     await db.certificate.create({ data: { code: `T${uid()}`, companyId: s.company.id, userId: e.employee.userId, courseId: s.nr10.id, enrollmentId: enr.id, studentName: "Gabriel", courseTitle: s.nr10.title, workloadMinutes: 60, modality: "ONLINE", companyName: "Escola", completedAt } });

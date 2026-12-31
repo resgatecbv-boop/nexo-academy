@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { resolvePublicCompany } from "@/server/tenant";
-import { coursePrice, hasAccess, salesPage } from "@/server/commerce";
+import { coursePrice, hasAccess, hasCompleted, salesPage } from "@/server/commerce";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { getAuth } from "@/lib/auth/current";
 import { AppError } from "@/lib/errors";
@@ -40,6 +40,7 @@ export default async function SalesPage({ params, searchParams }: P) {
   if (!course) return <div className="mx-auto max-w-3xl px-4 py-16 text-center"><h1 className="text-2xl font-bold">Curso não encontrado</h1><Link href="/cursos" className="mt-4 inline-block text-brand hover:underline">Ver todos os cursos</Link></div>;
   const ctx = await getAuth();
   const owned = ctx ? await hasAccess(ctx.userId, course.id) : false;
+  const completed = ctx ? await hasCompleted(ctx.userId, course.id) : false;
   const price = coursePrice(course);
   const closed = !!course.closeAt && course.closeAt < new Date();
   const video = course.introVideoUrl ? parseEmbedUrl(course.introVideoUrl) : null;
@@ -98,9 +99,12 @@ export default async function SalesPage({ params, searchParams }: P) {
           <PriceTag price={course.priceCents} promo={course.promoPriceCents} className="text-3xl" />
           {sp.adicionado && <div className="mt-3"><Alert tone="success">Curso adicionado ao carrinho. <Link href="/carrinho" className="font-semibold underline">Ver carrinho</Link></Alert></div>}
           <div className="mt-4">
-            {owned ? <ButtonLink href={`/aprender/${course.id}`} className="w-full">Ir para o curso</ButtonLink>
+            {owned && <ButtonLink href={`/aprender/${course.id}`} className="w-full">Ir para o curso</ButtonLink>}
+            {completed && !closed && price !== null && <p className="my-3 text-sm text-muted">Você já concluiu este curso. Se quiser refazer, uma nova edição começa do zero e gera outro certificado. O certificado anterior continua guardado.</p>}
+            {owned && !completed ? null
               : closed ? <Alert>As matrículas deste curso estão encerradas.</Alert>
-              : <BuyButtons courseId={course.id} back={`/cursos/${course.slug}`} free={price <= 0} paymentsOn={paymentsAvailable()} />}
+              : price === null ? <Alert>O preço deste curso ainda será definido. Fale com a escola para saber mais.</Alert>
+              : <BuyButtons courseId={course.id} back={`/cursos/${course.slug}`} free={price <= 0} renew={completed} paymentsOn={paymentsAvailable()} />}
             <WhatsAppButton href={wa} className="mt-2 w-full" />
           </div>
           <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
@@ -111,7 +115,7 @@ export default async function SalesPage({ params, searchParams }: P) {
             <div className="flex justify-between gap-2"><dt className="text-muted">{team.length > 1 ? "Professores" : "Professor"}</dt><dd className="text-right">{team.join(", ")}</dd></div>
             {course.certificateEnabled && <div className="flex justify-between gap-2"><dt className="text-muted">Certificado</dt><dd>Sim, ao concluir</dd></div>}
           </dl>
-          {price > 0 && <p className="mt-4 text-xs text-muted">Pagamento por Pix ou cartão na página segura do provedor. Os dados do cartão não passam pela plataforma.</p>}
+          {price !== null && price > 0 && <p className="mt-4 text-xs text-muted">Pagamento por Pix ou cartão na página segura do provedor. Os dados do cartão não passam pela plataforma.</p>}
         </div>
       </aside>
     </div>

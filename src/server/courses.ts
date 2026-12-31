@@ -9,6 +9,7 @@ import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { assertCan, can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, loadManagedCourse } from "@/server/course-access";
 import { assertLimit } from "@/server/saas/limits";
+import { notify } from "@/server/notifications";
 import { storage } from "@/lib/storage";
 import { removeImageFile } from "@/server/sales-images";
 import { parseLocalDateTime } from "@/lib/tz";
@@ -65,6 +66,7 @@ export const courseSchema = z.object({
   certificateValidityMonths: intOpt(1, 240),
   isTemplate: z.string().optional().transform((v) => v === "on"),
 }).refine((d) => d.promoPrice === null || d.price === null || d.promoPrice < d.price, { path: ["promoPrice"], message: "O preço promocional deve ser menor que o preço." })
+  .refine((d) => d.promoPrice === null || d.price !== null, { path: ["promoPrice"], message: "Informe o preço antes do promocional." })
   .refine((d) => !d.publishAt || !d.closeAt || d.closeAt > d.publishAt, { path: ["closeAt"], message: "O encerramento deve ser depois da publicação." });
 
 async function resolveOwner(ctx: AuthContext, ownerId: string | null) {
@@ -88,7 +90,7 @@ function toData(d: z.infer<typeof courseSchema>) {
     title: d.title, code: d.code, subtitle: d.subtitle, description: d.description, objectives: d.objectives,
     targetAudience: d.targetAudience, prerequisitesText: d.prerequisitesText, syllabus: d.syllabus,
     workloadMinutes: Math.round(d.workloadHours * 60), modality: d.modality, level: d.level,
-    introVideoUrl: d.introVideoUrl, priceCents: d.price ?? 0, promoPriceCents: d.promoPrice, accessDays: d.accessDays,
+    introVideoUrl: d.introVideoUrl, priceCents: d.price, promoPriceCents: d.promoPrice, accessDays: d.accessDays,
     publishAt: d.publishAt, closeAt: d.closeAt, offerEndsAt: d.offerEndsAt, minGrade: d.minGrade, minAttendance: d.minAttendance,
     requiresPractical: d.requiresPractical, certificateEnabled: d.certificateEnabled, certificateValidityMonths: d.certificateValidityMonths, isTemplate: d.isTemplate,
   };
@@ -159,37 +161,100 @@ export async function getCourseForEdit(ctx: AuthContext, id: string) {
   });
 }
 
+/** O que a aprovação cobre: em curso publicado, só quem aprova pode mudar. */
+const APPROVED_FIELDS = ["title", "modality", "workloadMinutes", "syllabus", "minGrade", "minAttendance", "requiresPractical", "certificateEnabled", "certificateValidityMonths"] as const;
+
 export async function updateCourse(ctx: AuthContext, id: string, input: unknown) {
   const course = await loadManagedCourse(ctx, id);
   const d = courseSchema.parse(await inCompanyTz(course.companyId, input));
+  const data = toData(d);
+  if (course.status === "PUBLISHED" && !can(ctx, "courses.approve")) {
+    const changed = APPROVED_FIELDS.filter((k) => (course[k] ?? null) !== (data[k] ?? null));
+    if (changed.length) throw invalid("Nome, modalidade, carga horária, conteúdo programático e critérios de conclusão ou certificado foram aprovados na publicação. Para mudar, volte o curso para rascunho e envie de novo para aprovação.");
+  }
   const ownerId = can(ctx, "courses.manage_all") ? await resolveOwner(ctx, d.ownerId) : course.ownerId;
   const categoryId = await validCategory(ctx, d.categoryId);
   try {
     await db.$transaction(async (tx) => {
-      await tx.course.update({ where: { id }, data: { ...toData(d), ownerId, categoryId, slug: course.title === d.title ? undefined : await uniqueSlug(course.companyId, d.title, id) } });
+      await tx.course.update({ where: { id }, data: { ...data, ownerId, categoryId, slug: course.title === d.title ? undefined : await uniqueSlug(course.companyId, d.title, id) } });
       await audit({ action: "course.updated", companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
     });
   } catch (e) { dup(e); }
 }
 
-/** Publicar exige conteúdo mínimo; o resto (preço, certificado) é validado nas etapas seguintes. */
+/** Condições para enviar à aprovação ou publicar. Preço em branco é permitido: o curso aparece como "a definir" e não vende. */
+async function assertReadyToPublish(course: { id: string; modality: string; minAttendance: number | null }) {
+  const lessons = await db.lesson.findMany({ where: { courseId: course.id }, include: { items: true } });
+  if (lessons.length === 0) throw invalid("Adicione pelo menos uma aula antes de publicar.");
+  const empty = lessons.filter((l) => l.items.length === 0);
+  if (empty.length) throw invalid(`Há ${empty.length} aula(s) sem conteúdo. Complete ou remova antes de publicar.`);
+  const processing = await db.lessonItem.count({ where: { lesson: { courseId: course.id }, asset: { status: { in: ["UPLOADING", "PROCESSING", "FAILED"] } } } });
+  if (processing) throw invalid("Há arquivos ainda em processamento ou com falha. Aguarde ou substitua antes de publicar.");
+  if ((course.modality === "PRESENCIAL" || course.modality === "HIBRIDO") && course.minAttendance === null) throw invalid("Curso presencial ou híbrido precisa da frequência mínima. Preencha em Dados do curso, em Critérios de conclusão.");
+}
+
+/** Quem monta o curso pede a publicação; quem tem a permissão de aprovar decide. */
+export async function requestApproval(ctx: AuthContext, id: string) {
+  const course = await loadManagedCourse(ctx, id);
+  if (course.status === "PUBLISHED") throw invalid("Este curso já está publicado.");
+  if (course.reviewRequestedAt) throw conflict("Este curso já está aguardando aprovação.");
+  await assertReadyToPublish(course);
+  const approvers = await db.membership.findMany({ where: { companyId: course.companyId, status: "ACTIVE", userId: { not: ctx.userId }, user: { status: "ACTIVE" }, role: { permissions: { has: "courses.approve" } } }, select: { userId: true } });
+  await db.$transaction(async (tx) => {
+    await tx.course.update({ where: { id }, data: { reviewRequestedAt: new Date(), reviewRequestedById: ctx.userId, reviewNote: null } });
+    await notify(tx, course.companyId, approvers.map((a) => a.userId), { title: "Curso aguardando aprovação", body: `"${course.title}" foi enviado para aprovação.`, url: `/painel/cursos/${id}` });
+    await audit({ action: "course.review_requested", companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
+  });
+}
+
+export async function returnForChanges(ctx: AuthContext, id: string, noteInput: unknown) {
+  assertCan(ctx, "courses.approve");
+  const course = await loadManagedCourse(ctx, id);
+  const note = z.string().trim().min(5, "Explique o que precisa mudar (mínimo 5 caracteres).").max(1000).parse(noteInput);
+  if (!course.reviewRequestedAt) throw invalid("Este curso não está aguardando aprovação.");
+  const requester = course.reviewRequestedById;
+  await db.$transaction(async (tx) => {
+    await tx.course.update({ where: { id }, data: { reviewRequestedAt: null, reviewRequestedById: null, reviewNote: note } });
+    if (requester && requester !== ctx.userId) await notify(tx, course.companyId, [requester], { title: "Curso devolvido para ajustes", body: `"${course.title}": ${note}`, url: `/painel/cursos/${id}` });
+    await audit({ action: "course.review_returned", companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, metadata: { note, requestedById: requester }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
+  });
+}
+
+/** Publicar é um ato de aprovação: exige a permissão própria e registra quem aprovou e quando. */
 export async function setCourseStatus(ctx: AuthContext, id: string, status: "DRAFT" | "PUBLISHED" | "ARCHIVED") {
   const course = await loadManagedCourse(ctx, id);
+  const publishing = status === "PUBLISHED" && course.status !== "PUBLISHED";
   if (status === "PUBLISHED") {
-    const lessons = await db.lesson.findMany({ where: { courseId: id }, include: { items: true } });
-    if (lessons.length === 0) throw invalid("Adicione pelo menos uma aula antes de publicar.");
-    const empty = lessons.filter((l) => l.items.length === 0);
-    if (empty.length) throw invalid(`Há ${empty.length} aula(s) sem conteúdo. Complete ou remova antes de publicar.`);
-    const processing = await db.lessonItem.count({ where: { lesson: { courseId: id }, asset: { status: { in: ["UPLOADING", "PROCESSING", "FAILED"] } } } });
-    if (processing) throw invalid("Há arquivos ainda em processamento ou com falha. Aguarde ou substitua antes de publicar.");
+    if (!can(ctx, "courses.approve")) throw forbidden("A publicação precisa ser aprovada. Use Enviar para aprovação.");
+    await assertReadyToPublish(course);
   }
+  const requester = course.reviewRequestedById;
   await db.$transaction(async (tx) => {
     if (course.status === "ARCHIVED" && status !== "ARCHIVED" && !course.isTemplate) await assertLimit(course.companyId, "courses", 1, tx);
-    await tx.course.update({ where: { id }, data: { status } });
-    await audit({ action: `course.${status.toLowerCase()}`, companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
+    await tx.course.update({
+      where: { id },
+      data: {
+        status,
+        ...(publishing ? { approvedAt: new Date(), approvedById: ctx.userId } : {}),
+        ...(status === "DRAFT" ? { approvedAt: null, approvedById: null } : {}),
+        ...(status !== "DRAFT" ? { reviewRequestedAt: null, reviewRequestedById: null, reviewNote: null } : {}),
+      },
+    });
+    if (publishing && requester && requester !== ctx.userId) await notify(tx, course.companyId, [requester], { title: "Curso aprovado e publicado", body: `"${course.title}" já está no catálogo.`, url: `/painel/cursos/${id}` });
+    // selfApproved: quem aprovou é o próprio responsável pelo curso (permitido, mas fica registrado).
+    const metadata = publishing ? { requestedById: requester, selfApproved: course.ownerId === ctx.userId, modality: course.modality, workloadMinutes: course.workloadMinutes, minGrade: course.minGrade, minAttendance: course.minAttendance, requiresPractical: course.requiresPractical, certificateEnabled: course.certificateEnabled, priceCents: course.priceCents } : undefined;
+    await audit({ action: `course.${status.toLowerCase()}`, companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, metadata, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
   // Curso novo no catálogo entra para quem assina o clube (plano com todos os cursos).
   if (status === "PUBLISHED" && !course.isTemplate) await syncPlansForCourse(course.companyId, course.id);
+}
+
+/** Situação da aprovação para a tela do curso. */
+export async function approvalInfo(course: { reviewRequestedAt: Date | null; reviewRequestedById: string | null; reviewNote: string | null; approvedAt: Date | null; approvedById: string | null }) {
+  const ids = [course.reviewRequestedById, course.approvedById].filter((x): x is string => !!x);
+  const users = ids.length ? await db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }) : [];
+  const name = (id: string | null) => users.find((u) => u.id === id)?.name ?? null;
+  return { requestedAt: course.reviewRequestedAt, requestedBy: name(course.reviewRequestedById), note: course.reviewNote, approvedAt: course.approvedAt, approvedBy: name(course.approvedById) };
 }
 
 /** Duplica o curso com módulos, aulas e conteúdos (arquivos são reaproveitados, não copiados). */
@@ -213,6 +278,7 @@ export async function duplicateCourse(ctx: AuthContext, id: string) {
     void _id; void _c; void _u;
     const copy = await tx.course.create({
       data: { ...rest, coverKey, coverVersion: coverKey ? 1 : 0, code, title: `${full.title} (cópia)`, slug: await uniqueSlug(full.companyId, `${full.title} copia`), status: "DRAFT", isTemplate: false,
+        reviewRequestedAt: null, reviewRequestedById: null, reviewNote: null, approvedAt: null, approvedById: null,
         ownerId: can(ctx, "courses.manage_all") ? full.ownerId : ctx.userId },
     });
     const lessonMap = new Map<string, string>();

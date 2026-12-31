@@ -1,3 +1,4 @@
+import { currentKey, reopenedStatus } from "@/server/enrollments";
 import { z } from "zod";
 import type { Prisma, SubscriptionInterval } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -238,16 +239,16 @@ export async function syncAccess(tx: Tx, subscriptionId: string) {
   const now = new Date();
   if (until <= now) return;
   for (const courseId of await planCourseIds(tx, sub.plan)) {
-    const e = await tx.enrollment.findUnique({ where: { userId_courseId: { userId: sub.userId, courseId } } });
+    const e = await tx.enrollment.findUnique({ where: currentKey(sub.userId, courseId) });
     if (!e) {
       await tx.enrollment.create({ data: { companyId: sub.companyId, userId: sub.userId, courseId, source: "SUBSCRIPTION", subscriptionId: sub.id, expiresAt: until } });
     } else if (e.source === "SUBSCRIPTION") {
       if (!e.expiresAt || e.expiresAt < until || e.status === "CANCELLED" || e.status === "EXPIRED") {
-        await tx.enrollment.update({ where: { id: e.id }, data: { expiresAt: e.expiresAt && e.expiresAt > until ? e.expiresAt : until, subscriptionId: sub.id, ...(e.status === "CANCELLED" || e.status === "EXPIRED" ? { status: "ACTIVE", cancelledAt: null } : {}) } });
+        await tx.enrollment.update({ where: { id: e.id }, data: { expiresAt: e.expiresAt && e.expiresAt > until ? e.expiresAt : until, subscriptionId: sub.id, ...(e.status === "CANCELLED" || e.status === "EXPIRED" ? { status: reopenedStatus(e), cancelledAt: null } : {}) } });
       }
     } else if (e.status === "CANCELLED" || e.status === "EXPIRED" || (e.expiresAt && e.expiresAt < until)) {
       // Matrícula de outra origem que acabaria antes da assinatura: passa a valer pela assinatura.
-      await tx.enrollment.update({ where: { id: e.id }, data: { status: e.status === "COMPLETED" ? "COMPLETED" : "ACTIVE", source: "SUBSCRIPTION", subscriptionId: sub.id, expiresAt: until, cancelledAt: null } });
+      await tx.enrollment.update({ where: { id: e.id }, data: { status: reopenedStatus(e), source: "SUBSCRIPTION", subscriptionId: sub.id, expiresAt: until, cancelledAt: null } });
     }
   }
 }

@@ -1,3 +1,4 @@
+import { currentKey, isFinished, openNewEdition } from "@/server/enrollments";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -64,20 +65,24 @@ export async function revokeLicensesForOrder(tx: Tx, orderId: string) {
 }
 
 /** Consome uma licença e matricula. Devolve false quando não há licença disponível. */
-async function enrollWithLicense(orgId: string, companyId: string, userId: string, courseId: string) {
+async function enrollWithLicense(orgId: string, companyId: string, userId: string, courseId: string, renew = false) {
   return db.$transaction(async (tx) => {
-    const existing = await tx.enrollment.findUnique({ where: { userId_courseId: { userId, courseId } } });
-    if (existing && (existing.status === "ACTIVE" || existing.status === "COMPLETED")) return existing.status === "ACTIVE" ? "already" : "completed";
+    const existing = await tx.enrollment.findUnique({ where: currentKey(userId, courseId) });
+    if (existing?.status === "ACTIVE") return "already";
+    const finished = !!existing && isFinished(existing);
+    if (finished && !renew) return "completed";
+    const course = await tx.course.findUniqueOrThrow({ where: { id: courseId }, select: { accessDays: true, status: true } });
+    if (course.status === "DRAFT") return "draft";
     const [lic] = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM "OrgLicense" WHERE "orgId" = ${orgId} AND "courseId" = ${courseId} AND "revokedAt" IS NULL AND used < total
         AND ("expiresAt" IS NULL OR "expiresAt" > now())
       ORDER BY "expiresAt" ASC NULLS LAST, "createdAt" ASC LIMIT 1 FOR UPDATE`;
     if (!lic) return "no_license";
     await tx.orgLicense.update({ where: { id: lic.id }, data: { used: { increment: 1 } } });
-    const course = await tx.course.findUniqueOrThrow({ where: { id: courseId }, select: { accessDays: true } });
     const expiresAt = course.accessDays ? new Date(Date.now() + course.accessDays * 86_400_000) : null;
     const data = { status: "ACTIVE" as const, source: "CORPORATE" as const, licenseId: lic.id, expiresAt, cancelledAt: null };
-    if (existing) await tx.enrollment.update({ where: { id: existing.id }, data });
+    if (finished) await openNewEdition(tx, existing, { source: "CORPORATE", licenseId: lic.id, expiresAt });
+    else if (existing) await tx.enrollment.update({ where: { id: existing.id }, data });
     else await tx.enrollment.create({ data: { ...data, companyId, userId, courseId } });
     return "enrolled";
   });
@@ -89,20 +94,22 @@ async function enrollWithLicense(orgId: string, companyId: string, userId: strin
  */
 export async function applyMatrix(employeeId: string) {
   const [row] = await complianceRows([employeeId]);
-  const enrolled: string[] = [], missingLicense: string[] = [], needsRecycle: string[] = [];
-  if (!row || row.employee.status !== "ACTIVE") return { enrolled, missingLicense, needsRecycle };
+  const enrolled: string[] = [], missingLicense: string[] = [], needsRecycle: string[] = [], drafts: string[] = [];
+  if (!row || row.employee.status !== "ACTIVE") return { enrolled, missingLicense, needsRecycle, drafts };
   const e = row.employee;
   for (const it of row.items) {
     if (it.status !== "NAO_REALIZADO" && it.status !== "VENCIDO") continue;
-    const r = await enrollWithLicense(e.orgId, e.org.companyId, e.userId, it.nextCourseId);
+    // Vencido e sem curso de reciclagem próprio: refaz o mesmo curso em nova edição.
+    const r = await enrollWithLicense(e.orgId, e.org.companyId, e.userId, it.nextCourseId, it.status === "VENCIDO");
     if (r === "enrolled") enrolled.push(it.title);
     else if (r === "no_license") missingLicense.push(it.title);
     else if (r === "completed") needsRecycle.push(it.title);
+    else if (r === "draft") drafts.push(it.title);
   }
   if (enrolled.length) {
     await sendMail({ to: e.user.email, subject: "Treinamentos obrigatórios liberados", text: `Olá, ${e.user.name.split(" ")[0]}.\n\n${e.org.name} liberou para você:\n${enrolled.map((t) => `• ${t}`).join("\n")}\n\nAcesse: ${appUrl("/meus-treinamentos")}` }).catch(() => undefined);
   }
-  return { enrolled, missingLicense, needsRecycle };
+  return { enrolled, missingLicense, needsRecycle, drafts };
 }
 
 export async function applyMatrixForOrg(ctx: AuthContext, orgId: string) {
@@ -118,15 +125,16 @@ export async function applyMatrixForOrg(ctx: AuthContext, orgId: string) {
 }
 
 /** Distribuição manual de uma licença (curso fora da matriz, por exemplo). */
-export async function assignLicense(ctx: AuthContext, orgId: string, employeeId: string, courseId: string) {
+export async function assignLicense(ctx: AuthContext, orgId: string, employeeId: string, courseId: string, opts: { renew?: boolean } = {}) {
   const s = await orgAccess(ctx, orgId);
   const e = await db.employee.findFirst({ where: { id: employeeId, ...employeeScope(s), status: "ACTIVE" } });
   if (!e) throw notFound("Colaborador não encontrado.");
-  const r = await enrollWithLicense(orgId, s.org.companyId, e.userId, courseId);
+  const r = await enrollWithLicense(orgId, s.org.companyId, e.userId, courseId, opts.renew);
+  if (r === "draft") throw invalid("Este curso ainda não foi aprovado e publicado.");
   if (r === "no_license") throw invalid("Não há licença disponível deste curso.");
   if (r === "already") throw invalid("O colaborador já está matriculado neste curso.");
-  if (r === "completed") throw invalid("O colaborador já concluiu este curso. Para renovar, use o curso de reciclagem.");
-  await audit({ action: "corporate.license_assigned", companyId: ctx.companyId, actorUserId: ctx.userId, entityType: "employee", entityId: employeeId, metadata: { courseId } });
+  if (r === "completed") throw invalid("O colaborador já concluiu este curso. Para renovar, use o curso de reciclagem ou marque a opção de nova edição.");
+  await audit({ action: "corporate.license_assigned", companyId: ctx.companyId, actorUserId: ctx.userId, entityType: "employee", entityId: employeeId, metadata: { courseId, renew: !!opts.renew } });
 }
 
 // ───────────── matriz

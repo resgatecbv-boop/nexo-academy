@@ -33,7 +33,7 @@ export async function freeEnrollAction(_: ActionState, fd: FormData): Promise<Ac
   const back = safeBack(str(fd, "back"));
   const ctx = await getAuth();
   if (!ctx) redirect(`/entrar?next=${encodeURIComponent(back)}`);
-  try { await learning.selfEnroll(ctx, str(fd, "courseId")); }
+  try { await learning.selfEnroll(ctx, str(fd, "courseId"), { renew: str(fd, "renew") === "on" }); }
   catch (e) { return toActionState(e); }
   redirect(`/aprender/${str(fd, "courseId")}`);
 }

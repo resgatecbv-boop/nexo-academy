@@ -1,3 +1,4 @@
+import { CURRENT } from "@/server/enrollments";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -161,7 +162,7 @@ const broadcastSchema = z.object({
 export async function audienceFor(companyId: string, courseId: string | null) {
   if (courseId) {
     const rows = await db.enrollment.findMany({
-      where: { companyId, courseId, status: { in: ["ACTIVE", "COMPLETED"] }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], user: { status: "ACTIVE" } },
+      where: { companyId, courseId, ...CURRENT, status: { in: ["ACTIVE", "COMPLETED"] }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }], user: { status: "ACTIVE" } },
       select: { userId: true },
     });
     return rows.map((r) => r.userId);

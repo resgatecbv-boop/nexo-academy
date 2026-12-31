@@ -10,7 +10,7 @@ function Submit({ children, variant = "primary", name, value }: { children: Reac
   return <Button type="submit" variant={variant} disabled={pending} name={name} value={value} className="w-full">{pending ? "Aguarde…" : children}</Button>;
 }
 
-export function BuyButtons({ courseId, comboId, back, free, paymentsOn }: { courseId?: string; comboId?: string; back: string; free: boolean; paymentsOn: boolean }) {
+export function BuyButtons({ courseId, comboId, back, free, paymentsOn, renew = false }: { courseId?: string; comboId?: string; back: string; free: boolean; paymentsOn: boolean; renew?: boolean }) {
   const [state, action] = useActionState(free ? freeEnrollAction : addToCartAction, undefined);
   return (
     <form action={action} className="space-y-2">
@@ -18,9 +18,10 @@ export function BuyButtons({ courseId, comboId, back, free, paymentsOn }: { cour
       {courseId && <input type="hidden" name="courseId" value={courseId} />}
       {comboId && <input type="hidden" name="comboId" value={comboId} />}
       <input type="hidden" name="back" value={back} />
-      {free ? <Submit>Inscrever-se gratuitamente</Submit> : paymentsOn ? (
+      {renew && <input type="hidden" name="renew" value="on" />}
+      {free ? <Submit>{renew ? "Refazer gratuitamente" : "Inscrever-se gratuitamente"}</Submit> : paymentsOn ? (
         <>
-          <Submit name="go" value="cart">Comprar agora</Submit>
+          <Submit name="go" value="cart">{renew ? "Comprar para refazer" : "Comprar agora"}</Submit>
           <Submit variant="secondary">Adicionar ao carrinho</Submit>
         </>
       ) : <Alert>As vendas on-line ainda não foram ativadas. Fale com a escola para se matricular.</Alert>}

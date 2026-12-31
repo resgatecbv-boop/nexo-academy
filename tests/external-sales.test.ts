@@ -153,16 +153,25 @@ describe("vendas na Hotmart, Kiwify e Eduzz", () => {
     await X.removeProductMap(admin, map.id);
     expect((await send(hotmart("PURCHASE_REFUNDED", "HP-PAR", "900", email))).message).toBe("acesso encerrado");
     const user = await db.user.findUniqueOrThrow({ where: { email } });
-    expect((await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: user.id, courseId: c1.id } } })).status).toBe("CANCELLED");
+    expect((await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: user.id, courseId: c1.id, archiveKey: "" } } })).status).toBe("CANCELLED");
 
     // acesso vencido (ainda marcado como ativo) é renovado por uma nova compra
     await X.addProductMap(admin, { provider: "HOTMART", externalProductId: "900", courseId: c1.id });
     await db.course.update({ where: { id: c1.id }, data: { accessDays: 30 } });
-    await db.enrollment.update({ where: { userId_courseId: { userId: user.id, courseId: c1.id } }, data: { status: "ACTIVE", expiresAt: new Date(Date.now() - 86400_000) } });
+    await db.enrollment.update({ where: { userId_courseId_archiveKey: { userId: user.id, courseId: c1.id, archiveKey: "" } }, data: { status: "ACTIVE", expiresAt: new Date(Date.now() - 86400_000) } });
     expect((await send(hotmart("PURCHASE_APPROVED", "HP-NOVA", "900", email))).message).toBe("liberado");
-    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: user.id, courseId: c1.id } } });
+    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: user.id, courseId: c1.id, archiveKey: "" } } });
     expect(e.status).toBe("ACTIVE");
     expect(e.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 29 * 86400_000);
     expect((await db.externalSale.findFirstOrThrow({ where: { companyId: company.id, transactionId: "HP-NOVA" } })).courseIds).toEqual([c1.id]);
+
+    // curso concluído: com acesso em dia nada recomeça; depois de vencido, a nova compra abre outra edição
+    await db.enrollment.update({ where: { id: e.id }, data: { status: "COMPLETED", completedAt: new Date(), progressPercent: 100 } });
+    await send(hotmart("PURCHASE_APPROVED", "HP-MES2", "900", email));
+    expect(await db.enrollment.findUniqueOrThrow({ where: { id: e.id } })).toMatchObject({ status: "COMPLETED", archiveKey: "" });
+    await db.enrollment.update({ where: { id: e.id }, data: { expiresAt: new Date(Date.now() - 86400_000) } });
+    await send(hotmart("PURCHASE_APPROVED", "HP-REFAZ", "900", email));
+    expect(await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: user.id, courseId: c1.id, archiveKey: "" } } })).toMatchObject({ edition: 2, status: "ACTIVE", progressPercent: 0 });
+    expect(await db.enrollment.findUniqueOrThrow({ where: { id: e.id } })).toMatchObject({ status: "COMPLETED", progressPercent: 100 });
   });
 });

@@ -24,11 +24,12 @@ async function run(fn: () => Promise<string | void>, ...paths: string[]): Promis
 const baseUrl = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
-function matrixMessage(r: { enrolled: string[]; missingLicense: string[]; needsRecycle?: string[] }) {
+function matrixMessage(r: { enrolled: string[]; missingLicense: string[]; needsRecycle?: string[]; drafts?: string[] }) {
   const parts: string[] = [];
   if (r.enrolled.length) parts.push(`matriculado em ${plural(r.enrolled.length, "treinamento", "treinamentos")} da matriz`);
   if (r.missingLicense.length) parts.push(`sem licença para: ${r.missingLicense.join(", ")}`);
   if (r.needsRecycle?.length) parts.push(`precisa de curso de reciclagem para: ${r.needsRecycle.join(", ")}`);
+  if (r.drafts?.length) parts.push(`curso ainda não publicado: ${r.drafts.join(", ")}`);
   return parts.length ? ` (${parts.join("; ")})` : "";
 }
 
@@ -114,7 +115,7 @@ export const employeeStatusAction = async (_: ActionState, fd: FormData) => run(
 }, portal(str(fd, "orgId")));
 
 export const assignLicenseAction = async (_: ActionState, fd: FormData) => run(async () => {
-  await L.assignLicense(await requireAuth(), str(fd, "orgId"), str(fd, "employeeId"), str(fd, "courseId"));
+  await L.assignLicense(await requireAuth(), str(fd, "orgId"), str(fd, "employeeId"), str(fd, "courseId"), { renew: str(fd, "renew") === "on" });
   return "Licença distribuída e colaborador matriculado.";
 }, portal(str(fd, "orgId")));
 

@@ -56,7 +56,7 @@ describe("carrinho e checkout", () => {
     expect((await simWebhook(orderId, 9000, "APPROVED")).status).toBe(200); // outro evento, mesmo estado
     o = await db.order.findUniqueOrThrow({ where: { id: orderId } });
     expect(o.status).toBe("PAID");
-    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: course.id } } });
+    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: course.id, archiveKey: "" } } });
     expect(e.status).toBe("ACTIVE");
     expect(e.source).toBe("PURCHASE");
     expect((await db.coupon.findFirstOrThrow({ where: { code: "DEZ", companyId: course.companyId } })).usedCount).toBe(1);
@@ -134,7 +134,7 @@ describe("carrinho e checkout", () => {
     expect(await commerce.hasAccess(aluno.userId, course.id)).toBe(true);
     expect(await commerce.hasAccess(aluno.userId, c2.id)).toBe(true);
 
-    const free = await paidCourse(admin, "");
+    const free = await paidCourse(admin, "0");
     await expect(commerce.addToCart(aluno, { courseId: free.id })).rejects.toThrow(/gratuito/);
     const other = await makeCompany();
     const { ctx: adminB } = await makeUser({ companyId: other.id, roleKey: "company_admin" });

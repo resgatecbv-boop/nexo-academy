@@ -119,6 +119,15 @@ export async function practicalAction(_: ActionState, fd: FormData): Promise<Act
   } catch (e) { return toActionState(e); }
 }
 
+export async function attendanceAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await requireAuth();
+    await A.recordAttendance(ctx, str(fd, "enrollmentId"), formToObject(fd));
+    revalidatePath(`/painel/cursos/${str(fd, "courseId")}/alunos`);
+    return { ok: true, message: "Frequência registrada." };
+  } catch (e) { return toActionState(e); }
+}
+
 // ----- certificados
 export async function revokeCertificateAction(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
