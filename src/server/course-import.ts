@@ -80,8 +80,11 @@ export async function importCoursePackage(dir: string, target: { companyId: stri
   const category = c.categoria ? await db.category.findFirst({ where: { companyId, name: c.categoria }, select: { id: true } }) : null;
   const presential = c.modalidade === "PRESENCIAL" || c.modalidade === "HIBRIDO";
   // No curso híbrido, só a prática é sempre presencial; a teoria segue o que a escola definir para a turma.
+  // No curso on-line, a aula nasce com o estudo da apostila: sem nenhum conteúdo, ela não poderia ser concluída.
   const activity = (title: string, minutes: number) =>
-    c.modalidade === "PRESENCIAL" || /^prática|\(presencial\)/i.test(title)
+    !presential
+      ? { title: "Estudo da apostila", body: `Tempo previsto: ${minutes} minutos.\n\nEstude o tema desta aula na apostila e marque como concluída só depois do estudo.` }
+      : c.modalidade === "PRESENCIAL" || /^prática|\(presencial\)/i.test(title)
       ? { title: "Atividade presencial", body: `Esta aula é presencial e dura ${minutes} minutos.\n\nMarque como concluída só depois de participar. A presença e a prática são registradas pela equipe do curso.` }
       : { title: "Aula teórica", body: `Esta aula teórica dura ${minutes} minutos. A escola informa se a sua turma terá a teoria presencial ou on-line.\n\nEstude o tema na apostila e marque como concluída só depois de participar da aula.` };
   const written: string[] = [];
@@ -133,7 +136,7 @@ export async function importCoursePackage(dir: string, target: { companyId: stri
           await tx.lesson.create({
             data: {
               courseId: course.id, moduleId: mod.id, title: a.titulo, position: i + 1, durationMinutes: a.minutos,
-              ...(presential ? { items: { create: { position: 1, type: "TEXT" as const, ...activity(a.titulo, a.minutos) } } } : {}),
+              items: { create: { position: 1, type: "TEXT", ...activity(a.titulo, a.minutos) } },
             },
           });
         }

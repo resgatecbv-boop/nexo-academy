@@ -67,6 +67,13 @@ describe("importação de cursos prontos", () => {
     expect(items.map((i) => i.title)).toEqual(["Aula teórica", "Atividade presencial"]);
   });
 
+  it("curso on-line não exige frequência e toda aula tem conteúdo para concluir", async () => {
+    const r = await importCoursePackage(await pack({ modalidade: "ONLINE", exigePratica: false }), await setup());
+    const c = await db.course.findUniqueOrThrow({ where: { id: r.courseId }, include: { lessons: { include: { _count: { select: { items: true } } } } } });
+    expect(c).toMatchObject({ modality: "ONLINE", minAttendance: null, requiresPractical: false });
+    expect(c.lessons.every((l) => l._count.items === 1)).toBe(true);
+  });
+
   it("curso com impedimento conhecido entra em rascunho e sem certificado", async () => {
     const r = await importCoursePackage(await pack({ bloqueio: "Falta designar o engenheiro." }), await setup());
     expect(r).toMatchObject({ created: true, blocked: "Falta designar o engenheiro." });
