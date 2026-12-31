@@ -1,0 +1,100 @@
+{
+  "codigo": "PDC-ABRIGO",
+  "slug": "gestao-de-abrigos-temporarios",
+  "nome": "Gestão de Abrigos Temporários",
+  "versao": "0.9",
+  "subtitulo": "Como preparar, abrir, manter e encerrar um abrigo com segurança e respeito. A turma calcula capacidade, monta a planta, recebe famílias fictícias e organiza um dia de funcionamento.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 12,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Como preparar, abrir, manter e encerrar um abrigo com segurança e respeito. A turma calcula capacidade, monta a planta, recebe famílias fictícias e organiza um dia de funcionamento.\n\nO conteúdo usa a orientação atualizada do SUAS, a legislação de 2026 e as referências humanitárias do Manual Esfera.",
+  "objetivos": "Avaliar um local e reconhecer quem responde pelo abrigo.\nCalcular capacidade, água e instalações pelo menor limite.\nAcolher, cadastrar e acomodar famílias com sigilo e proteção.\nOrganizar funções, turnos, alimentação, higiene, segurança e convivência.\nAcionar a saúde e a rede de proteção diante de sinais de alerta.\nEncerrar o abrigo com destino seguro e prestação de contas.",
+  "publico": "Equipes de assistência social, defesa civil, saúde, educação e segurança, voluntários de organizações cadastradas e gestores que podem coordenar um abrigo.",
+  "prerequisitos": "Não há. Recomendamos leitura e escrita básicas para os exercícios.",
+  "conteudo": [
+    "Desabrigado, desalojado e responsabilidades",
+    "Escolha e vistoria do local",
+    "Capacidade, água, banheiros e planta",
+    "Acolhimento, triagem, cadastro e sigilo",
+    "Proteção de crianças, idosos, PCD, gestantes e vítimas de violência",
+    "Funções, turnos, alimentação, limpeza, segurança e convivência",
+    "Animais no abrigo",
+    "Saúde, prevenção de incêndio, registros e encerramento",
+    "Exercícios: vistoria, recepção, escala e simulado"
+  ],
+  "baseLegal": "Lei 12.608/2012 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "Quando e onde abrir",
+      "aulas": [
+        {
+          "titulo": "Aula 1: quando e onde abrir",
+          "minutos": 55
+        }
+      ]
+    },
+    {
+      "titulo": "Quantas pessoas cabem de verdade",
+      "aulas": [
+        {
+          "titulo": "Aula 2: quantas pessoas cabem de verdade",
+          "minutos": 65
+        }
+      ]
+    },
+    {
+      "titulo": "Receber, cadastrar e proteger",
+      "aulas": [
+        {
+          "titulo": "Aula 3: receber, cadastrar e proteger",
+          "minutos": 65
+        }
+      ]
+    },
+    {
+      "titulo": "A rotina de cada dia",
+      "aulas": [
+        {
+          "titulo": "Aula 4: A rotina de cada dia",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Saúde, registro e encerramento",
+      "aulas": [
+        {
+          "titulo": "Aula 5: saúde, registro e encerramento",
+          "minutos": 55
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: vistoria e capacidade",
+          "minutos": 100
+        },
+        {
+          "titulo": "Prática 2: recepção de seis famílias",
+          "minutos": 110
+        },
+        {
+          "titulo": "Prática 3: escala, mural e estoque",
+          "minutos": 90
+        },
+        {
+          "titulo": "Prática 4: simulado: doze horas no abrigo",
+          "minutos": 120
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

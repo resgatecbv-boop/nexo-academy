@@ -1,0 +1,99 @@
+{
+  "codigo": "PDC-MAPA",
+  "slug": "mapeamento-e-percepcao-de-riscos",
+  "nome": "Mapeamento e Percepção de Riscos",
+  "versao": "0.9",
+  "subtitulo": "Aprenda a ler sinais na encosta, no rio e na rua, ouvir quem mora no lugar e montar um mapa comunitário útil.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 12,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Aprenda a ler sinais na encosta, no rio e na rua, ouvir quem mora no lugar e montar um mapa comunitário útil.\n\nO curso ensina a observar de forma segura e a encaminhar para a equipe técnica. Tem leitura de fotos reais, mapa em grupo, caminhada segura e reunião de devolutiva.",
+  "objetivos": "Explicar os fatores que mudam a percepção de risco.\nReconhecer sinais de instabilidade e marcas de inundação, de lugar seguro.\nDiferenciar suscetibilidade, perigo, vulnerabilidade e risco.\nMontar um mapa comunitário com legenda, rotas e recursos, sem expor pessoas.\nEntender os níveis R1 a R4 e o papel do profissional habilitado.\nConduzir a devolutiva e encaminhar prioridades.",
+  "publico": "Agentes de defesa civil, agentes comunitários de saúde, assistentes sociais, professores, lideranças, voluntários de Nupdec e equipes de empresas que atuam em territórios de risco.",
+  "prerequisitos": "Não há. Recomendamos leitura e escrita básicas para os exercícios.",
+  "conteudo": [
+    "Percepção de risco e escuta da comunidade",
+    "Suscetibilidade, perigo, vulnerabilidade e risco",
+    "Sinais de instabilidade em encostas e fatores que pioram",
+    "Inundação, várzea, marcas de cheia e isolamento",
+    "Mapa comunitário, legenda e proteção de dados",
+    "Setorização técnica e níveis R1 a R4",
+    "Devolutiva, prioridades, encaminhamentos e direitos do morador",
+    "Exercícios: leitura de imagens, mapa, observação segura e reunião de devolutiva"
+  ],
+  "baseLegal": "Lei 12.608/2012 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "Perceber não é igual a medir",
+      "aulas": [
+        {
+          "titulo": "Aula 1: perceber não é igual a medir",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Sinais na encosta",
+      "aulas": [
+        {
+          "titulo": "Aula 2: sinais na encosta",
+          "minutos": 65
+        }
+      ]
+    },
+    {
+      "titulo": "Marcas da água",
+      "aulas": [
+        {
+          "titulo": "Aula 3: marcas da água",
+          "minutos": 65
+        }
+      ]
+    },
+    {
+      "titulo": "Do croqui ao mapa que decide",
+      "aulas": [
+        {
+          "titulo": "Aula 4: do croqui ao mapa que decide",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Devolver, priorizar e acompanhar",
+      "aulas": [
+        {
+          "titulo": "Aula 5: devolver, priorizar e acompanhar",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: leitura de imagens",
+          "minutos": 80
+        },
+        {
+          "titulo": "Prática 2: mapa comunitário",
+          "minutos": 130
+        },
+        {
+          "titulo": "Prática 3: observação segura",
+          "minutos": 90
+        },
+        {
+          "titulo": "Prática 4: devolutiva e prioridades",
+          "minutos": 120
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

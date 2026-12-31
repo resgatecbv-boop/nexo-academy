@@ -1,0 +1,1322 @@
+[
+ {
+  "id": "PDC-MAPA-M1-01",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que é percepção de risco?",
+  "options": [
+   {
+    "text": "A forma como cada pessoa entende e sente o perigo",
+    "correct": true
+   },
+   {
+    "text": "A chuva acumulada em 24 horas",
+    "correct": false
+   },
+   {
+    "text": "O laudo assinado por engenheiro",
+    "correct": false
+   },
+   {
+    "text": "O cálculo feito por satélite para cada moradia do bairro",
+    "correct": false
+   }
+  ],
+  "explanation": "Ela muda com experiência, costume, confiança e alternativa.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M1-02",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Um morador diz: \"Nunca caiu em 30 anos\". Qual resposta ajuda mais?",
+  "options": [
+   {
+    "text": "Perguntar o que mudou no terreno nesse tempo",
+    "correct": true
+   },
+   {
+    "text": "Ameaçar com multa imediata",
+    "correct": false
+   },
+   {
+    "text": "Concordar e encerrar a visita, para evitar conflito",
+    "correct": false
+   },
+   {
+    "text": "Dizer que ele não entende do assunto",
+    "correct": false
+   }
+  ],
+  "explanation": "Novos cortes, casas e vazamentos podem mudar o risco.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M1-03",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma encosta íngreme sem ninguém por perto é um exemplo de:",
+  "options": [
+   {
+    "text": "área sem nenhum processo natural possível",
+    "correct": false
+   },
+   {
+    "text": "área suscetível, com pouca exposição",
+    "correct": true
+   },
+   {
+    "text": "risco muito alto para moradores, com certeza",
+    "correct": false
+   },
+   {
+    "text": "desastre de nível III já em andamento",
+    "correct": false
+   }
+  ],
+  "explanation": "O risco depende também de quem ou do que pode ser atingido.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M1-04",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual pergunta abre a conversa?",
+  "options": [
+   {
+    "text": "Por que você construiu neste lugar?",
+    "correct": false
+   },
+   {
+    "text": "Você não tem medo de morrer?",
+    "correct": false
+   },
+   {
+    "text": "Quem autorizou esta casa?",
+    "correct": false
+   },
+   {
+    "text": "Até onde a água já chegou aqui?",
+    "correct": true
+   }
+  ],
+  "explanation": "Ela busca informação sem culpar.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M1-05",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A família conhece o risco e não sai. Qual hipótese deve ser verificada primeiro?",
+  "options": [
+   {
+    "text": "Falta de inteligência para entender o aviso recebido da equipe",
+    "correct": false
+   },
+   {
+    "text": "Falta de alternativa de moradia ou transporte",
+    "correct": true
+   },
+   {
+    "text": "Gosto por emoção e aventura",
+    "correct": false
+   },
+   {
+    "text": "Desejo de atrapalhar a equipe da prefeitura",
+    "correct": false
+   }
+  ],
+  "explanation": "O motivo costuma ser concreto. Sem opção, o aviso não basta.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M1-06",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Risco reúne:",
+  "options": [
+   {
+    "text": "apenas a quantidade de chuva do dia",
+    "correct": false
+   },
+   {
+    "text": "apenas a altura do morro",
+    "correct": false
+   },
+   {
+    "text": "perigo e pessoas ou bens que podem ser atingidos",
+    "correct": true
+   },
+   {
+    "text": "somente a idade da construção e o material usado",
+    "correct": false
+   }
+  ],
+  "explanation": "É a combinação que importa.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M1-07",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por que incluir jovens e pessoas com deficiência na escuta?",
+  "options": [
+   {
+    "text": "Porque usam e percebem o lugar de outro modo",
+    "correct": true
+   },
+   {
+    "text": "Porque os idosos não participam",
+    "correct": false
+   },
+   {
+    "text": "Porque eles assinam o laudo final",
+    "correct": false
+   },
+   {
+    "text": "Porque a reunião precisa durar mais tempo",
+    "correct": false
+   }
+  ],
+  "explanation": "Rotas e avisos precisam servir a todos.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-MAPA-M1-08",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Duas pessoas podem dar notas diferentes para o mesmo risco.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A percepção depende de experiência e contexto.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M1-09",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Percepção baixa significa que o perigo é baixo.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O terreno não muda porque nos acostumamos com ele.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M1-10",
+  "module": 1,
+  "moduleTitle": "Perceber não é igual a medir",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que influencia a percepção? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Confiança em quem avisa",
+    "correct": true
+   },
+   {
+    "text": "Costume",
+    "correct": true
+   },
+   {
+    "text": "Falta de alternativa",
+    "correct": true
+   },
+   {
+    "text": "A cor do mapa do vizinho",
+    "correct": false
+   }
+  ],
+  "explanation": "São fatores tratados no capítulo 1.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-MAPA-M2-01",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual sinal pode indicar movimento do terreno?",
+  "options": [
+   {
+    "text": "Grama aparada",
+    "correct": false
+   },
+   {
+    "text": "Pintura desbotada",
+    "correct": false
+   },
+   {
+    "text": "Portão novo",
+    "correct": false
+   },
+   {
+    "text": "Degrau no quintal",
+    "correct": true
+   }
+  ],
+  "explanation": "O degrau de abatimento é um dos indícios.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M2-02",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual ação aumenta o risco na encosta?",
+  "options": [
+   {
+    "text": "Corte vertical no pé do barranco",
+    "correct": true
+   },
+   {
+    "text": "Canaleta de drenagem com projeto técnico",
+    "correct": false
+   },
+   {
+    "text": "Retirada de lixo por equipe treinada",
+    "correct": false
+   },
+   {
+    "text": "Conserto de um vazamento de água",
+    "correct": false
+   }
+  ],
+  "explanation": "O corte retira o apoio do terreno.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M2-03",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Há trinca nova, muro estufado e chuva forte. O que fazer?",
+  "options": [
+   {
+    "text": "Cobrir com lona e dormir na sala",
+    "correct": false
+   },
+   {
+    "text": "Medir a trinca a cada hora durante a noite",
+    "correct": false
+   },
+   {
+    "text": "Esperar a visita do geólogo",
+    "correct": false
+   },
+   {
+    "text": "Sair com todos e ligar 199",
+    "correct": true
+   }
+  ],
+  "explanation": "São vários sinais juntos, com chuva. Primeiro a saída.",
+  "reference": "SGB, 2021; Lei 12.608/2012, art. 8º, VII"
+ },
+ {
+  "id": "PDC-MAPA-M2-04",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por que vazamento de cano preocupa na encosta?",
+  "options": [
+   {
+    "text": "Aumenta o preço da moradia no bairro inteiro",
+    "correct": false
+   },
+   {
+    "text": "Refresca o terreno e evita trincas",
+    "correct": false
+   },
+   {
+    "text": "Encharca o solo e reduz a resistência",
+    "correct": true
+   },
+   {
+    "text": "Só preocupa se a água for quente",
+    "correct": false
+   }
+  ],
+  "explanation": "A água no solo favorece o deslizamento.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M2-05",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A encosta tem mata fechada. O que se pode dizer?",
+  "options": [
+   {
+    "text": "Só desliza se houver casa",
+    "correct": false
+   },
+   {
+    "text": "Ainda assim pode deslizar",
+    "correct": true
+   },
+   {
+    "text": "É impossível deslizar",
+    "correct": false
+   },
+   {
+    "text": "Só desliza com terremoto",
+    "correct": false
+   }
+  ],
+  "explanation": "Deslizamentos também ocorrem em encosta com vegetação.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M2-06",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Um poste está inclinado, mas não há outros sinais. Qual é a melhor conclusão?",
+  "options": [
+   {
+    "text": "É normal e não precisa de nenhum registro",
+    "correct": false
+   },
+   {
+    "text": "É prova de risco muito alto para todo o bairro",
+    "correct": false
+   },
+   {
+    "text": "É culpa do morador mais próximo",
+    "correct": false
+   },
+   {
+    "text": "É um indício a registrar e pedir vistoria",
+    "correct": true
+   }
+  ],
+  "explanation": "Um sinal isolado pode ter outra causa.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M2-07",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "De onde o morador deve observar o barranco?",
+  "options": [
+   {
+    "text": "De dentro da trinca",
+    "correct": false
+   },
+   {
+    "text": "De lugar seguro, sem subir nem ficar embaixo",
+    "correct": true
+   },
+   {
+    "text": "Da borda, segurando em uma árvore",
+    "correct": false
+   },
+   {
+    "text": "Do pé do corte, para ver melhor",
+    "correct": false
+   }
+  ],
+  "explanation": "Observar não pode criar exposição.",
+  "reference": "Regras de segurança do curso"
+ },
+ {
+  "id": "PDC-MAPA-M2-08",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Água barrenta saindo do barranco é sinal de atenção.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Pode indicar água e solo em movimento.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M2-09",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "É preciso esperar o laudo para sair de casa quando o terreno está se movendo.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A saída preventiva protege a vida. O laudo vem depois.",
+  "reference": "Lei 12.608/2012, arts. 2º e 8º"
+ },
+ {
+  "id": "PDC-MAPA-M2-10",
+  "module": 2,
+  "moduleTitle": "Sinais na encosta",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que piora a encosta? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Fossa no topo",
+    "correct": true
+   },
+   {
+    "text": "Aterro solto",
+    "correct": true
+   },
+   {
+    "text": "Lixo",
+    "correct": true
+   },
+   {
+    "text": "Canaleta limpa",
+    "correct": false
+   }
+  ],
+  "explanation": "Peso e água favorecem a instabilidade.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M3-01",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que é várzea?",
+  "options": [
+   {
+    "text": "Área baixa ao lado do rio que pode alagar",
+    "correct": true
+   },
+   {
+    "text": "Topo do morro com vento forte e pouca árvore",
+    "correct": false
+   },
+   {
+    "text": "Rua asfaltada longe do córrego",
+    "correct": false
+   },
+   {
+    "text": "Galeria subterrânea de esgoto",
+    "correct": false
+   }
+  ],
+  "explanation": "É o espaço que o rio ocupa nas cheias.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M3-02",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "A linha de sujeira na parede ajuda a saber:",
+  "options": [
+   {
+    "text": "a velocidade do vento",
+    "correct": false
+   },
+   {
+    "text": "a altura que a água alcançou",
+    "correct": true
+   },
+   {
+    "text": "a idade do prédio",
+    "correct": false
+   },
+   {
+    "text": "o nome do rio",
+    "correct": false
+   }
+  ],
+  "explanation": "É uma marca de cheia.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M3-03",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma ponte baixa segura galhos e lixo. O que pode acontecer?",
+  "options": [
+   {
+    "text": "O rio secar rapidamente depois da ponte",
+    "correct": false
+   },
+   {
+    "text": "A chuva diminuir na área da ponte",
+    "correct": false
+   },
+   {
+    "text": "O solo da encosta ficar mais firme",
+    "correct": false
+   },
+   {
+    "text": "A água represar e subir antes da ponte",
+    "correct": true
+   }
+  ],
+  "explanation": "É um ponto de estrangulamento.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M3-04",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O bairro não alaga, mas a única saída alaga. O que marcar?",
+  "options": [
+   {
+    "text": "Apenas a placa com o nome da rua",
+    "correct": false
+   },
+   {
+    "text": "Só o ponto de ônibus mais próximo",
+    "correct": false
+   },
+   {
+    "text": "Risco de isolamento, com número de pessoas",
+    "correct": true
+   },
+   {
+    "text": "Nada, porque as casas ficam secas",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem acesso, não chega socorro nem se faz a retirada.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M3-05",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Dois moradores dão alturas diferentes para a mesma cheia. O que fazer?",
+  "options": [
+   {
+    "text": "Registrar as duas e buscar marca, foto ou registro oficial",
+    "correct": true
+   },
+   {
+    "text": "Escolher a do morador mais velho",
+    "correct": false
+   },
+   {
+    "text": "Descartar as duas falas e deixar em branco",
+    "correct": false
+   },
+   {
+    "text": "Usar a maior, sem anotar a dúvida",
+    "correct": false
+   }
+  ],
+  "explanation": "O mapa deve mostrar o que está confirmado e o que não está.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M3-06",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Que dado ajuda mais a definir quando sair?",
+  "options": [
+   {
+    "text": "Quantidade de carros estacionados na rua de baixo no horário",
+    "correct": false
+   },
+   {
+    "text": "Tempo entre o início da subida e a entrada nas casas",
+    "correct": true
+   },
+   {
+    "text": "Marca da televisão de cada família",
+    "correct": false
+   },
+   {
+    "text": "Ano de fundação do bairro",
+    "correct": false
+   }
+  ],
+  "explanation": "Ele mostra quanto tempo existe para agir.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M3-07",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Retificar um rio com muros altos pode:",
+  "options": [
+   {
+    "text": "acelerar a água e levar o problema rio abaixo",
+    "correct": true
+   },
+   {
+    "text": "acabar com a chuva na cabeceira durante o verão",
+    "correct": false
+   },
+   {
+    "text": "eliminar a necessidade de alerta",
+    "correct": false
+   },
+   {
+    "text": "transformar a várzea em encosta",
+    "correct": false
+   }
+  ],
+  "explanation": "A obra precisa considerar a bacia.",
+  "reference": "Lei 12.608/2012, art. 4º"
+ },
+ {
+  "id": "PDC-MAPA-M3-08",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Bueiro que borbulha pode indicar rede cheia.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "É uma pista a registrar.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M3-09",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Um relato de morador, sozinho, vale como medição oficial.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "É uma pista importante, que precisa de confirmação.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M3-10",
+  "module": 3,
+  "moduleTitle": "Marcas da água",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que anotar sobre a cheia? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Origem da água",
+    "correct": true
+   },
+   {
+    "text": "Altura",
+    "correct": true
+   },
+   {
+    "text": "Time do informante",
+    "correct": false
+   },
+   {
+    "text": "Data",
+    "correct": true
+   }
+  ],
+  "explanation": "Esses dados melhoram o alerta.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-MAPA-M4-01",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que todo mapa precisa ter?",
+  "options": [
+   {
+    "text": "Assinatura do governador",
+    "correct": false
+   },
+   {
+    "text": "Fotos de todos os moradores",
+    "correct": false
+   },
+   {
+    "text": "Legenda, data e autores",
+    "correct": true
+   },
+   {
+    "text": "Escala de cores igual à do vizinho",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem isso ninguém sabe ler nem atualizar.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-MAPA-M4-02",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem classifica um setor como R3 ou R4?",
+  "options": [
+   {
+    "text": "O aluno que concluiu este curso",
+    "correct": false
+   },
+   {
+    "text": "O morador que mora há mais tempo perto do local",
+    "correct": false
+   },
+   {
+    "text": "Profissional habilitado, com trabalho de campo",
+    "correct": true
+   },
+   {
+    "text": "O primeiro agente que chegar",
+    "correct": false
+   }
+  ],
+  "explanation": "O curso ensina a entender o nível, não a atribuir.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M4-03",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quais níveis são delimitados na setorização do SGB?",
+  "options": [
+   {
+    "text": "Alto e muito alto",
+    "correct": true
+   },
+   {
+    "text": "Todos, casa por casa",
+    "correct": false
+   },
+   {
+    "text": "Somente médio",
+    "correct": false
+   },
+   {
+    "text": "Baixo e médio",
+    "correct": false
+   }
+  ],
+  "explanation": "Os setores R3 e R4 são o foco do trabalho.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M4-04",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Como indicar no mapa público uma pessoa que precisa de apoio?",
+  "options": [
+   {
+    "text": "Com foto da pessoa na porta de casa",
+    "correct": false
+   },
+   {
+    "text": "Com a planta interna da moradia",
+    "correct": false
+   },
+   {
+    "text": "Com nome, telefone e tipo de doença",
+    "correct": false
+   },
+   {
+    "text": "Com símbolo, sem nome nem endereço",
+    "correct": true
+   }
+  ],
+  "explanation": "O dado pessoal fica em cadastro restrito.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-MAPA-M4-05",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O mapa comunitário aponta trinca em cinco casas. Qual é o próximo passo?",
+  "options": [
+   {
+    "text": "Publicar o endereço das casas em rede social",
+    "correct": false
+   },
+   {
+    "text": "Interditar as cinco casas com fita, por conta própria",
+    "correct": false
+   },
+   {
+    "text": "Pintar as casas de vermelho no mapa e arquivar",
+    "correct": false
+   },
+   {
+    "text": "Encaminhar para vistoria e orientar saída se houver movimento",
+    "correct": true
+   }
+  ],
+  "explanation": "O mapa comunitário orienta a vistoria. A interdição é da autoridade.",
+  "reference": "Lei 12.608/2012, art. 8º"
+ },
+ {
+  "id": "PDC-MAPA-M4-06",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Para que serve a setorização técnica?",
+  "options": [
+   {
+    "text": "Orientar prioridades e decisões públicas",
+    "correct": true
+   },
+   {
+    "text": "Definir o valor de venda das casas",
+    "correct": false
+   },
+   {
+    "text": "Calcular a resistência exata de cada talude",
+    "correct": false
+   },
+   {
+    "text": "Substituir o plano de contingência da cidade",
+    "correct": false
+   }
+  ],
+  "explanation": "Ela é qualitativa e não substitui estudo de estabilidade.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M4-07",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual item é um recurso no mapa?",
+  "options": [
+   {
+    "text": "Muro inclinado",
+    "correct": false
+   },
+   {
+    "text": "Rua que alaga",
+    "correct": false
+   },
+   {
+    "text": "Trinca no terreno",
+    "correct": false
+   },
+   {
+    "text": "Escola que pode ser ponto seguro",
+    "correct": true
+   }
+  ],
+  "explanation": "Recurso é o que ajuda na proteção.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-MAPA-M4-08",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Mapa comunitário e mapa técnico se completam.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Um traz vivência e recursos. O outro traz análise técnica.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M4-09",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Risco médio pode ser ignorado, porque não é delimitado como alto.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Precisa de acompanhamento, porque pode aumentar.",
+  "reference": "SGB, 2021"
+ },
+ {
+  "id": "PDC-MAPA-M4-10",
+  "module": 4,
+  "moduleTitle": "Do croqui ao mapa que decide",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que mostrar no mapa comunitário? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Rotas",
+    "correct": true
+   },
+   {
+    "text": "CPF dos moradores",
+    "correct": false
+   },
+   {
+    "text": "Recursos",
+    "correct": true
+   },
+   {
+    "text": "Pontos de atenção",
+    "correct": true
+   }
+  ],
+  "explanation": "O mapa orienta a ação e protege dados.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-MAPA-M5-01",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Antes de publicar o mapa, é preciso:",
+  "options": [
+   {
+    "text": "mostrar à comunidade e corrigir",
+    "correct": true
+   },
+   {
+    "text": "apagar os pontos mais graves",
+    "correct": false
+   },
+   {
+    "text": "esperar o próximo desastre",
+    "correct": false
+   },
+   {
+    "text": "vender cópias aos moradores",
+    "correct": false
+   }
+  ],
+  "explanation": "A devolutiva corrige erros e cria confiança.",
+  "reference": "Lei 12.608/2012, art. 4º"
+ },
+ {
+  "id": "PDC-MAPA-M5-02",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que o participante do curso pode prometer ao morador?",
+  "options": [
+   {
+    "text": "Que ninguém será retirado em nenhum caso",
+    "correct": false
+   },
+   {
+    "text": "Que a casa dele é segura e não cai",
+    "correct": false
+   },
+   {
+    "text": "Informar o encaminhamento e o prazo combinado",
+    "correct": true
+   },
+   {
+    "text": "Que a obra começa na próxima semana",
+    "correct": false
+   }
+  ],
+  "explanation": "Promessa sem poder de cumprir destrói a confiança.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-MAPA-M5-03",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que vem primeiro na lista de prioridades?",
+  "options": [
+   {
+    "text": "Praça sem banco e sem sombra",
+    "correct": false
+   },
+   {
+    "text": "Muro com cartaz antigo",
+    "correct": false
+   },
+   {
+    "text": "Trinca com movimento e gente em casa",
+    "correct": true
+   },
+   {
+    "text": "Placa de rua com pintura gasta",
+    "correct": false
+   }
+  ],
+  "explanation": "Há risco imediato para pessoas.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-MAPA-M5-04",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O morador teme perder a casa e esconde a trinca. O que explicar?",
+  "options": [
+   {
+    "text": "Que a remoção planejada exige laudo, aviso e alternativa de moradia",
+    "correct": true
+   },
+   {
+    "text": "Que basta ele assinar um termo para ficar no local sem risco",
+    "correct": false
+   },
+   {
+    "text": "Que a equipe não vai contar a ninguém sobre a trinca",
+    "correct": false
+   },
+   {
+    "text": "Que a lei permite retirar todos sem explicação",
+    "correct": false
+   }
+  ],
+  "explanation": "Informar direitos ajuda a pessoa a pedir ajuda cedo.",
+  "reference": "Lei 12.340/2010, art. 3º-B"
+ },
+ {
+  "id": "PDC-MAPA-M5-05",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando atualizar o mapa?",
+  "options": [
+   {
+    "text": "Depois de chuva forte, obra ou mudança no terreno",
+    "correct": true
+   },
+   {
+    "text": "A cada troca de presidente da associação",
+    "correct": false
+   },
+   {
+    "text": "Nunca, para não confundir",
+    "correct": false
+   },
+   {
+    "text": "Só quando a tinta do papel começar a apagar de vez",
+    "correct": false
+   }
+  ],
+  "explanation": "O risco muda e o mapa precisa acompanhar.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-MAPA-M5-06",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que um bom encaminhamento tem?",
+  "options": [
+   {
+    "text": "Ponto, ação, responsável e data",
+    "correct": true
+   },
+   {
+    "text": "Foto do prefeito e slogan",
+    "correct": false
+   },
+   {
+    "text": "Assunto, elogio, agradecimento e foto",
+    "correct": false
+   },
+   {
+    "text": "Apenas o nome da rua",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem dono e data, o ponto volta igual no próximo ano.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-MAPA-M5-07",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O morador que acompanha o risco deve:",
+  "options": [
+   {
+    "text": "cavar para achar a origem da água",
+    "correct": false
+   },
+   {
+    "text": "observar de lugar seguro e avisar",
+    "correct": true
+   },
+   {
+    "text": "entrar na galeria depois da chuva",
+    "correct": false
+   },
+   {
+    "text": "escorar o muro sozinho",
+    "correct": false
+   }
+  ],
+  "explanation": "A segurança dele vem primeiro.",
+  "reference": "Regras de segurança do curso"
+ },
+ {
+  "id": "PDC-MAPA-M5-08",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A vistoria técnica deve ter equipe, proteção e registro.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "É diferente da observação do dia a dia.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-MAPA-M5-09",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "A remoção de moradores pode ser feita sem notificação quando é planejada.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A lei pede notificação com cópia do laudo e informação sobre moradia.",
+  "reference": "Lei 12.340/2010, art. 3º-B"
+ },
+ {
+  "id": "PDC-MAPA-M5-10",
+  "module": 5,
+  "moduleTitle": "Devolver, priorizar e acompanhar",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que ajuda a priorizar? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Gravidade",
+    "correct": true
+   },
+   {
+    "text": "Amizade com o morador",
+    "correct": false
+   },
+   {
+    "text": "Urgência",
+    "correct": true
+   },
+   {
+    "text": "Número de pessoas expostas",
+    "correct": true
+   }
+  ],
+  "explanation": "Os critérios precisam ser claros para todos.",
+  "reference": "Conteúdo do capítulo 5"
+ }
+]

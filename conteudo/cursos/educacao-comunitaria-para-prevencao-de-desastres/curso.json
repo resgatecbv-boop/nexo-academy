@@ -1,0 +1,98 @@
+{
+  "codigo": "PDC-EDU",
+  "slug": "educacao-comunitaria-para-prevencao-de-desastres",
+  "nome": "Educação Comunitária para Prevenção de Desastres",
+  "versao": "0.9",
+  "subtitulo": "Como criar ações de prevenção que as pessoas entendem, participam e continuam. O curso traz atividades para cada idade, formação de grupos e formas simples de medir mudança.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 8,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Como criar ações de prevenção que as pessoas entendem, participam e continuam. O curso traz atividades para cada idade, formação de grupos e formas simples de medir mudança.\n\nCada participante sai com uma oficina testada e um projeto de seis meses.",
+  "objetivos": "Planejar ações com a comunidade, e não apenas para ela.\nAdaptar linguagem e atividade a crianças, jovens, adultos e idosos.\nConduzir mapa, oficina e treino com segurança e inclusão.\nOrganizar um grupo local com funções e calendário.\nAvaliar mudança e proteger dados, imagens e pessoas.",
+  "publico": "Professores, agentes de defesa civil e de saúde, lideranças, Nupdecs, assistentes sociais, voluntários, escoteiros, igrejas, associações e equipes de responsabilidade social.",
+  "prerequisitos": "Não há. Recomendamos leitura e escrita básicas para os exercícios.",
+  "conteudo": [
+    "Educação, participação e cultura de prevenção",
+    "Linguagem e atividades por idade",
+    "Cuidado com medo, sofrimento e inclusão",
+    "Mapa, kit, pluviômetro, oficina e treino",
+    "Mobilização, voluntariado e Nupdec",
+    "Indicadores, imagem, dados e continuidade",
+    "Exercícios: mapa, oficina, treino e projeto de seis meses"
+  ],
+  "baseLegal": "Lei 12.608/2012 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "Por que educar para prevenir",
+      "aulas": [
+        {
+          "titulo": "Aula 1: por que educar para prevenir",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Falar com cada idade sem assustar",
+      "aulas": [
+        {
+          "titulo": "Aula 2: falar com cada idade sem assustar",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Atividades que ensinam",
+      "aulas": [
+        {
+          "titulo": "Aula 3: atividades que ensinam",
+          "minutos": 55
+        }
+      ]
+    },
+    {
+      "titulo": "Mobilizar e formar um grupo",
+      "aulas": [
+        {
+          "titulo": "Aula 4: mobilizar e formar um grupo",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Medir e continuar",
+      "aulas": [
+        {
+          "titulo": "Aula 5: medir e continuar",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: mapa de perigos e cuidados",
+          "minutos": 60
+        },
+        {
+          "titulo": "Prática 2: oficina em 15 minutos",
+          "minutos": 75
+        },
+        {
+          "titulo": "Prática 3: treino de saída com inclusão",
+          "minutos": 60
+        },
+        {
+          "titulo": "Prática 4: projeto de seis meses",
+          "minutos": 45
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

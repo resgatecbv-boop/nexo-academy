@@ -1,0 +1,1322 @@
+[
+ {
+  "id": "PDC-EMP-M1-01",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual perigo externo pode afetar uma empresa sem erro interno?",
+  "options": [
+   {
+    "text": "Enchente na rua de acesso",
+    "correct": true
+   },
+   {
+    "text": "Produto aberto no estoque",
+    "correct": false
+   },
+   {
+    "text": "Fio solto no escritório",
+    "correct": false
+   },
+   {
+    "text": "Máquina sem proteção",
+    "correct": false
+   }
+  ],
+  "explanation": "A análise deve olhar para dentro e para fora.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EMP-M1-02",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A chuva derruba a energia, a bomba para e o depósito alaga. Que tipo de cenário é esse?",
+  "options": [
+   {
+    "text": "Evento em cadeia",
+    "correct": true
+   },
+   {
+    "text": "Situação sem relação com o plano",
+    "correct": false
+   },
+   {
+    "text": "Problema apenas de limpeza",
+    "correct": false
+   },
+   {
+    "text": "Risco isolado de escritório",
+    "correct": false
+   }
+  ],
+  "explanation": "Um evento provoca outro.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EMP-M1-03",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual norma trata da preparação para emergências no gerenciamento de riscos ocupacionais?",
+  "options": [
+   {
+    "text": "NR-24",
+    "correct": false
+   },
+   {
+    "text": "NR-01",
+    "correct": true
+   },
+   {
+    "text": "NR-08",
+    "correct": false
+   },
+   {
+    "text": "NR-21",
+    "correct": false
+   }
+  ],
+  "explanation": "O tema está no item 1.5.6.",
+  "reference": "NR-01, 1.5.6"
+ },
+ {
+  "id": "PDC-EMP-M1-04",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Duas empresas trabalham no mesmo prédio. O que fazer?",
+  "options": [
+   {
+    "text": "Manter os riscos em segredo comercial",
+    "correct": false
+   },
+   {
+    "text": "Deixar o plano só com o dono do imóvel",
+    "correct": false
+   },
+   {
+    "text": "Esperar a primeira emergência para conversar",
+    "correct": false
+   },
+   {
+    "text": "Trocar informações e integrar ações",
+    "correct": true
+   }
+  ],
+  "explanation": "A atuação no mesmo local precisa ser coordenada.",
+  "reference": "NR-01, 1.5.8"
+ },
+ {
+  "id": "PDC-EMP-M1-05",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O risco de enchente aparece no mapa da cidade, mas não no plano da empresa. Qual é a melhor ação?",
+  "options": [
+   {
+    "text": "Ignorar, porque é assunto da prefeitura",
+    "correct": false
+   },
+   {
+    "text": "Avaliar o cenário e atualizar o plano",
+    "correct": true
+   },
+   {
+    "text": "Colocar sacos de areia e encerrar a análise",
+    "correct": false
+   },
+   {
+    "text": "Trocar a capa do plano no próximo ano",
+    "correct": false
+   }
+  ],
+  "explanation": "O risco externo também atinge trabalhadores.",
+  "reference": "NR-01, 1.5.6"
+ },
+ {
+  "id": "PDC-EMP-M1-06",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Onde confirmar a exigência do plano para o prédio?",
+  "options": [
+   {
+    "text": "Grupo de moradores",
+    "correct": false
+   },
+   {
+    "text": "Site de vendas de extintores",
+    "correct": false
+   },
+   {
+    "text": "Corpo de Bombeiros do estado",
+    "correct": true
+   },
+   {
+    "text": "Vizinho mais antigo",
+    "correct": false
+   }
+  ],
+  "explanation": "A regra varia por estado e tipo de imóvel.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EMP-M1-07",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que a imagem do galpão em chamas permite afirmar?",
+  "options": [
+   {
+    "text": "Que houve fogo e atuação de bombeiros",
+    "correct": true
+   },
+   {
+    "text": "Que alguém agiu com culpa",
+    "correct": false
+   },
+   {
+    "text": "Que os extintores do prédio estavam vencidos",
+    "correct": false
+   },
+   {
+    "text": "Que a causa foi elétrica",
+    "correct": false
+   }
+  ],
+  "explanation": "A foto não mostra a causa.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EMP-M1-08",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Cumprir a NR-01 dispensa a regra estadual de incêndio.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Os requisitos precisam ser conferidos em conjunto.",
+  "reference": "NR-01; CBMSC IN 31"
+ },
+ {
+  "id": "PDC-EMP-M1-09",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Empresa pequena também deve conhecer perigos e preparar a resposta.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A profundidade varia conforme o risco e as regras aplicáveis.",
+  "reference": "NR-01, 1.5.6"
+ },
+ {
+  "id": "PDC-EMP-M1-10",
+  "module": 1,
+  "moduleTitle": "O que pode parar a empresa",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que consultar para escolher o cenário? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Mapa municipal",
+    "correct": true
+   },
+   {
+    "text": "Inventário de riscos",
+    "correct": true
+   },
+   {
+    "text": "Trabalhadores",
+    "correct": true
+   },
+   {
+    "text": "Horóscopo do dia",
+    "correct": false
+   }
+  ],
+  "explanation": "Dados e experiência se completam.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EMP-M2-01",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que vem primeiro em uma emergência?",
+  "options": [
+   {
+    "text": "Computadores",
+    "correct": false
+   },
+   {
+    "text": "Estoque",
+    "correct": false
+   },
+   {
+    "text": "Veículos",
+    "correct": false
+   },
+   {
+    "text": "Pessoas",
+    "correct": true
+   }
+  ],
+  "explanation": "Patrimônio não justifica expor alguém.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M2-02",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que a NR-01 pede no procedimento?",
+  "options": [
+   {
+    "text": "Meios, recursos e responsáveis por primeiros socorros",
+    "correct": true
+   },
+   {
+    "text": "Somente o telefone do seguro",
+    "correct": false
+   },
+   {
+    "text": "Um uniforme novo para cada emergência",
+    "correct": false
+   },
+   {
+    "text": "A foto de todos os visitantes do mês",
+    "correct": false
+   }
+  ],
+  "explanation": "O item também trata de encaminhamento e abandono.",
+  "reference": "NR-01, 1.5.6.2"
+ },
+ {
+  "id": "PDC-EMP-M2-03",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem define a periodicidade dos simulados na regra geral da NR-01?",
+  "options": [
+   {
+    "text": "O cliente mais antigo",
+    "correct": false
+   },
+   {
+    "text": "O fornecedor de extintores da região",
+    "correct": false
+   },
+   {
+    "text": "O instrutor, por mensagem",
+    "correct": false
+   },
+   {
+    "text": "A organização, no procedimento",
+    "correct": true
+   }
+  ],
+  "explanation": "Outras normas podem fixar prazos próprios.",
+  "reference": "NR-01, 1.5.6.3"
+ },
+ {
+  "id": "PDC-EMP-M2-04",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O plano nomeia uma coordenadora que trabalha só de manhã. O que falta?",
+  "options": [
+   {
+    "text": "Uma sala maior para a coordenadora",
+    "correct": false
+   },
+   {
+    "text": "Uma regra que proíba emergência à noite",
+    "correct": false
+   },
+   {
+    "text": "Responsável e reserva nos outros turnos",
+    "correct": true
+   },
+   {
+    "text": "A foto dela em todos os corredores",
+    "correct": false
+   }
+  ],
+  "explanation": "O plano precisa cobrir todo o funcionamento.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M2-05",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O motorista fica no pátio e não ouve o alarme. Qual é a correção?",
+  "options": [
+   {
+    "text": "Pedir que passe a cada hora no escritório para perguntar",
+    "correct": false
+   },
+   {
+    "text": "Meio de aviso no pátio e orientação na entrada",
+    "correct": true
+   },
+   {
+    "text": "Proibir que ele saia do caminhão",
+    "correct": false
+   },
+   {
+    "text": "Avisar apenas quando o nome estiver na lista",
+    "correct": false
+   }
+  ],
+  "explanation": "Pessoas de fora também precisam sair.",
+  "reference": "NR-01, 1.5.8"
+ },
+ {
+  "id": "PDC-EMP-M2-06",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Para quem combinar o plano de apoio de uma pessoa com deficiência?",
+  "options": [
+   {
+    "text": "Com o fornecedor da cadeira",
+    "correct": false
+   },
+   {
+    "text": "Só com a chefia",
+    "correct": false
+   },
+   {
+    "text": "Com o vizinho do prédio",
+    "correct": false
+   },
+   {
+    "text": "Com a própria pessoa",
+    "correct": true
+   }
+  ],
+  "explanation": "Ela participa da decisão.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M2-07",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A empresa copiou o plano de uma fábrica. Qual é o maior problema?",
+  "options": [
+   {
+    "text": "A fábrica pode pedir a impressora de volta",
+    "correct": false
+   },
+   {
+    "text": "Riscos, prédio e pessoas são diferentes",
+    "correct": true
+   },
+   {
+    "text": "O número de páginas pode cansar",
+    "correct": false
+   },
+   {
+    "text": "A cor da capa pode ser igual",
+    "correct": false
+   }
+  ],
+  "explanation": "O plano deve refletir a realidade.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M2-08",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Este curso forma brigadista.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Brigada tem formação e critérios próprios.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M2-09",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Trabalhador isolado precisa de forma de contato e verificação.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Ele pode não ver nem ouvir o aviso.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M2-10",
+  "module": 2,
+  "moduleTitle": "Montar o plano de emergência",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que precisa aparecer na página do cenário? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Quem chama ajuda",
+    "correct": true
+   },
+   {
+    "text": "Como sair",
+    "correct": true
+   },
+   {
+    "text": "Quem aciona",
+    "correct": true
+   },
+   {
+    "text": "Piada para aliviar o susto",
+    "correct": false
+   }
+  ],
+  "explanation": "A página deve orientar a ação.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EMP-M3-01",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "A porta de emergência está trancada para evitar furto. O que fazer?",
+  "options": [
+   {
+    "text": "Corrigir já, com solução que permita sair",
+    "correct": true
+   },
+   {
+    "text": "Deixar a chave na gaveta da chefia",
+    "correct": false
+   },
+   {
+    "text": "Colocar um aviso pedindo paciência",
+    "correct": false
+   },
+   {
+    "text": "Abrir só durante visita dos bombeiros",
+    "correct": false
+   }
+  ],
+  "explanation": "A saída precisa funcionar durante o uso.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M3-02",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que não pode ficar na frente do extintor?",
+  "options": [
+   {
+    "text": "Somente caixa pesada",
+    "correct": false
+   },
+   {
+    "text": "Qualquer objeto",
+    "correct": true
+   },
+   {
+    "text": "Só material inflamável",
+    "correct": false
+   },
+   {
+    "text": "Apenas veículo",
+    "correct": false
+   }
+  ],
+  "explanation": "O acesso deve ficar livre.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M3-03",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Pela IN 31 do CBMSC, por quanto tempo guardar registros do plano?",
+  "options": [
+   {
+    "text": "5 semanas",
+    "correct": false
+   },
+   {
+    "text": "6 meses",
+    "correct": false
+   },
+   {
+    "text": "1 ano",
+    "correct": false
+   },
+   {
+    "text": "5 anos",
+    "correct": true
+   }
+  ],
+  "explanation": "Vale onde a instrução se aplica.",
+  "reference": "CBMSC IN 31"
+ },
+ {
+  "id": "PDC-EMP-M3-04",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Na IN 31, os simulados devem abranger todo o prédio em até:",
+  "options": [
+   {
+    "text": "30 dias",
+    "correct": false
+   },
+   {
+    "text": "24 horas",
+    "correct": false
+   },
+   {
+    "text": "12 meses",
+    "correct": true
+   },
+   {
+    "text": "5 anos",
+    "correct": false
+   }
+  ],
+  "explanation": "Confira exceções e versão vigente.",
+  "reference": "CBMSC IN 31"
+ },
+ {
+  "id": "PDC-EMP-M3-05",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que dizer ao 193?",
+  "options": [
+   {
+    "text": "O quê, onde, pessoas, perigo e acesso",
+    "correct": true
+   },
+   {
+    "text": "Que o socorro precisa adivinhar a entrada",
+    "correct": false
+   },
+   {
+    "text": "O valor estimado do prejuízo",
+    "correct": false
+   },
+   {
+    "text": "Apenas o nome da empresa",
+    "correct": false
+   }
+  ],
+  "explanation": "Informação clara agiliza a ajuda.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M3-06",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O extintor está certo, mas a fumaça já cobre a saída. O que fazer?",
+  "options": [
+   {
+    "text": "Usar todo o extintor antes de sair",
+    "correct": false
+   },
+   {
+    "text": "Sair por rota segura e fechar a porta, se der",
+    "correct": true
+   },
+   {
+    "text": "Chamar um colega para ajudar no combate",
+    "correct": false
+   },
+   {
+    "text": "Abrir janelas e entrar para salvar o estoque",
+    "correct": false
+   }
+  ],
+  "explanation": "Combate só no início, com saída livre e treinamento.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M3-07",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma rota com degraus é a única opção. O que falta?",
+  "options": [
+   {
+    "text": "Alternativa para quem não usa escada",
+    "correct": true
+   },
+   {
+    "text": "Tapete vermelho nos degraus",
+    "correct": false
+   },
+   {
+    "text": "Prazo maior para cadeirantes trabalharem",
+    "correct": false
+   },
+   {
+    "text": "Foto da escada na internet",
+    "correct": false
+   }
+  ],
+  "explanation": "O plano precisa incluir todas as pessoas.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M3-08",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Ter extintor torna qualquer pessoa apta a combater fogo.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "É preciso treinamento e condição segura.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M3-09",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "A regra de Santa Catarina vale igual em todo o Brasil.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Cada estado tem a sua regulamentação.",
+  "reference": "CBMSC IN 31"
+ },
+ {
+  "id": "PDC-EMP-M3-10",
+  "module": 3,
+  "moduleTitle": "Prédio, equipamentos e alerta",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que conferir na rota? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Sinalização",
+    "correct": true
+   },
+   {
+    "text": "Iluminação",
+    "correct": true
+   },
+   {
+    "text": "Marca do piso",
+    "correct": false
+   },
+   {
+    "text": "Porta",
+    "correct": true
+   }
+  ],
+  "explanation": "São condições para sair.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EMP-M4-01",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Tocou o alarme. O que fazer?",
+  "options": [
+   {
+    "text": "Pegar o elevador para ir mais rápido",
+    "correct": false
+   },
+   {
+    "text": "Terminar o e-mail e buscar o carro",
+    "correct": false
+   },
+   {
+    "text": "Parar com segurança e sair pela rota",
+    "correct": true
+   },
+   {
+    "text": "Esperar alguém confirmar por mensagem",
+    "correct": false
+   }
+  ],
+  "explanation": "A saída começa sem demora.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-02",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Alguém não apareceu no ponto de encontro. O que fazer?",
+  "options": [
+   {
+    "text": "Esperar até o fim do expediente",
+    "correct": false
+   },
+   {
+    "text": "Mandar um colega voltar sozinho para procurar",
+    "correct": false
+   },
+   {
+    "text": "Informar a equipe responsável e os bombeiros",
+    "correct": true
+   },
+   {
+    "text": "Retirar o nome da lista de presença",
+    "correct": false
+   }
+  ],
+  "explanation": "Ninguém volta sem autorização e recurso.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-03",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A empresa nunca treinou. Qual começo faz mais sentido?",
+  "options": [
+   {
+    "text": "Exercício de mesa e treino por setor",
+    "correct": true
+   },
+   {
+    "text": "Mensagem para que cada um treine sozinho",
+    "correct": false
+   },
+   {
+    "text": "Evacuação surpresa, sem primeiros socorros",
+    "correct": false
+   },
+   {
+    "text": "Incêndio real controlado no depósito",
+    "correct": false
+   }
+  ],
+  "explanation": "Comece simples e corrija.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-04",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A água toca o quadro elétrico. O que fazer?",
+  "options": [
+   {
+    "text": "Ligar a bomba na tomada mais próxima",
+    "correct": false
+   },
+   {
+    "text": "Desligar com um cabo de vassoura",
+    "correct": false
+   },
+   {
+    "text": "Secar com pano, usando um bom chinelo de borracha",
+    "correct": false
+   },
+   {
+    "text": "Afastar pessoas e acionar profissional autorizado",
+    "correct": true
+   }
+  ],
+  "explanation": "Há risco de choque.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-05",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O segundo simulado foi 3 minutos mais rápido, mas um visitante ficou no banheiro. Qual é a avaliação?",
+  "options": [
+   {
+    "text": "Passou, porque visitante não entra na lista",
+    "correct": false
+   },
+   {
+    "text": "Passou, porque o tempo médio caiu",
+    "correct": false
+   },
+   {
+    "text": "Falhou só porque o tempo foi menor que o previsto",
+    "correct": false
+   },
+   {
+    "text": "Falhou na varredura e precisa de correção",
+    "correct": true
+   }
+  ],
+  "explanation": "Todos precisam estar em segurança.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-06",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma tarefa apresenta risco grave e iminente. O que o trabalhador pode fazer?",
+  "options": [
+   {
+    "text": "Interromper e informar o superior",
+    "correct": true
+   },
+   {
+    "text": "Trocar de lugar com um terceiro",
+    "correct": false
+   },
+   {
+    "text": "Continuar até o fim do turno",
+    "correct": false
+   },
+   {
+    "text": "Aguardar a próxima reunião mensal",
+    "correct": false
+   }
+  ],
+  "explanation": "A NR-01 prevê a interrupção nessa situação.",
+  "reference": "NR-01, 1.4.3"
+ },
+ {
+  "id": "PDC-EMP-M4-07",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Surge uma emergência real durante o treino. O que dizer?",
+  "options": [
+   {
+    "text": "Continuem em silêncio",
+    "correct": false
+   },
+   {
+    "text": "Faz parte do cenário",
+    "correct": false
+   },
+   {
+    "text": "Segunda rodada",
+    "correct": false
+   },
+   {
+    "text": "PARE, emergência real",
+    "correct": true
+   }
+  ],
+  "explanation": "A palavra precisa ser combinada antes.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-08",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "O simulado precisa de registro para mostrar o que foi feito e melhorar.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A evidência também apoia a conformidade.",
+  "reference": "NR-01, 1.5.6.3; CBMSC IN 31"
+ },
+ {
+  "id": "PDC-EMP-M4-09",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Elevador comum é a rota padrão em incêndio.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Use escada segura e plano de apoio para quem precisa.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M4-10",
+  "module": 4,
+  "moduleTitle": "Treinar a resposta",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que medir no simulado? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Tempo de saída",
+    "correct": true
+   },
+   {
+    "text": "Preço do lanche",
+    "correct": false
+   },
+   {
+    "text": "Falhas da rota",
+    "correct": true
+   },
+   {
+    "text": "Pessoas conferidas",
+    "correct": true
+   }
+  ],
+  "explanation": "Os dados orientam a correção.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EMP-M5-01",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem pode liberar um quadro elétrico molhado?",
+  "options": [
+   {
+    "text": "Profissional habilitado e autorizado",
+    "correct": true
+   },
+   {
+    "text": "Quem tem mais tempo de trabalho na empresa",
+    "correct": false
+   },
+   {
+    "text": "O vigia, depois de secar com pano",
+    "correct": false
+   },
+   {
+    "text": "A primeira pessoa que chegar",
+    "correct": false
+   }
+  ],
+  "explanation": "A energização traz risco de morte.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-02",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Como escolher a atividade que volta primeiro?",
+  "options": [
+   {
+    "text": "Pelo pedido de quem falar mais alto",
+    "correct": false
+   },
+   {
+    "text": "Pelo setor com a maior sala",
+    "correct": false
+   },
+   {
+    "text": "Pelo impacto da parada e pelo tempo tolerado",
+    "correct": true
+   },
+   {
+    "text": "Pela ordem do organograma",
+    "correct": false
+   }
+  ],
+  "explanation": "A prioridade deve ser combinada antes.",
+  "reference": "ABNT NBR ISO 22301, como referência"
+ },
+ {
+  "id": "PDC-EMP-M5-03",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A câmara fria aguenta 4 horas sem energia. A última queda durou 9. O que preparar?",
+  "options": [
+   {
+    "text": "Cartaz avisando que o prazo dobrou",
+    "correct": false
+   },
+   {
+    "text": "Venda rápida de tudo ao final do dia",
+    "correct": false
+   },
+   {
+    "text": "Energia reserva ou transferência combinada",
+    "correct": true
+   },
+   {
+    "text": "Porta aberta para o ar circular",
+    "correct": false
+   }
+  ],
+  "explanation": "O plano B precisa caber no tempo tolerado.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-04",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O retorno de um incêndio pode começar quando:",
+  "options": [
+   {
+    "text": "a área estiver liberada por quem tem competência",
+    "correct": true
+   },
+   {
+    "text": "o cheiro de fumaça ficar mais fraco",
+    "correct": false
+   },
+   {
+    "text": "a equipe disser que precisa trabalhar",
+    "correct": false
+   },
+   {
+    "text": "a porta principal puder ser destrancada",
+    "correct": false
+   }
+  ],
+  "explanation": "A liberação e as condições seguras vêm antes.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-05",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A empresa quer culpar um operador no comunicado, antes da investigação. O que orientar?",
+  "options": [
+   {
+    "text": "Informar fatos confirmados e apurar as causas",
+    "correct": true
+   },
+   {
+    "text": "Dizer que não houve acidente, até ter certeza",
+    "correct": false
+   },
+   {
+    "text": "Pedir que os colegas gravem depoimentos",
+    "correct": false
+   },
+   {
+    "text": "Publicar o nome para mostrar transparência",
+    "correct": false
+   }
+  ],
+  "explanation": "A análise precisa olhar o sistema e preservar pessoas.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-06",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que deixar em cópia segura fora do prédio?",
+  "options": [
+   {
+    "text": "Contatos e dados essenciais",
+    "correct": true
+   },
+   {
+    "text": "Senha escrita no cartaz da entrada",
+    "correct": false
+   },
+   {
+    "text": "Todas as cadeiras velhas",
+    "correct": false
+   },
+   {
+    "text": "Lista de apelidos",
+    "correct": false
+   }
+  ],
+  "explanation": "A equipe pode perder o acesso ao local.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-07",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Depois da enchente, o que a equipe de limpeza precisa saber?",
+  "options": [
+   {
+    "text": "Só a hora em que a loja abre",
+    "correct": false
+   },
+   {
+    "text": "Riscos, produto, proteção e destino do lixo",
+    "correct": true
+   },
+   {
+    "text": "O preço de cada item perdido",
+    "correct": false
+   },
+   {
+    "text": "Que a água limpa os produtos químicos",
+    "correct": false
+   }
+  ],
+  "explanation": "A limpeza tem riscos próprios.",
+  "reference": "Ministério da Saúde; NR-01"
+ },
+ {
+  "id": "PDC-EMP-M5-08",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A continuidade do negócio vem antes da saída das pessoas.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Pessoas são a primeira prioridade.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-09",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O plano deve ser revisto depois de emergência ou simulado com falha.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A experiência mostra o que corrigir.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EMP-M5-10",
+  "module": 5,
+  "moduleTitle": "Continuar e voltar com segurança",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que avaliar antes de religar? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Energia",
+    "correct": true
+   },
+   {
+    "text": "Cor da fachada",
+    "correct": false
+   },
+   {
+    "text": "Estrutura",
+    "correct": true
+   },
+   {
+    "text": "Produtos perigosos",
+    "correct": true
+   }
+  ],
+  "explanation": "O retorno acontece por etapas.",
+  "reference": "Conteúdo do capítulo 5"
+ }
+]

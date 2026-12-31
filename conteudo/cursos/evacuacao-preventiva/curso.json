@@ -1,0 +1,98 @@
+{
+  "codigo": "PDC-EVAC",
+  "slug": "evacuacao-preventiva",
+  "nome": "Evacuação Preventiva",
+  "versao": "0.9",
+  "subtitulo": "Como sair antes que o perigo chegue. O curso ensina a calcular o tempo, definir gatilhos, testar rotas, avisar cada casa e conferir quem chegou.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 8,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Como sair antes que o perigo chegue. O curso ensina a calcular o tempo, definir gatilhos, testar rotas, avisar cada casa e conferir quem chegou.\n\nTermina com um simulado em duas rodadas: a turma mede, corrige e repete.",
+  "objetivos": "Diferenciar evacuação preventiva, emergência e resgate.\nCalcular o tempo necessário e propor o momento da decisão.\nComparar rotas, pontos de encontro e transporte.\nPlanejar apoio para PCD, idosos, crianças e animais.\nAvisar moradores e lidar com a recusa sem ameaça ou força.\nConduzir um simulado e propor correções.",
+  "publico": "Equipes de defesa civil, lideranças comunitárias, Nupdecs, voluntários cadastrados, escolas, condomínios e empresas em área com risco de evacuação.",
+  "prerequisitos": "Não há. Recomendamos leitura e escrita básicas para os exercícios.",
+  "conteudo": [
+    "Evacuação preventiva, emergência, resgate e responsabilidades",
+    "Sinais, gatilhos e cálculo do tempo",
+    "Rotas, sinalização, pontos de encontro e transporte",
+    "Apoio a pessoas com necessidades específicas",
+    "Conversa com quem não quer sair, crianças e animais",
+    "Conferência, retorno, plano da família e simulado",
+    "Exercícios: rota, porta a porta, simulado e relatório"
+  ],
+  "baseLegal": "Lei 12.608/2012 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "Sair antes do desastre",
+      "aulas": [
+        {
+          "titulo": "Aula 1: sair antes do desastre",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Gatilhos e tempo",
+      "aulas": [
+        {
+          "titulo": "Aula 2: gatilhos e tempo",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Rota, ponto de encontro e transporte",
+      "aulas": [
+        {
+          "titulo": "Aula 3: rota, ponto de encontro e transporte",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Ninguém fica para trás",
+      "aulas": [
+        {
+          "titulo": "Aula 4: ninguém fica para trás",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Conferir, voltar e melhorar",
+      "aulas": [
+        {
+          "titulo": "Aula 5: conferir, voltar e melhorar",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: rota no mapa e no chão",
+          "minutos": 65
+        },
+        {
+          "titulo": "Prática 2: porta a porta",
+          "minutos": 50
+        },
+        {
+          "titulo": "Prática 3: simulado de evacuação",
+          "minutos": 85
+        },
+        {
+          "titulo": "Prática 4: relatório e plano de melhoria",
+          "minutos": 40
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

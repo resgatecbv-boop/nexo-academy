@@ -1,0 +1,1322 @@
+[
+ {
+  "id": "PDC-EVAC-M1-01",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que é evacuação preventiva?",
+  "options": [
+   {
+    "text": "Sair antes do impacto, com rota aberta",
+    "correct": true
+   },
+   {
+    "text": "Voltar para casa depois da chuva",
+    "correct": false
+   },
+   {
+    "text": "Sair no momento em que a água já está na porta",
+    "correct": false
+   },
+   {
+    "text": "Retirar alguém preso nos escombros",
+    "correct": false
+   }
+  ],
+  "explanation": "O objetivo é não precisar de resgate.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EVAC-M1-02",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Uma família está ilhada no telhado. O que fazer?",
+  "options": [
+   {
+    "text": "Ligar 193 e orientar até a equipe chegar",
+    "correct": true
+   },
+   {
+    "text": "Esperar a água baixar, sem avisar a ninguém",
+    "correct": false
+   },
+   {
+    "text": "Pedir que atravessem a pé, de mãos dadas",
+    "correct": false
+   },
+   {
+    "text": "Mandar um voluntário nadar com uma corda",
+    "correct": false
+   }
+  ],
+  "explanation": "É resgate e exige equipe especializada.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EVAC-M1-03",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem deve vistoriar áreas de risco e fazer a evacuação, quando for o caso?",
+  "options": [
+   {
+    "text": "A associação comercial",
+    "correct": false
+   },
+   {
+    "text": "O município",
+    "correct": true
+   },
+   {
+    "text": "O dono de cada casa",
+    "correct": false
+   },
+   {
+    "text": "A emissora de rádio",
+    "correct": false
+   }
+  ],
+  "explanation": "É competência municipal, com apoio de outros órgãos.",
+  "reference": "Lei 12.608/2012, art. 8º, VII"
+ },
+ {
+  "id": "PDC-EVAC-M1-04",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A previsão é incerta, mas o perigo é alto. O que diz a lei?",
+  "options": [
+   {
+    "text": "A equipe só age com certeza total",
+    "correct": false
+   },
+   {
+    "text": "A decisão cabe ao morador mais antigo",
+    "correct": false
+   },
+   {
+    "text": "É preciso esperar o primeiro dano",
+    "correct": false
+   },
+   {
+    "text": "A incerteza não impede medidas preventivas",
+    "correct": true
+   }
+  ],
+  "explanation": "Prevenir com dúvida é melhor que esperar o desastre.",
+  "reference": "Lei 12.608/2012, art. 2º, § 2º"
+ },
+ {
+  "id": "PDC-EVAC-M1-05",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "São 22h. A rua pode alagar às 2h. Qual fator pesa a favor de decidir logo?",
+  "options": [
+   {
+    "text": "À noite, o trânsito impede qualquer saída",
+    "correct": false
+   },
+   {
+    "text": "À noite, avisar e sair demora mais",
+    "correct": true
+   },
+   {
+    "text": "O rio sobe menos durante a madrugada",
+    "correct": false
+   },
+   {
+    "text": "Depois das 22h, a lei proíbe evacuar",
+    "correct": false
+   }
+  ],
+  "explanation": "Pessoas dormem e a visibilidade cai.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EVAC-M1-06",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A remoção definitiva de uma casa em área de risco segue:",
+  "options": [
+   {
+    "text": "o pedido de uma imobiliária",
+    "correct": false
+   },
+   {
+    "text": "apenas a opinião do vizinho",
+    "correct": false
+   },
+   {
+    "text": "vistoria, laudo e notificação, com regras da lei",
+    "correct": true
+   },
+   {
+    "text": "um sorteio entre as casas da rua",
+    "correct": false
+   }
+  ],
+  "explanation": "A lei protege também o direito do morador.",
+  "reference": "Lei 12.340/2010, art. 3º-B"
+ },
+ {
+  "id": "PDC-EVAC-M1-07",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual número aciona os bombeiros?",
+  "options": [
+   {
+    "text": "193",
+    "correct": true
+   },
+   {
+    "text": "188",
+    "correct": false
+   },
+   {
+    "text": "192",
+    "correct": false
+   },
+   {
+    "text": "190",
+    "correct": false
+   }
+  ],
+  "explanation": "199 é o da defesa civil.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EVAC-M1-08",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Evacuar cedo e o rio não subir prova que a decisão foi errada.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A decisão se avalia pela informação do momento.",
+  "reference": "Lei 12.608/2012, art. 2º, § 2º"
+ },
+ {
+  "id": "PDC-EVAC-M1-09",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O participante deste curso fica apto a fazer resgate em água.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Resgate exige formação, equipe e equipamento.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EVAC-M1-10",
+  "module": 1,
+  "moduleTitle": "Sair antes do desastre",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que caracteriza a saída preventiva? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Tempo de reserva",
+    "correct": true
+   },
+   {
+    "text": "Rota ainda aberta",
+    "correct": true
+   },
+   {
+    "text": "Destino definido",
+    "correct": true
+   },
+   {
+    "text": "Água na altura do joelho",
+    "correct": false
+   }
+  ],
+  "explanation": "Se a rota já alagou, a decisão atrasou.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-EVAC-M2-01",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O morador vê trinca nova e poste inclinando depois de muita chuva. O que fazer?",
+  "options": [
+   {
+    "text": "Subir no barranco para filmar",
+    "correct": false
+   },
+   {
+    "text": "Medir a trinca por uma semana",
+    "correct": false
+   },
+   {
+    "text": "Tapar com cimento e dormir",
+    "correct": false
+   },
+   {
+    "text": "Sair e avisar o 199",
+    "correct": true
+   }
+  ],
+  "explanation": "Pode haver movimento do terreno.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-02",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Decidir 10 min, avisar 25, preparar 20, caminhar 15, reserva 20. Qual é o total?",
+  "options": [
+   {
+    "text": "90 minutos",
+    "correct": true
+   },
+   {
+    "text": "70 minutos",
+    "correct": false
+   },
+   {
+    "text": "60 minutos",
+    "correct": false
+   },
+   {
+    "text": "45 minutos",
+    "correct": false
+   }
+  ],
+  "explanation": "10 + 25 + 20 + 15 + 20 = 90.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-03",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A rota fecha às 18h e a saída precisa de 90 minutos. Qual é o último minuto para decidir?",
+  "options": [
+   {
+    "text": "18h",
+    "correct": false
+   },
+   {
+    "text": "17h30",
+    "correct": false
+   },
+   {
+    "text": "15h",
+    "correct": false
+   },
+   {
+    "text": "16h30",
+    "correct": true
+   }
+  ],
+  "explanation": "18h menos 1h30. É melhor decidir antes.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-04",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual gatilho está completo?",
+  "options": [
+   {
+    "text": "Quando chover muito forte, avaliar com calma a situação",
+    "correct": false
+   },
+   {
+    "text": "Rio alto: todos em atenção",
+    "correct": false
+   },
+   {
+    "text": "Régua em 3,20 m: coordenadora avisa a Rua Baixa",
+    "correct": true
+   },
+   {
+    "text": "Se a rua alagar, pensar em sair",
+    "correct": false
+   }
+  ],
+  "explanation": "Tem número, dono, ação e lugar.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-05",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "No simulado, avisar levou 40 minutos, e não 30. O que muda?",
+  "options": [
+   {
+    "text": "O resultado deve ser ignorado, porque era treino",
+    "correct": false
+   },
+   {
+    "text": "O gatilho deve ser antecipado ou o aviso acelerado",
+    "correct": true
+   },
+   {
+    "text": "O tempo de caminhada deve ser apagado da conta",
+    "correct": false
+   },
+   {
+    "text": "A reserva deve ser cortada para manter o total",
+    "correct": false
+   }
+  ],
+  "explanation": "O plano usa tempo medido.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-06",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Que ritmo usar no cálculo da caminhada?",
+  "options": [
+   {
+    "text": "O de quem corre sem bagagem",
+    "correct": false
+   },
+   {
+    "text": "O do atleta do grupo",
+    "correct": false
+   },
+   {
+    "text": "O do carro vazio",
+    "correct": false
+   },
+   {
+    "text": "O de quem vai mais devagar",
+    "correct": true
+   }
+  ],
+  "explanation": "A saída só acaba quando a última pessoa chega.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-07",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por que não copiar o nível de alerta do rio de outra cidade?",
+  "options": [
+   {
+    "text": "O número é segredo do outro município",
+    "correct": false
+   },
+   {
+    "text": "Relevo, rio e ocupação são diferentes",
+    "correct": true
+   },
+   {
+    "text": "A água é medida apenas por satélite",
+    "correct": false
+   },
+   {
+    "text": "Cada cidade usa um tamanho de régua diferente",
+    "correct": false
+   }
+  ],
+  "explanation": "O gatilho nasce de dado local.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-08",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A reserva de tempo pode ser cortada para o plano parecer mais rápido.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Ela cobre os imprevistos.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M2-09",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O alerta à população faz parte das competências municipais.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A lei fala em alertas antecipados.",
+  "reference": "Lei 12.608/2012, art. 8º, V-B"
+ },
+ {
+  "id": "PDC-EVAC-M2-10",
+  "module": 2,
+  "moduleTitle": "Gatilhos e tempo",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que entra no tempo total? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Caminhar",
+    "correct": true
+   },
+   {
+    "text": "Avisar",
+    "correct": true
+   },
+   {
+    "text": "Decidir",
+    "correct": true
+   },
+   {
+    "text": "Escrever o relatório final",
+    "correct": false
+   }
+  ],
+  "explanation": "O relatório vem depois da saída.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-EVAC-M3-01",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "A rota mais curta passa pela ponte que alaga. O que fazer?",
+  "options": [
+   {
+    "text": "Escolher outra rota",
+    "correct": true
+   },
+   {
+    "text": "Usar só de carro",
+    "correct": false
+   },
+   {
+    "text": "Usar correndo",
+    "correct": false
+   },
+   {
+    "text": "Usar até a água cobrir o piso",
+    "correct": false
+   }
+  ],
+  "explanation": "A rota precisa continuar segura durante o evento.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-02",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "A rua está coberta de água barrenta e parece rasa. O que fazer?",
+  "options": [
+   {
+    "text": "Entrar descalço, para sentir o fundo",
+    "correct": false
+   },
+   {
+    "text": "Não entrar e buscar outro caminho",
+    "correct": true
+   },
+   {
+    "text": "Entrar segurando em um cabo de luz",
+    "correct": false
+   },
+   {
+    "text": "Passar devagar de moto",
+    "correct": false
+   }
+  ],
+  "explanation": "Há buraco, correnteza, choque e contaminação.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-03",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "120 pessoas, ônibus com 40 lugares. Quantas viagens?",
+  "options": [
+   {
+    "text": "2",
+    "correct": false
+   },
+   {
+    "text": "4",
+    "correct": false
+   },
+   {
+    "text": "12",
+    "correct": false
+   },
+   {
+    "text": "3",
+    "correct": true
+   }
+  ],
+  "explanation": "120 ÷ 40 = 3.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-04",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma rota tem 12 degraus. O que isso exige?",
+  "options": [
+   {
+    "text": "Que cadeirantes saiam por último",
+    "correct": false
+   },
+   {
+    "text": "Mais luz no fim da escada",
+    "correct": false
+   },
+   {
+    "text": "Alternativa acessível",
+    "correct": true
+   },
+   {
+    "text": "Uma placa pedindo cuidado",
+    "correct": false
+   }
+  ],
+  "explanation": "A rota precisa servir a todas as pessoas.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-EVAC-M3-05",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O ponto de encontro fica em frente ao portão dos ônibus. Qual é o problema?",
+  "options": [
+   {
+    "text": "Pessoas e veículos se cruzam",
+    "correct": true
+   },
+   {
+    "text": "A lista de nomes não funciona ao ar livre",
+    "correct": false
+   },
+   {
+    "text": "O grupo consegue ver a saída",
+    "correct": false
+   },
+   {
+    "text": "A chegada fica rápida demais",
+    "correct": false
+   }
+  ],
+  "explanation": "Separe espera, embarque e circulação.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-06",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando testar a rota?",
+  "options": [
+   {
+    "text": "No meio da próxima enchente",
+    "correct": false
+   },
+   {
+    "text": "Em condição segura, de dia e à noite",
+    "correct": true
+   },
+   {
+    "text": "Somente no mapa, para sempre",
+    "correct": false
+   },
+   {
+    "text": "Uma vez, só com a equipe jovem",
+    "correct": false
+   }
+  ],
+  "explanation": "O teste mostra luz, piso e tempo.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-07",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que uma placa de rota deve mostrar?",
+  "options": [
+   {
+    "text": "Direção clara, em lugar visível",
+    "correct": true
+   },
+   {
+    "text": "A lei completa em letra pequena",
+    "correct": false
+   },
+   {
+    "text": "Fotos de enchentes antigas",
+    "correct": false
+   },
+   {
+    "text": "O nome do prefeito",
+    "correct": false
+   }
+  ],
+  "explanation": "Quem está saindo decide em segundos.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-08",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Uma rota reserva é necessária mesmo quando a principal é boa.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Queda de árvore ou poste pode fechar a principal.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-09",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Todo ponto de encontro pode ficar dentro da área de risco, se for conhecido.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Ele precisa ser seguro.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M3-10",
+  "module": 3,
+  "moduleTitle": "Rota, ponto de encontro e transporte",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que conferir na rota? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Pontes baixas",
+    "correct": true
+   },
+   {
+    "text": "Barreiras para cadeira de rodas",
+    "correct": true
+   },
+   {
+    "text": "Preço das casas",
+    "correct": false
+   },
+   {
+    "text": "Luz",
+    "correct": true
+   }
+  ],
+  "explanation": "São fatores que mudam a saída.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-EVAC-M4-01",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a primeira pergunta a uma pessoa com deficiência?",
+  "options": [
+   {
+    "text": "Quem manda na casa?",
+    "correct": false
+   },
+   {
+    "text": "Por que você mora aqui?",
+    "correct": false
+   },
+   {
+    "text": "Como posso ajudar?",
+    "correct": true
+   },
+   {
+    "text": "Você consegue correr?",
+    "correct": false
+   }
+  ],
+  "explanation": "A pessoa conhece a melhor forma de apoio.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-EVAC-M4-02",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O morador não quer sair por causa do cachorro. Qual resposta ajuda?",
+  "options": [
+   {
+    "text": "Solte o animal, ele sabe nadar",
+    "correct": false
+   },
+   {
+    "text": "Escolha: ou o senhor, ou o cachorro",
+    "correct": false
+   },
+   {
+    "text": "Temos lugar para ele. Vamos pegar a guia",
+    "correct": true
+   },
+   {
+    "text": "Depois a equipe volta para buscar",
+    "correct": false
+   }
+  ],
+  "explanation": "Resolver a causa reduz a recusa.",
+  "reference": "Lei 15.355/2026"
+ },
+ {
+  "id": "PDC-EVAC-M4-03",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A pessoa recusou mesmo depois da conversa. O que o voluntário faz?",
+  "options": [
+   {
+    "text": "Registra, avisa a coordenação e segue",
+    "correct": true
+   },
+   {
+    "text": "Diz aos vizinhos que ela não quer ajuda",
+    "correct": false
+   },
+   {
+    "text": "Fica na casa até ela mudar de ideia",
+    "correct": false
+   },
+   {
+    "text": "Puxa pelo braço, porque é para o bem dela",
+    "correct": false
+   }
+  ],
+  "explanation": "A autoridade competente decide o próximo passo.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EVAC-M4-04",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem pode buscar a criança na escola em emergência?",
+  "options": [
+   {
+    "text": "O primeiro carro que tiver lugar",
+    "correct": false
+   },
+   {
+    "text": "O irmão pequeno que estuda ao lado",
+    "correct": false
+   },
+   {
+    "text": "Qualquer adulto que diga conhecer a família",
+    "correct": false
+   },
+   {
+    "text": "Quem está autorizado, conforme a regra da escola",
+    "correct": true
+   }
+  ],
+  "explanation": "A regra evita que a criança se perca.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EVAC-M4-05",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Uma vizinha surda não ouviu a sirene. Qual é a correção mais completa?",
+  "options": [
+   {
+    "text": "Placa na entrada do bairro",
+    "correct": false
+   },
+   {
+    "text": "Sirene mais alta em toda a rua",
+    "correct": false
+   },
+   {
+    "text": "Pedido para que ela durma com a janela aberta",
+    "correct": false
+   },
+   {
+    "text": "Aviso por vibração, luz e visita combinada",
+    "correct": true
+   }
+  ],
+  "explanation": "Use mais de um canal e combine com ela.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-EVAC-M4-06",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O alerta já tocou. O que fazer com os móveis?",
+  "options": [
+   {
+    "text": "Deixar e sair",
+    "correct": true
+   },
+   {
+    "text": "Esperar o caminhão de mudança",
+    "correct": false
+   },
+   {
+    "text": "Subir tudo antes de sair",
+    "correct": false
+   },
+   {
+    "text": "Levar o maior primeiro",
+    "correct": false
+   }
+  ],
+  "explanation": "Móveis só antes do alerta, com tempo.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EVAC-M4-07",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O cadastro de pessoas com apoio deve ser:",
+  "options": [
+   {
+    "text": "enviado ao grupo do bairro",
+    "correct": false
+   },
+   {
+    "text": "feito uma vez e guardado",
+    "correct": false
+   },
+   {
+    "text": "publicado no mural da rua principal",
+    "correct": false
+   },
+   {
+    "text": "atualizado e com acesso restrito",
+    "correct": true
+   }
+  ],
+  "explanation": "São dados pessoais e sensíveis.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-EVAC-M4-08",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Medo de furto pode explicar a recusa em sair.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Combine segurança e informe o morador.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EVAC-M4-09",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Remédio e aparelho de saúde podem ser buscados depois, com calma.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Eles vão com a pessoa.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-EVAC-M4-10",
+  "module": 4,
+  "moduleTitle": "Ninguém fica para trás",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que o plano de apoio registra? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Forma de aviso",
+    "correct": true
+   },
+   {
+    "text": "Senha do banco",
+    "correct": false
+   },
+   {
+    "text": "Equipamento que vai junto",
+    "correct": true
+   },
+   {
+    "text": "Quem ajuda",
+    "correct": true
+   }
+  ],
+  "explanation": "Peça só o dado necessário.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-EVAC-M5-01",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "A chuva parou. Posso voltar para a casa na encosta?",
+  "options": [
+   {
+    "text": "Só depois da liberação",
+    "correct": true
+   },
+   {
+    "text": "Sim, se fizer sol por uma hora",
+    "correct": false
+   },
+   {
+    "text": "Só se um vizinho já voltou",
+    "correct": false
+   },
+   {
+    "text": "Sim, para buscar documentos",
+    "correct": false
+   }
+  ],
+  "explanation": "O solo ainda pode deslizar.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-02",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Faltam três pessoas na conferência. O que fazer?",
+  "options": [
+   {
+    "text": "Retirar os três nomes da lista",
+    "correct": false
+   },
+   {
+    "text": "Mandar todos de volta para procurar",
+    "correct": false
+   },
+   {
+    "text": "Avisar a coordenação e checar com vizinhos e abrigo",
+    "correct": true
+   },
+   {
+    "text": "Encerrar, porque a maioria chegou",
+    "correct": false
+   }
+  ],
+  "explanation": "A busca é organizada e não cria novas vítimas.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-03",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que é melhor escrever na geladeira?",
+  "options": [
+   {
+    "text": "A previsão do tempo do mês",
+    "correct": false
+   },
+   {
+    "text": "A lista completa de móveis da casa",
+    "correct": false
+   },
+   {
+    "text": "Rota, ponto de encontro e contatos",
+    "correct": true
+   },
+   {
+    "text": "A senha do aplicativo do banco",
+    "correct": false
+   }
+  ],
+  "explanation": "A família precisa achar o plano rápido.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-04",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quanto deve durar a água de beber do kit de 72 horas, para uma pessoa a 2 litros por dia?",
+  "options": [
+   {
+    "text": "6 litros",
+    "correct": true
+   },
+   {
+    "text": "2 litros",
+    "correct": false
+   },
+   {
+    "text": "3 litros",
+    "correct": false
+   },
+   {
+    "text": "72 litros",
+    "correct": false
+   }
+  ],
+  "explanation": "2 litros x 3 dias = 6.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-05",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "No simulado, 10 de 12 casas foram avisadas. Qual é a primeira correção?",
+  "options": [
+   {
+    "text": "Descobrir por que duas ficaram sem aviso",
+    "correct": true
+   },
+   {
+    "text": "Comemorar e repetir igual no ano que vem",
+    "correct": false
+   },
+   {
+    "text": "Trocar o ponto de encontro",
+    "correct": false
+   },
+   {
+    "text": "Reduzir a meta para dez casas",
+    "correct": false
+   }
+  ],
+  "explanation": "A falha pode deixar pessoas para trás.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-06",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que fazer se surgir uma emergência real durante o simulado?",
+  "options": [
+   {
+    "text": "Dizer PARE e acionar o socorro",
+    "correct": true
+   },
+   {
+    "text": "Fingir que faz parte do exercício",
+    "correct": false
+   },
+   {
+    "text": "Continuar para não perder a medição",
+    "correct": false
+   },
+   {
+    "text": "Esperar o fim da segunda rodada",
+    "correct": false
+   }
+  ],
+  "explanation": "A palavra de parada protege todos.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-07",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A lei trata os simulados como:",
+  "options": [
+   {
+    "text": "evento opcional de aniversário da cidade",
+    "correct": false
+   },
+   {
+    "text": "exercícios regulares, conforme o plano",
+    "correct": true
+   },
+   {
+    "text": "prova que reprova os moradores",
+    "correct": false
+   },
+   {
+    "text": "atividade só de bombeiros",
+    "correct": false
+   }
+  ],
+  "explanation": "É competência municipal.",
+  "reference": "Lei 12.608/2012, art. 8º, XI"
+ },
+ {
+  "id": "PDC-EVAC-M5-08",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A evacuação termina quando todos foram conferidos em local seguro.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Antes disso, pode faltar alguém.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-09",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O relatório do simulado deve apontar o nome dos culpados.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Ele deve trazer falhas, ações, donos e prazos.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-EVAC-M5-10",
+  "module": 5,
+  "moduleTitle": "Conferir, voltar e melhorar",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que avaliar antes do retorno? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Encosta e casa",
+    "correct": true
+   },
+   {
+    "text": "Resultado do jogo",
+    "correct": false
+   },
+   {
+    "text": "Energia",
+    "correct": true
+   },
+   {
+    "text": "Rota",
+    "correct": true
+   }
+  ],
+  "explanation": "A volta depende de liberação.",
+  "reference": "Conteúdo do capítulo 5"
+ }
+]

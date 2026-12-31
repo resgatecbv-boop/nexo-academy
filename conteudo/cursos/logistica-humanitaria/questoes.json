@@ -1,0 +1,1322 @@
+[
+ {
+  "id": "PDC-LOG-M1-01",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a primeira pergunta da logística humanitária?",
+  "options": [
+   {
+    "text": "Quem precisa, do quê e até quando?",
+    "correct": true
+   },
+   {
+    "text": "Qual empresa dá mais desconto?",
+    "correct": false
+   },
+   {
+    "text": "Quem vai aparecer na foto?",
+    "correct": false
+   },
+   {
+    "text": "Quantos caminhões cabem no pátio?",
+    "correct": false
+   }
+  ],
+  "explanation": "A necessidade orienta toda a cadeia.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M1-02",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O galpão está lotado e as famílias continuam sem água. O que isso mostra?",
+  "options": [
+   {
+    "text": "A cadeia parou entre o estoque e a entrega",
+    "correct": true
+   },
+   {
+    "text": "O volume recebido ainda é pequeno demais",
+    "correct": false
+   },
+   {
+    "text": "As famílias não precisam mais de ajuda",
+    "correct": false
+   },
+   {
+    "text": "A operação já cumpriu o objetivo principal",
+    "correct": false
+   }
+  ],
+  "explanation": "Estoque cheio não é ajuda entregue.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M1-03",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A lei dá ao município qual tarefa sobre suprimentos?",
+  "options": [
+   {
+    "text": "Fabricar e exportar",
+    "correct": false
+   },
+   {
+    "text": "Coletar, distribuir e controlar",
+    "correct": true
+   },
+   {
+    "text": "Vender com desconto",
+    "correct": false
+   },
+   {
+    "text": "Guardar sem prazo",
+    "correct": false
+   }
+  ],
+  "explanation": "É uma das competências municipais.",
+  "reference": "Lei 12.608/2012, art. 8º, XII"
+ },
+ {
+  "id": "PDC-LOG-M1-04",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Sobram roupas e falta água. Qual aviso publicar?",
+  "options": [
+   {
+    "text": "Doe qualquer coisa, tudo é bem-vindo",
+    "correct": false
+   },
+   {
+    "text": "Estamos sem espaço, não venham mais",
+    "correct": false
+   },
+   {
+    "text": "Quem doar roupa ganha um agradecimento",
+    "correct": false
+   },
+   {
+    "text": "Precisamos de água. No momento, não recebemos roupas",
+    "correct": true
+   }
+  ],
+  "explanation": "O pedido claro evita excesso.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M1-05",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Como o voluntário deve atuar?",
+  "options": [
+   {
+    "text": "Sozinho, onde achar melhor",
+    "correct": false
+   },
+   {
+    "text": "Com cadastro, orientação e função definida",
+    "correct": true
+   },
+   {
+    "text": "Somente se levar a própria doação",
+    "correct": false
+   },
+   {
+    "text": "No lugar do servidor responsável pelo estoque",
+    "correct": false
+   }
+  ],
+  "explanation": "A lei trata o voluntário como apoio suplementar.",
+  "reference": "Lei 12.608/2012, art. 18"
+ },
+ {
+  "id": "PDC-LOG-M1-06",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Cinco pessoas diferentes pedem doações por canais diferentes. Qual é a correção?",
+  "options": [
+   {
+    "text": "Pedidos em horários diferentes, sem mudar a lista",
+    "correct": false
+   },
+   {
+    "text": "Mais cinco canais, para aumentar o alcance",
+    "correct": false
+   },
+   {
+    "text": "Um canal oficial, com lista única e responsável",
+    "correct": true
+   },
+   {
+    "text": "Deixar cada bairro fazer seu próprio pedido",
+    "correct": false
+   }
+  ],
+  "explanation": "A lista única evita repetição e golpe.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M1-07",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual etapa vem logo depois do recebimento?",
+  "options": [
+   {
+    "text": "Triagem e registro",
+    "correct": true
+   },
+   {
+    "text": "Encerramento",
+    "correct": false
+   },
+   {
+    "text": "Descarte geral",
+    "correct": false
+   },
+   {
+    "text": "Entrega para a imprensa",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem triagem, não se sabe o que existe.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M1-08",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Quanto mais toneladas chegam, melhor é a operação.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O resultado é a necessidade atendida.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M1-09",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O plano municipal deve prever centros de recebimento e distribuição de doações.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "O item está no conteúdo do plano.",
+  "reference": "Lei 12.340/2010, art. 3º-A, § 7º"
+ },
+ {
+  "id": "PDC-LOG-M1-10",
+  "module": 1,
+  "moduleTitle": "A cadeia da ajuda",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "Quais são etapas da cadeia? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Transporte",
+    "correct": true
+   },
+   {
+    "text": "Armazenagem",
+    "correct": true
+   },
+   {
+    "text": "Entrega",
+    "correct": true
+   },
+   {
+    "text": "Campanha eleitoral",
+    "correct": false
+   }
+  ],
+  "explanation": "Todas ligam a necessidade à pessoa.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-LOG-M2-01",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "120 famílias de 4 pessoas. Quantas pessoas?",
+  "options": [
+   {
+    "text": "30",
+    "correct": false
+   },
+   {
+    "text": "124",
+    "correct": false
+   },
+   {
+    "text": "240",
+    "correct": false
+   },
+   {
+    "text": "480",
+    "correct": true
+   }
+  ],
+  "explanation": "120 x 4 = 480.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-LOG-M2-02",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "480 pessoas, 2 litros por dia, 3 dias. Quantos litros para beber?",
+  "options": [
+   {
+    "text": "2.880",
+    "correct": true
+   },
+   {
+    "text": "960",
+    "correct": false
+   },
+   {
+    "text": "1.440",
+    "correct": false
+   },
+   {
+    "text": "485",
+    "correct": false
+   }
+  ],
+  "explanation": "480 x 2 x 3 = 2.880.",
+  "reference": "Orientação Operacional Sedec 03/2025"
+ },
+ {
+  "id": "PDC-LOG-M2-03",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Na orientação federal para chuvas, a cesta básica é calculada para:",
+  "options": [
+   {
+    "text": "dez famílias, por quinzena",
+    "correct": false
+   },
+   {
+    "text": "uma pessoa, por dia de abrigo",
+    "correct": false
+   },
+   {
+    "text": "um bairro inteiro, por semana",
+    "correct": false
+   },
+   {
+    "text": "uma família de 4 pessoas, por mês",
+    "correct": true
+   }
+  ],
+  "explanation": "É a referência de planejamento da Sedec.",
+  "reference": "Orientação Operacional Sedec 03/2025"
+ },
+ {
+  "id": "PDC-LOG-M2-04",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por que 2 litros por dia não bastam para toda a rotina da casa?",
+  "options": [
+   {
+    "text": "São medidos em dias de chuva",
+    "correct": false
+   },
+   {
+    "text": "Incluem apenas o banho das crianças",
+    "correct": false
+   },
+   {
+    "text": "Contam só a água de beber",
+    "correct": true
+   },
+   {
+    "text": "Valem somente para quem mora sozinho",
+    "correct": false
+   }
+  ],
+  "explanation": "O Esfera usa no mínimo 15 litros para beber, cozinhar e higiene.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-LOG-M2-05",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "80 famílias desabrigadas e 40 desalojadas, com 4 pessoas cada. Quantos kits dormitório pela referência de 50% das pessoas?",
+  "options": [
+   {
+    "text": "120",
+    "correct": false
+   },
+   {
+    "text": "240",
+    "correct": true
+   },
+   {
+    "text": "60",
+    "correct": false
+   },
+   {
+    "text": "480",
+    "correct": false
+   }
+  ],
+  "explanation": "120 famílias x 4 = 480 pessoas. Metade: 240.",
+  "reference": "Orientação Operacional Sedec 03/2025"
+ },
+ {
+  "id": "PDC-LOG-M2-06",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma família tem sete pessoas. O que fazer com o kit para quatro?",
+  "options": [
+   {
+    "text": "Pedir que a família se divida em duas filas",
+    "correct": false
+   },
+   {
+    "text": "Entregar um só, porque a regra é igual para todos",
+    "correct": false
+   },
+   {
+    "text": "Não entregar até chegar um kit maior",
+    "correct": false
+   },
+   {
+    "text": "Ajustar a quantidade e registrar",
+    "correct": true
+   }
+  ],
+  "explanation": "Igualdade considera a necessidade.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-LOG-M2-07",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem decide sobre fórmula infantil em doação?",
+  "options": [
+   {
+    "text": "Doador do produto",
+    "correct": false
+   },
+   {
+    "text": "Equipe de saúde",
+    "correct": true
+   },
+   {
+    "text": "Motorista da rota",
+    "correct": false
+   },
+   {
+    "text": "Quem monta o kit de limpeza",
+    "correct": false
+   }
+  ],
+  "explanation": "O uso exige orientação.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-LOG-M2-08",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A orientação federal pode mudar, por isso é preciso conferir a versão vigente.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "A versão de 2025 substituiu a de 2024.",
+  "reference": "Orientação Operacional Sedec 03/2025"
+ },
+ {
+  "id": "PDC-LOG-M2-09",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Desalojado não entra no cálculo da ajuda.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Pode precisar de itens, mesmo fora do abrigo.",
+  "reference": "Lei 12.608/2012, art. 1º"
+ },
+ {
+  "id": "PDC-LOG-M2-10",
+  "module": 2,
+  "moduleTitle": "Calcular a necessidade",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que perguntar na avaliação rápida? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Como está o acesso",
+    "correct": true
+   },
+   {
+    "text": "Quem tem dieta ou remédio",
+    "correct": true
+   },
+   {
+    "text": "Quantas pessoas",
+    "correct": true
+   },
+   {
+    "text": "Quem tem mais seguidores",
+    "correct": false
+   }
+  ],
+  "explanation": "As respostas mudam item, quantidade e veículo.",
+  "reference": "Conteúdo do capítulo 2"
+ },
+ {
+  "id": "PDC-LOG-M3-01",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O pacote de arroz ficou na água da enchente. Qual é o destino?",
+  "options": [
+   {
+    "text": "Descarte",
+    "correct": true
+   },
+   {
+    "text": "Kit de limpeza",
+    "correct": false
+   },
+   {
+    "text": "Prateleira da frente",
+    "correct": false
+   },
+   {
+    "text": "Lavagem e secagem",
+    "correct": false
+   }
+  ],
+  "explanation": "Há risco de contaminação.",
+  "reference": "Ministério da Saúde"
+ },
+ {
+  "id": "PDC-LOG-M3-02",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Onde guardar água sanitária?",
+  "options": [
+   {
+    "text": "Dentro da caixa de roupas de bebê",
+    "correct": false
+   },
+   {
+    "text": "Longe de alimentos e de água para beber",
+    "correct": true
+   },
+   {
+    "text": "Junto do leite, para economizar espaço",
+    "correct": false
+   },
+   {
+    "text": "Em garrafa de refrigerante sem rótulo",
+    "correct": false
+   }
+  ],
+  "explanation": "Produto químico precisa de área e rótulo próprios.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-03",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Chegaram dois lotes: um vence em março e outro em maio. Qual sai primeiro?",
+  "options": [
+   {
+    "text": "O de maio",
+    "correct": false
+   },
+   {
+    "text": "O mais pesado",
+    "correct": false
+   },
+   {
+    "text": "O que está mais perto da porta",
+    "correct": false
+   },
+   {
+    "text": "O de março",
+    "correct": true
+   }
+  ],
+  "explanation": "Primeiro que vence, primeiro que sai.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-04",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Chegou uma sacola de remédios sem receita. O que fazer?",
+  "options": [
+   {
+    "text": "Entregar a quem disser que precisa",
+    "correct": false
+   },
+   {
+    "text": "Trocar por alimentos",
+    "correct": false
+   },
+   {
+    "text": "Encaminhar ao setor de saúde",
+    "correct": true
+   },
+   {
+    "text": "Colocar um em cada kit",
+    "correct": false
+   }
+  ],
+  "explanation": "Medicamento tem controle próprio.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-05",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A triagem parou porque ninguém sabe o que fazer com roupa sem par. Qual é a melhor solução?",
+  "options": [
+   {
+    "text": "Definir o destino por escrito e uma mesa para dúvidas",
+    "correct": true
+   },
+   {
+    "text": "Parar o recebimento de alimentos também",
+    "correct": false
+   },
+   {
+    "text": "Guardar tudo no corredor até o fim da operação",
+    "correct": false
+   },
+   {
+    "text": "Mandar tudo que gera dúvida para as famílias escolherem",
+    "correct": false
+   }
+  ],
+  "explanation": "Regra simples mantém o fluxo.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-06",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que está errado em uma pilha no corredor de saída?",
+  "options": [
+   {
+    "text": "Deixa a contagem rápida demais",
+    "correct": false
+   },
+   {
+    "text": "Bloqueia a fuga e a passagem",
+    "correct": true
+   },
+   {
+    "text": "Melhora a ventilação do estoque",
+    "correct": false
+   },
+   {
+    "text": "Protege a carga do sol",
+    "correct": false
+   }
+  ],
+  "explanation": "Saída e corredor ficam livres.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-07",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem pode operar empilhadeira?",
+  "options": [
+   {
+    "text": "Operador capacitado e autorizado",
+    "correct": true
+   },
+   {
+    "text": "Qualquer voluntário com carteira de motorista",
+    "correct": false
+   },
+   {
+    "text": "Quem estiver com mais pressa",
+    "correct": false
+   },
+   {
+    "text": "O doador do equipamento",
+    "correct": false
+   }
+  ],
+  "explanation": "O equipamento exige capacitação e autorização.",
+  "reference": "NR-11"
+ },
+ {
+  "id": "PDC-LOG-M3-08",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Caixa sem identificação atrasa a entrega.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Alguém terá de abrir e conferir de novo.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-09",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Existe um peso único que é seguro para qualquer pessoa levantar.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Depende da pessoa, da distância, da altura e da repetição.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M3-10",
+  "module": 3,
+  "moduleTitle": "Receber, triar e guardar",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que descartar ou separar para avaliação? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Alimento sem rótulo",
+    "correct": true
+   },
+   {
+    "text": "Produto vencido",
+    "correct": true
+   },
+   {
+    "text": "Lata inteira e no prazo",
+    "correct": false
+   },
+   {
+    "text": "Embalagem estufada",
+    "correct": true
+   }
+  ],
+  "explanation": "A dúvida sobre segurança impede a entrega.",
+  "reference": "Conteúdo do capítulo 3"
+ },
+ {
+  "id": "PDC-LOG-M4-01",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual critério deve guiar a entrega?",
+  "options": [
+   {
+    "text": "Religião",
+    "correct": false
+   },
+   {
+    "text": "Voto",
+    "correct": false
+   },
+   {
+    "text": "Necessidade",
+    "correct": true
+   },
+   {
+    "text": "Amizade",
+    "correct": false
+   }
+  ],
+  "explanation": "A ajuda deve ser imparcial.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-LOG-M4-02",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A ponte da rota está coberta de água. O que fazer?",
+  "options": [
+   {
+    "text": "Mandar um voluntário a pé para testar",
+    "correct": false
+   },
+   {
+    "text": "Passar devagar, porque o caminhão é alto",
+    "correct": false
+   },
+   {
+    "text": "Usar a rota reserva ou adiar e avisar",
+    "correct": true
+   },
+   {
+    "text": "Retirar metade da carga e atravessar",
+    "correct": false
+   }
+  ],
+  "explanation": "Carga não vale o risco da travessia.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-LOG-M4-03",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Um senhor não consegue ficar na fila. O que oferecer?",
+  "options": [
+   {
+    "text": "Atendimento prioritário ou entrega em casa",
+    "correct": true
+   },
+   {
+    "text": "Uma senha com número mais alto",
+    "correct": false
+   },
+   {
+    "text": "A orientação de voltar no próximo mês",
+    "correct": false
+   },
+   {
+    "text": "Um lugar no fim da fila, à sombra",
+    "correct": false
+   }
+  ],
+  "explanation": "O modelo se adapta à pessoa.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-LOG-M4-04",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que avisar antes do dia de entrega?",
+  "options": [
+   {
+    "text": "O valor total gasto pela prefeitura",
+    "correct": false
+   },
+   {
+    "text": "O nome das famílias escolhidas",
+    "correct": false
+   },
+   {
+    "text": "Apenas o nome do patrocinador",
+    "correct": false
+   },
+   {
+    "text": "Local, horário, critério e documento aceito",
+    "correct": true
+   }
+  ],
+  "explanation": "Informação reduz fila e conflito.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-LOG-M4-05",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Duas famílias iguais receberam quantidades diferentes. O que fazer?",
+  "options": [
+   {
+    "text": "Dizer que foi sorte de quem chegou antes",
+    "correct": false
+   },
+   {
+    "text": "Pedir que não comentem com os vizinhos",
+    "correct": false
+   },
+   {
+    "text": "Retirar os itens das duas famílias",
+    "correct": false
+   },
+   {
+    "text": "Conferir o registro, corrigir e explicar",
+    "correct": true
+   }
+  ],
+  "explanation": "A regra precisa ser visível e aplicada igual.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-LOG-M4-06",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual modelo atende melhor uma comunidade isolada?",
+  "options": [
+   {
+    "text": "Entrega no local, com rota avaliada",
+    "correct": true
+   },
+   {
+    "text": "Horário marcado no galpão",
+    "correct": false
+   },
+   {
+    "text": "Ponto fixo no centro da cidade",
+    "correct": false
+   },
+   {
+    "text": "Retirada apenas por carro próprio",
+    "correct": false
+   }
+  ],
+  "explanation": "A distância faz parte da necessidade.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-LOG-M4-07",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Onde deve ficar a mesa de reclamações?",
+  "options": [
+   {
+    "text": "No meio da fila",
+    "correct": false
+   },
+   {
+    "text": "Dentro do caminhão",
+    "correct": false
+   },
+   {
+    "text": "Escondida, para evitar pedidos",
+    "correct": false
+   },
+   {
+    "text": "Em lugar visível e separado da fila",
+    "correct": true
+   }
+  ],
+  "explanation": "A pessoa precisa falar com alguma privacidade.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-LOG-M4-08",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Pode-se exigir trabalho em troca da cesta.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A ajuda não pode depender de troca.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-LOG-M4-09",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Quem recebe a carga deve ser avisado antes da saída do veículo.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Assim há gente e espaço para descarregar.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-LOG-M4-10",
+  "module": 4,
+  "moduleTitle": "Transportar e distribuir",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que conferir antes de sair? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Rota",
+    "correct": true
+   },
+   {
+    "text": "Cor do caminhão",
+    "correct": false
+   },
+   {
+    "text": "Contato de quem recebe",
+    "correct": true
+   },
+   {
+    "text": "Lista da carga",
+    "correct": true
+   }
+  ],
+  "explanation": "São itens básicos da expedição.",
+  "reference": "Conteúdo do capítulo 4"
+ },
+ {
+  "id": "PDC-LOG-M5-01",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Saldo 30, entraram 100, saíram 85. Qual é o saldo?",
+  "options": [
+   {
+    "text": "45",
+    "correct": true
+   },
+   {
+    "text": "15",
+    "correct": false
+   },
+   {
+    "text": "215",
+    "correct": false
+   },
+   {
+    "text": "115",
+    "correct": false
+   }
+  ],
+  "explanation": "30 + 100 - 85 = 45.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-LOG-M5-02",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O papel diz 70 e a prateleira tem 66. O que fazer primeiro?",
+  "options": [
+   {
+    "text": "Comprar quatro unidades para completar",
+    "correct": false
+   },
+   {
+    "text": "Mudar o papel para 66 e seguir",
+    "correct": false
+   },
+   {
+    "text": "Recontar e conferir recibos e perdas",
+    "correct": true
+   },
+   {
+    "text": "Acusar o turno anterior por escrito",
+    "correct": false
+   }
+  ],
+  "explanation": "A diferença precisa de explicação.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-LOG-M5-03",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que uma saída precisa ter?",
+  "options": [
+   {
+    "text": "Somente a foto da família",
+    "correct": false
+   },
+   {
+    "text": "Um apelido e um telefone",
+    "correct": false
+   },
+   {
+    "text": "Item, quantidade, destino, data e responsável",
+    "correct": true
+   },
+   {
+    "text": "Apenas a assinatura do motorista",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem isso, não se comprova a entrega.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-LOG-M5-04",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por quanto tempo guardar documentos de recursos federais transferidos?",
+  "options": [
+   {
+    "text": "5 anos",
+    "correct": true
+   },
+   {
+    "text": "5 meses",
+    "correct": false
+   },
+   {
+    "text": "1 ano",
+    "correct": false
+   },
+   {
+    "text": "Até o fim da chuva",
+    "correct": false
+   }
+  ],
+  "explanation": "É a regra da lei das transferências.",
+  "reference": "Lei 12.340/2010, art. 5º"
+ },
+ {
+  "id": "PDC-LOG-M5-05",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O doador exige filmar as famílias. Qual resposta protege as pessoas?",
+  "options": [
+   {
+    "text": "Oferecer relatório e imagens da carga, sem rostos",
+    "correct": true
+   },
+   {
+    "text": "Filmar de longe e publicar o endereço",
+    "correct": false
+   },
+   {
+    "text": "Entregar só para quem aceitar aparecer",
+    "correct": false
+   },
+   {
+    "text": "Aceitar e pedir que as famílias sorriam",
+    "correct": false
+   }
+  ],
+  "explanation": "A ajuda não depende de exposição.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-LOG-M5-06",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando parar de pedir um item?",
+  "options": [
+   {
+    "text": "Quando a meta for atingida",
+    "correct": true
+   },
+   {
+    "text": "Nunca, porque pode faltar um dia",
+    "correct": false
+   },
+   {
+    "text": "Quando o galpão não fechar mais a porta",
+    "correct": false
+   },
+   {
+    "text": "Quando a imprensa sair",
+    "correct": false
+   }
+  ],
+  "explanation": "Excesso custa espaço, tempo e descarte.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-LOG-M5-07",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quantas pessoas devem fazer a contagem final?",
+  "options": [
+   {
+    "text": "Nenhuma",
+    "correct": false
+   },
+   {
+    "text": "Pelo menos duas",
+    "correct": true
+   },
+   {
+    "text": "Só o motorista",
+    "correct": false
+   },
+   {
+    "text": "Só o doador",
+    "correct": false
+   }
+  ],
+  "explanation": "A dupla reduz erro e protege a equipe.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-LOG-M5-08",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Perda e descarte também entram no registro.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Sem isso, o saldo não fecha.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-LOG-M5-09",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "A lista de quem recebeu pode ser publicada com nome e endereço.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Publique totais. Proteja os dados pessoais.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-LOG-M5-10",
+  "module": 5,
+  "moduleTitle": "Registrar, prestar contas e encerrar",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que entra no relatório final? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "O que faltou",
+    "correct": true
+   },
+   {
+    "text": "Opinião sobre as famílias",
+    "correct": false
+   },
+   {
+    "text": "O que sobrou",
+    "correct": true
+   },
+   {
+    "text": "Perdas",
+    "correct": true
+   }
+  ],
+  "explanation": "O relatório melhora o próximo plano.",
+  "reference": "Conteúdo do capítulo 5"
+ }
+]

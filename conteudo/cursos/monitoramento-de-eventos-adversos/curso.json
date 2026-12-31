@@ -1,0 +1,98 @@
+{
+  "codigo": "PDC-MON",
+  "slug": "monitoramento-de-eventos-adversos",
+  "nome": "Monitoramento de Eventos Adversos",
+  "versao": "0.9",
+  "subtitulo": "Como acompanhar chuva, rio, encosta, calor e outros sinais e transformar dado em decisão. A turma lê pluviômetro, interpreta avisos oficiais, monta gatilhos e conduz um plantão.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 8,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Como acompanhar chuva, rio, encosta, calor e outros sinais e transformar dado em decisão. A turma lê pluviômetro, interpreta avisos oficiais, monta gatilhos e conduz um plantão.\n\nO foco é a equipe pequena: poucas fontes boas, funções claras e registro.",
+  "objetivos": "Escolher indicadores úteis para cada ameaça.\nMedir e somar a chuva em janelas de tempo.\nInterpretar avisos, radar, estação e nível do rio, com seus limites.\nMontar gatilhos com ação e responsável.\nOrganizar plantão, boletim e passagem de turno.\nRevisar alertas depois do evento.",
+  "publico": "Plantonistas e equipes de defesa civil, Nupdecs, operadores de centros de controle, brigadas, escolas, produtores rurais e empresas expostas a eventos adversos.",
+  "prerequisitos": "Não há. Recomendamos leitura e escrita básicas para os exercícios.",
+  "conteudo": [
+    "Ciclo do monitoramento e indicadores por ameaça",
+    "Pluviômetro, milímetro e acumulados",
+    "Fontes oficiais, cores do INMET, radar, satélite e estação",
+    "Relação entre chuva e nível do rio",
+    "Gatilhos, níveis do plano e plantão",
+    "Boletim, registro, passagem de turno e revisão",
+    "Exercícios: pluviômetro, leitura do dia, gatilhos e plantão"
+  ],
+  "baseLegal": "Lei 12.608/2012 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "O que monitorar",
+      "aulas": [
+        {
+          "titulo": "Aula 1: O que monitorar",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Medir a chuva",
+      "aulas": [
+        {
+          "titulo": "Aula 2: medir a chuva",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Ler avisos, mapas e rios",
+      "aulas": [
+        {
+          "titulo": "Aula 3: ler avisos, mapas e rios",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Gatilhos e plantão",
+      "aulas": [
+        {
+          "titulo": "Aula 4: gatilhos e plantão",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Boletim, registro e aprendizado",
+      "aulas": [
+        {
+          "titulo": "Aula 5: boletim, registro e aprendizado",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: pluviômetro e soma da chuva",
+          "minutos": 55
+        },
+        {
+          "titulo": "Prática 2: ler a situação do dia",
+          "minutos": 55
+        },
+        {
+          "titulo": "Prática 3: tabela de gatilhos",
+          "minutos": 50
+        },
+        {
+          "titulo": "Prática 4: plantão de Vila Serena",
+          "minutos": 80
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

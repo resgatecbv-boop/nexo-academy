@@ -1,0 +1,113 @@
+{
+  "codigo": "PDC-PLANCON",
+  "slug": "planos-de-contingencia",
+  "nome": "Elaboração de Planos de Contingência",
+  "versao": "0.9",
+  "subtitulo": "Curso para sair do modelo copiado e escrever um plano que funciona de madrugada, com chuva e sem luz. A turma monta cenários, gatilhos, matriz de ações, rotas e abrigos.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 16,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Curso para sair do modelo copiado e escrever um plano que funciona de madrugada, com chuva e sem luz. A turma monta cenários, gatilhos, matriz de ações, rotas e abrigos.\n\nAo longo de dois dias, cada grupo escreve um plano, audita um texto com defeitos e testa tudo em um simulado de mesa.",
+  "objetivos": "Explicar o conteúdo mínimo do plano municipal e do plano do empreendedor.\nFormar o grupo de trabalho e escrever cenários provável e pior.\nEscrever ações com sinal, responsável, recurso e prazo.\nDefinir canais de aviso, rotas, pontos seguros e abrigos para todos os públicos.\nOrganizar o documento, a consulta e a divulgação, com proteção de dados.\nPlanejar um simulado e transformar falhas em correções.",
+  "publico": "Servidores e coordenadores de defesa civil, equipes de saúde, educação, assistência e obras, lideranças de Nupdec e profissionais de empresas que elaboram ou revisam planos.",
+  "prerequisitos": "Recomendamos conhecer os conceitos básicos de proteção e defesa civil.",
+  "conteudo": [
+    "Finalidade e conteúdo mínimo do plano de contingência",
+    "Grupo de trabalho, cenários e capacidade",
+    "Níveis, gatilhos e matriz de ações",
+    "Delegação, substitutos e critério de encerramento",
+    "Aviso, rotas, pontos seguros, abrigos e recursos",
+    "Acessibilidade, crianças, idosos e animais",
+    "Redação, consulta, aprovação, divulgação e proteção de dados",
+    "Simulados, avaliação e revisão",
+    "Exercícios: cenário, matriz, mapa, auditoria de plano e simulado de mesa"
+  ],
+  "baseLegal": "Lei 12.608/2012, Lei 12.340/2010 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "Para que serve o plano",
+      "aulas": [
+        {
+          "titulo": "Aula 1: para que serve o plano",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Começar pelo grupo e pelo cenário",
+      "aulas": [
+        {
+          "titulo": "Aula 2: começar pelo grupo e pelo cenário",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Níveis, gatilhos e ações",
+      "aulas": [
+        {
+          "titulo": "Aula 3: níveis, gatilhos e ações",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Alerta, rotas, abrigos e recursos",
+      "aulas": [
+        {
+          "titulo": "Aula 4: alerta, rotas, abrigos e recursos",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Escrever, aprovar e divulgar",
+      "aulas": [
+        {
+          "titulo": "Aula 5: escrever, aprovar e divulgar",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Testar e revisar",
+      "aulas": [
+        {
+          "titulo": "Aula 6: testar e revisar",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: grupo de trabalho e cenário",
+          "minutos": 110
+        },
+        {
+          "titulo": "Prática 2: matriz de ações",
+          "minutos": 120
+        },
+        {
+          "titulo": "Prática 3: mapa de aviso, rotas e abrigos",
+          "minutos": 110
+        },
+        {
+          "titulo": "Prática 4: auditoria do plano com defeitos",
+          "minutos": 80
+        },
+        {
+          "titulo": "Prática 5: simulado de mesa do plano da turma",
+          "minutos": 140
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

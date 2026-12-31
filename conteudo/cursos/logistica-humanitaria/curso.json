@@ -1,0 +1,99 @@
+{
+  "codigo": "PDC-LOG",
+  "slug": "logistica-humanitaria",
+  "nome": "Logística Humanitária",
+  "versao": "0.9",
+  "subtitulo": "Da necessidade à entrega: calcular, pedir, triar, guardar, transportar e prestar contas. O curso mostra como transformar doações e estoque em ajuda útil.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 8,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Da necessidade à entrega: calcular, pedir, triar, guardar, transportar e prestar contas. O curso mostra como transformar doações e estoque em ajuda útil.\n\nA turma faz a conta de cinco bairros, monta kits, organiza um armazém e conduz um dia de distribuição.",
+  "objetivos": "Explicar as etapas da cadeia de ajuda e seus responsáveis.\nCalcular água, alimentos e kits para pessoas e famílias.\nTriar, identificar e armazenar itens com segurança.\nPlanejar transporte e entrega por necessidade, com acessibilidade.\nRegistrar estoque, perdas e entregas, com proteção de dados.",
+  "publico": "Equipes de defesa civil, assistência social e almoxarifado, voluntários, organizações sociais, igrejas, clubes e empresas que apoiam campanhas de ajuda.",
+  "prerequisitos": "Não há. Recomendamos leitura e escrita básicas para os exercícios.",
+  "conteudo": [
+    "Cadeia da ajuda humanitária e responsabilidades",
+    "Avaliação rápida e cálculo de necessidades",
+    "Referências federais para assistência em chuvas",
+    "Recebimento, triagem, validade e descarte",
+    "Organização do armazém e segurança da equipe",
+    "Transporte, rota, critério e modelos de entrega",
+    "Estoque, prestação de contas, proteção de dados e encerramento",
+    "Exercícios: pedido, triagem e kits, armazém e distribuição"
+  ],
+  "baseLegal": "Lei 12.608/2012 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "A cadeia da ajuda",
+      "aulas": [
+        {
+          "titulo": "Aula 1: A cadeia da ajuda",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Calcular a necessidade",
+      "aulas": [
+        {
+          "titulo": "Aula 2: calcular a necessidade",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Receber, triar e guardar",
+      "aulas": [
+        {
+          "titulo": "Aula 3: receber, triar e guardar",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Transportar e distribuir",
+      "aulas": [
+        {
+          "titulo": "Aula 4: transportar e distribuir",
+          "minutos": 50
+        }
+      ]
+    },
+    {
+      "titulo": "Registrar, prestar contas e encerrar",
+      "aulas": [
+        {
+          "titulo": "Aula 5: registrar, prestar contas e encerrar",
+          "minutos": 45
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: avaliação rápida e pedido",
+          "minutos": 60
+        },
+        {
+          "titulo": "Prática 2: triagem e montagem de kits",
+          "minutos": 65
+        },
+        {
+          "titulo": "Prática 3: planta do armazém e ficha",
+          "minutos": 50
+        },
+        {
+          "titulo": "Prática 4: dia de distribuição",
+          "minutos": 65
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}

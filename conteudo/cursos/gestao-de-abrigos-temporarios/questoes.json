@@ -1,0 +1,1322 @@
+[
+ {
+  "id": "PDC-ABRIGO-M1-01",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem organiza e administra o abrigo provisório?",
+  "options": [
+   {
+    "text": "O município",
+    "correct": true
+   },
+   {
+    "text": "A torcida do time local",
+    "correct": false
+   },
+   {
+    "text": "O dono do mercado",
+    "correct": false
+   },
+   {
+    "text": "A família que chegou primeiro",
+    "correct": false
+   }
+  ],
+  "explanation": "É competência municipal, com condições de higiene e segurança.",
+  "reference": "Lei 12.608/2012, art. 8º, VIII"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-02",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Uma família vai para a casa da tia. Ela é:",
+  "options": [
+   {
+    "text": "desalojada",
+    "correct": true
+   },
+   {
+    "text": "transferida",
+    "correct": false
+   },
+   {
+    "text": "abrigada",
+    "correct": false
+   },
+   {
+    "text": "desabrigada",
+    "correct": false
+   }
+  ],
+  "explanation": "Ela pode precisar de cadastro e apoio, mesmo sem vaga no abrigo.",
+  "reference": "Lei 12.608/2012, art. 1º"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-03",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O ginásio é grande, mas alagou em 2023. O que fazer?",
+  "options": [
+   {
+    "text": "Abrir só a parte de cima da arquibancada",
+    "correct": false
+   },
+   {
+    "text": "Escolher outro local fora da área de risco",
+    "correct": true
+   },
+   {
+    "text": "Usar e torcer para a água não chegar",
+    "correct": false
+   },
+   {
+    "text": "Abrir com lotação dobrada para compensar",
+    "correct": false
+   }
+  ],
+  "explanation": "O primeiro critério é o local ser seguro.",
+  "reference": "Lei 12.608/2012, art. 8º, VIII"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-04",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem avalia a estrutura e a instalação elétrica do prédio?",
+  "options": [
+   {
+    "text": "Voluntário com mais tempo de casa",
+    "correct": false
+   },
+   {
+    "text": "Coordenador da cozinha",
+    "correct": false
+   },
+   {
+    "text": "Primeira família que chegar",
+    "correct": false
+   },
+   {
+    "text": "Profissional habilitado",
+    "correct": true
+   }
+  ],
+  "explanation": "O participante confere a lista e aciona quem tem habilitação.",
+  "reference": "Conteúdo do capítulo 1"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-05",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando começa o planejamento do encerramento?",
+  "options": [
+   {
+    "text": "No último dia, após o café",
+    "correct": false
+   },
+   {
+    "text": "Na abertura do abrigo",
+    "correct": true
+   },
+   {
+    "text": "Quando a imprensa perguntar",
+    "correct": false
+   },
+   {
+    "text": "Depois de seis meses",
+    "correct": false
+   }
+  ],
+  "explanation": "A saída segura leva tempo.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-06",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "O abrigo passa de dois meses e há famílias sem casa. O que a orientação pede?",
+  "options": [
+   {
+    "text": "Reduzir a comida para estimular a saída",
+    "correct": false
+   },
+   {
+    "text": "Fechar na data e dispensar as famílias",
+    "correct": false
+   },
+   {
+    "text": "Buscar alternativa de moradia",
+    "correct": true
+   },
+   {
+    "text": "Transformar o ginásio em bairro permanente",
+    "correct": false
+   }
+  ],
+  "explanation": "O abrigo é provisório.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-07",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual norma trata do cofinanciamento federal do serviço de acolhimento em calamidades desde março de 2026?",
+  "options": [
+   {
+    "text": "Portaria MDS 1.172/2026",
+    "correct": true
+   },
+   {
+    "text": "Decreto 5.154/2004",
+    "correct": false
+   },
+   {
+    "text": "Lei 5.194/1966",
+    "correct": false
+   },
+   {
+    "text": "Portaria MDR 260/2022",
+    "correct": false
+   }
+  ],
+  "explanation": "Ela revogou a Portaria 90/2013.",
+  "reference": "Portaria MDS 1.172/2026"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-08",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "Uma escola pode ser usada como abrigo sem planejar o retorno das aulas.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "O uso precisa ser combinado, com prazo e alternativa.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-09",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Desalojados não precisam de nenhum tipo de atenção.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Podem precisar de alimento, documento, saúde e moradia.",
+  "reference": "Lei 12.608/2012, arts. 1º e 8º"
+ },
+ {
+  "id": "PDC-ABRIGO-M1-10",
+  "module": 1,
+  "moduleTitle": "Quando e onde abrir",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que conferir antes de abrir? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Banheiros",
+    "correct": true
+   },
+   {
+    "text": "Área fora de risco",
+    "correct": true
+   },
+   {
+    "text": "Saídas livres",
+    "correct": true
+   },
+   {
+    "text": "Cor da fachada",
+    "correct": false
+   }
+  ],
+  "explanation": "São condições básicas.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-01",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a referência de vaso sanitário na orientação atualizada do MDS?",
+  "options": [
+   {
+    "text": "1 para 5 pessoas",
+    "correct": false
+   },
+   {
+    "text": "1 para 100 pessoas",
+    "correct": false
+   },
+   {
+    "text": "1 para 60 pessoas",
+    "correct": false
+   },
+   {
+    "text": "1 para 20 pessoas",
+    "correct": true
+   }
+  ],
+  "explanation": "A referência ajuda a definir capacidade.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-02",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Qual é a referência de chuveiro na versão atualizada?",
+  "options": [
+   {
+    "text": "1 para 25 pessoas",
+    "correct": true
+   },
+   {
+    "text": "1 para 200 pessoas",
+    "correct": false
+   },
+   {
+    "text": "1 para 80 pessoas",
+    "correct": false
+   },
+   {
+    "text": "1 para 5 pessoas",
+    "correct": false
+   }
+  ],
+  "explanation": "A versão preliminar tinha outro número. Use a atualizada.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-03",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Área de dormir de 210 m², a 3,5 m² por pessoa. Quantas pessoas, só por esse critério?",
+  "options": [
+   {
+    "text": "74",
+    "correct": false
+   },
+   {
+    "text": "21",
+    "correct": false
+   },
+   {
+    "text": "210",
+    "correct": false
+   },
+   {
+    "text": "60",
+    "correct": true
+   }
+  ],
+  "explanation": "210 ÷ 3,5 = 60. Ainda falta conferir banheiros.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-04",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Área para 80, vasos para 60, chuveiros para 50. Qual é a capacidade?",
+  "options": [
+   {
+    "text": "80",
+    "correct": false
+   },
+   {
+    "text": "60",
+    "correct": false
+   },
+   {
+    "text": "50",
+    "correct": true
+   },
+   {
+    "text": "190",
+    "correct": false
+   }
+  ],
+  "explanation": "Vale o menor limite.",
+  "reference": "MDS, 2024; Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-05",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual é o mínimo diário de água para 40 pessoas, com 15 litros cada?",
+  "options": [
+   {
+    "text": "55 litros",
+    "correct": false
+   },
+   {
+    "text": "600 litros",
+    "correct": true
+   },
+   {
+    "text": "150 litros",
+    "correct": false
+   },
+   {
+    "text": "6.000 litros",
+    "correct": false
+   }
+  ],
+  "explanation": "40 x 15 = 600. Inclui beber, cozinhar e higiene básica.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-06",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O Esfera indica mais que 3,5 m² por pessoa em qual situação?",
+  "options": [
+   {
+    "text": "Quando o teto é pintado de branco",
+    "correct": false
+   },
+   {
+    "text": "Quando há apenas adultos conhecidos",
+    "correct": false
+   },
+   {
+    "text": "Quando o abrigo é público",
+    "correct": false
+   },
+   {
+    "text": "Clima frio ou cozinha dentro do espaço",
+    "correct": true
+   }
+  ],
+  "explanation": "A referência sobe para 4,5 a 5,5 m².",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-07",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Há 48 pessoas, capacidade de 50, e chegam mais 30. O que fazer?",
+  "options": [
+   {
+    "text": "Fechar o portão e apagar as luzes da entrada",
+    "correct": false
+   },
+   {
+    "text": "Acolher agora e abrir o segundo local",
+    "correct": true
+   },
+   {
+    "text": "Retirar os banheiros da conta de capacidade",
+    "correct": false
+   },
+   {
+    "text": "Mandar as 30 pessoas de volta para a área de risco",
+    "correct": false
+   }
+  ],
+  "explanation": "Ninguém retorna ao risco. A lotação precisa ser corrigida logo.",
+  "reference": "Lei 12.608/2012, art. 8º"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-08",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A capacidade é a área total do ginásio dividida por 3,5.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Só conta a área de dormir, e banheiros também limitam.",
+  "reference": "MDS, 2024; Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-09",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O banheiro deve ficar a no máximo 50 metros do dormitório.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "É a referência adotada na orientação.",
+  "reference": "MDS, 2024; Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M2-10",
+  "module": 2,
+  "moduleTitle": "Quantas pessoas cabem de verdade",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que limita a capacidade? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Vasos sanitários",
+    "correct": true
+   },
+   {
+    "text": "Chuveiros",
+    "correct": true
+   },
+   {
+    "text": "Área de dormir",
+    "correct": true
+   },
+   {
+    "text": "Número de janelas pintadas",
+    "correct": false
+   }
+  ],
+  "explanation": "Calcule todos e use o menor.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-01",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "O que vem primeiro na chegada?",
+  "options": [
+   {
+    "text": "Acolher e ver necessidade urgente",
+    "correct": true
+   },
+   {
+    "text": "Exigir todos os documentos",
+    "correct": false
+   },
+   {
+    "text": "Tirar foto da família para o mural",
+    "correct": false
+   },
+   {
+    "text": "Explicar a lei inteira",
+    "correct": false
+   }
+  ],
+  "explanation": "O cuidado urgente vem antes do papel.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-02",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "A família perdeu os documentos. O que fazer?",
+  "options": [
+   {
+    "text": "Pedir que volte à casa para procurar",
+    "correct": false
+   },
+   {
+    "text": "Acolher, cadastrar com o que houver e encaminhar",
+    "correct": true
+   },
+   {
+    "text": "Negar a entrada até chegar a certidão",
+    "correct": false
+   },
+   {
+    "text": "Aceitar só as crianças da família",
+    "correct": false
+   }
+  ],
+  "explanation": "Falta de documento não impede proteção.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-03",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma criança chega sem responsável. O que fazer?",
+  "options": [
+   {
+    "text": "Entregá-la ao primeiro vizinho que se oferecer",
+    "correct": false
+   },
+   {
+    "text": "Deixá-la no dormitório dos adultos sozinhos",
+    "correct": false
+   },
+   {
+    "text": "Publicar a foto dela em grupo aberto",
+    "correct": false
+   },
+   {
+    "text": "Mantê-la com equipe definida e acionar a proteção",
+    "correct": true
+   }
+  ],
+  "explanation": "Ela não pode ficar sozinha nem sair sem confirmação.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-04",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Como acomodar uma família?",
+  "options": [
+   {
+    "text": "Dividida entre dois bairros",
+    "correct": false
+   },
+   {
+    "text": "Conforme a ordem alfabética",
+    "correct": false
+   },
+   {
+    "text": "Junta, sempre que possível",
+    "correct": true
+   },
+   {
+    "text": "Separada por idade",
+    "correct": false
+   }
+  ],
+  "explanation": "Manter vínculos protege e acalma.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-05",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Uma mulher pede para falar longe do marido. Qual é a melhor ação?",
+  "options": [
+   {
+    "text": "Levar a local reservado e acionar a rede de proteção",
+    "correct": true
+   },
+   {
+    "text": "Anotar o caso no mural de avisos",
+    "correct": false
+   },
+   {
+    "text": "Dizer que assunto de casal não é do abrigo",
+    "correct": false
+   },
+   {
+    "text": "Chamar o marido para resolver ali mesmo",
+    "correct": false
+   }
+  ],
+  "explanation": "Pode haver violência. O sigilo protege.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-06",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que registrar no cadastro?",
+  "options": [
+   {
+    "text": "Opinião política e religiosa para o relatório",
+    "correct": false
+   },
+   {
+    "text": "O necessário para proteger e atender",
+    "correct": true
+   },
+   {
+    "text": "Tudo que a pessoa contar sobre a vida dela",
+    "correct": false
+   },
+   {
+    "text": "Apenas o apelido do responsável",
+    "correct": false
+   }
+  ],
+  "explanation": "Menos dado reduz exposição.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-07",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quem precisa de ajuda para ir ao banheiro deve ficar:",
+  "options": [
+   {
+    "text": "perto do banheiro, com rota livre",
+    "correct": true
+   },
+   {
+    "text": "no canto mais distante da entrada",
+    "correct": false
+   },
+   {
+    "text": "sozinho em sala trancada",
+    "correct": false
+   },
+   {
+    "text": "no andar de cima, para ter silêncio",
+    "correct": false
+   }
+  ],
+  "explanation": "A acomodação considera a necessidade.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-08",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A pessoa deve contar toda a história em cada mesa.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A equipe compartilha o necessário, com sigilo.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-09",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "Cadastro de abrigo pode ser afixado na porta com nomes e doenças.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "São dados pessoais e sensíveis.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M3-10",
+  "module": 3,
+  "moduleTitle": "Receber, cadastrar e proteger",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que perguntar cedo? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Falta alguém da família?",
+    "correct": true
+   },
+   {
+    "text": "Falta algum remédio?",
+    "correct": true
+   },
+   {
+    "text": "Em quem você votou?",
+    "correct": false
+   },
+   {
+    "text": "Alguém está ferido?",
+    "correct": true
+   }
+  ],
+  "explanation": "São perguntas de cuidado imediato.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-01",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Com que frequência atualizar a lista de pessoas?",
+  "options": [
+   {
+    "text": "Só no encerramento",
+    "correct": false
+   },
+   {
+    "text": "Uma vez por mês",
+    "correct": false
+   },
+   {
+    "text": "Todo dia",
+    "correct": true
+   },
+   {
+    "text": "Quando houver visita",
+    "correct": false
+   }
+  ],
+  "explanation": "A lista orienta refeições, segurança e evacuação.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-02",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O abrigado não quis ajudar na limpeza. O que pode acontecer?",
+  "options": [
+   {
+    "text": "Perde a cama para outra pessoa",
+    "correct": false
+   },
+   {
+    "text": "Fica sem jantar até aceitar a tarefa",
+    "correct": false
+   },
+   {
+    "text": "Conversa e novo convite, sem perder direitos",
+    "correct": true
+   },
+   {
+    "text": "Tem o nome lido no microfone",
+    "correct": false
+   }
+  ],
+  "explanation": "Ajuda é voluntária. Comida e cama não são prêmio.",
+  "reference": "Esfera, 2018, princípios de proteção"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-03",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Qual é a referência de energia para planejar a alimentação?",
+  "options": [
+   {
+    "text": "2.100 kcal por pessoa, por dia",
+    "correct": true
+   },
+   {
+    "text": "A que sobrar do estoque da semana",
+    "correct": false
+   },
+   {
+    "text": "10.000 kcal por família, por refeição",
+    "correct": false
+   },
+   {
+    "text": "500 kcal por pessoa, por dia",
+    "correct": false
+   }
+  ],
+  "explanation": "O cardápio considera idade, saúde e cultura.",
+  "reference": "Esfera, 2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-04",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Uma família não sai de casa porque não pode levar o cachorro. O que o plano deve prever?",
+  "options": [
+   {
+    "text": "Que o animal fique preso na casa",
+    "correct": false
+   },
+   {
+    "text": "Que a família decida sozinha na hora",
+    "correct": false
+   },
+   {
+    "text": "Multa para quem tem cachorro",
+    "correct": false
+   },
+   {
+    "text": "Local e transporte para animais",
+    "correct": true
+   }
+  ],
+  "explanation": "A lei de 2026 inclui os animais nos planos.",
+  "reference": "Lei 15.355/2026"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-05",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "Há briga por causa do horário da luz. Qual solução tende a durar?",
+  "options": [
+   {
+    "text": "Desligar a energia de todo o prédio",
+    "correct": false
+   },
+   {
+    "text": "Regra diferente para cada família, em segredo",
+    "correct": false
+   },
+   {
+    "text": "Proibir conversas depois do almoço",
+    "correct": false
+   },
+   {
+    "text": "Regra combinada com a comissão de moradores",
+    "correct": true
+   }
+  ],
+  "explanation": "Participação aumenta o respeito ao combinado.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-06",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Quem cuida das crianças no espaço infantil?",
+  "options": [
+   {
+    "text": "Adulto responsável, identificado pela equipe",
+    "correct": true
+   },
+   {
+    "text": "Qualquer visitante",
+    "correct": false
+   },
+   {
+    "text": "A criança mais velha",
+    "correct": false
+   },
+   {
+    "text": "Ninguém, se a porta estiver aberta",
+    "correct": false
+   }
+  ],
+  "explanation": "A proteção exige responsável definido.",
+  "reference": "Portaria Interministerial 2/2012"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-07",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Um repórter quer filmar o dormitório. O que fazer?",
+  "options": [
+   {
+    "text": "Cobrar uma doação para permitir a entrada",
+    "correct": false
+   },
+   {
+    "text": "Pedir que filme apenas quem está dormindo",
+    "correct": false
+   },
+   {
+    "text": "Liberar, porque o prédio é público",
+    "correct": false
+   },
+   {
+    "text": "Proteger a privacidade e oferecer outro local e porta-voz",
+    "correct": true
+   }
+  ],
+  "explanation": "A imagem depende de autorização da pessoa.",
+  "reference": "Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-08",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A equipe do abrigo também precisa de escala e descanso.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": true
+   },
+   {
+    "text": "Falso",
+    "correct": false
+   }
+  ],
+  "explanation": "Cansaço aumenta erro e conflito.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-09",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "A segurança do abrigo só é necessária durante o dia.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A orientação é de proteção 24 horas.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M4-10",
+  "module": 4,
+  "moduleTitle": "A rotina de cada dia",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que deve estar no mural? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Horários",
+    "correct": true
+   },
+   {
+    "text": "Lista com doenças dos moradores",
+    "correct": false
+   },
+   {
+    "text": "Como pedir ajuda ou reclamar",
+    "correct": true
+   },
+   {
+    "text": "Regras",
+    "correct": true
+   }
+  ],
+  "explanation": "O mural informa sem expor.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-01",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Três pessoas têm diarreia no mesmo dia. O que fazer?",
+  "options": [
+   {
+    "text": "Avisar a saúde e reforçar água e higiene",
+    "correct": true
+   },
+   {
+    "text": "Esperar uma semana para ver se passa",
+    "correct": false
+   },
+   {
+    "text": "Fechar os banheiros",
+    "correct": false
+   },
+   {
+    "text": "Dar o mesmo remédio a todos",
+    "correct": false
+   }
+  ],
+  "explanation": "Pode ser surto e precisa de avaliação.",
+  "reference": "Ministério da Saúde; MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-02",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 1,
+  "statement": "Uma pessoa diz que quer morrer. O que fazer?",
+  "options": [
+   {
+    "text": "Mandar para casa",
+    "correct": false
+   },
+   {
+    "text": "Dizer que vai passar e deixá-la descansar sozinha",
+    "correct": false
+   },
+   {
+    "text": "Ficar com ela e acionar a saúde",
+    "correct": true
+   },
+   {
+    "text": "Contar aos outros para que vigiem",
+    "correct": false
+   }
+  ],
+  "explanation": "Ela não deve ficar só. Em risco imediato, ligue 192. O CVV atende no 188.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-03",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Quando fazer o simulado de saída do abrigo?",
+  "options": [
+   {
+    "text": "Somente se houver fumaça",
+    "correct": false
+   },
+   {
+    "text": "Quando sobrar tempo",
+    "correct": false
+   },
+   {
+    "text": "Logo depois da abertura",
+    "correct": true
+   },
+   {
+    "text": "Só no encerramento",
+    "correct": false
+   }
+  ],
+  "explanation": "Quem chegou não conhece o prédio.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-04",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Onde preparar comida quente?",
+  "options": [
+   {
+    "text": "Em local próprio, longe das camas",
+    "correct": true
+   },
+   {
+    "text": "Entre os colchões, para distribuir rápido",
+    "correct": false
+   },
+   {
+    "text": "No corredor da rota de saída",
+    "correct": false
+   },
+   {
+    "text": "Ao lado do depósito de papel",
+    "correct": false
+   }
+  ],
+  "explanation": "Fogo perto das camas traz risco de queimadura e incêndio.",
+  "reference": "Conteúdo do capítulo 5"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-05",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 3,
+  "statement": "A casa foi interditada e a família quer voltar porque o abrigo vai fechar. O que fazer?",
+  "options": [
+   {
+    "text": "Oferecer outra solução segura e acompanhar",
+    "correct": true
+   },
+   {
+    "text": "Pagar o ônibus de volta para a casa interditada",
+    "correct": false
+   },
+   {
+    "text": "Fechar o abrigo e pedir que ela se organize",
+    "correct": false
+   },
+   {
+    "text": "Liberar, se ela assinar um papel",
+    "correct": false
+   }
+  ],
+  "explanation": "O encerramento depende de destino seguro.",
+  "reference": "Lei 12.608/2012, art. 8º, XVI"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-06",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "Por quanto tempo a regra do cofinanciamento de 2026 prevê guardar documentos?",
+  "options": [
+   {
+    "text": "5 anos",
+    "correct": true
+   },
+   {
+    "text": "6 meses",
+    "correct": false
+   },
+   {
+    "text": "5 dias",
+    "correct": false
+   },
+   {
+    "text": "1 ano",
+    "correct": false
+   }
+  ],
+  "explanation": "Confira as condições no texto vigente.",
+  "reference": "Portaria MDS 1.172/2026"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-07",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "SINGLE",
+  "difficulty": 2,
+  "statement": "O que devolver junto com o prédio?",
+  "options": [
+   {
+    "text": "Apenas a chave, em um envelope",
+    "correct": false
+   },
+   {
+    "text": "Limpeza, inventário e registro de danos",
+    "correct": true
+   },
+   {
+    "text": "Os colchões usados, no pátio",
+    "correct": false
+   },
+   {
+    "text": "As fichas das famílias, na sala dos professores",
+    "correct": false
+   }
+  ],
+  "explanation": "Os dados pessoais seguem para arquivo protegido.",
+  "reference": "MDS, 2024; Lei 13.709/2018"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-08",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "TRUE_FALSE",
+  "difficulty": 1,
+  "statement": "A rota de saída pode ser usada como depósito por uma noite.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "Ela precisa ficar livre o tempo todo.",
+  "reference": "MDS, 2024"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-09",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "TRUE_FALSE",
+  "difficulty": 2,
+  "statement": "O recurso federal do serviço de acolhimento pode ser entregue em dinheiro às famílias.",
+  "options": [
+   {
+    "text": "Verdadeiro",
+    "correct": false
+   },
+   {
+    "text": "Falso",
+    "correct": true
+   }
+  ],
+  "explanation": "A portaria não permite repasse em dinheiro como benefício.",
+  "reference": "Portaria MDS 1.172/2026, art. 14"
+ },
+ {
+  "id": "PDC-ABRIGO-M5-10",
+  "module": 5,
+  "moduleTitle": "Saúde, registro e encerramento",
+  "type": "MULTIPLE",
+  "difficulty": 2,
+  "statement": "O que o plano de saída de cada família deve ter? Marque todas as corretas.",
+  "options": [
+   {
+    "text": "Destino seguro",
+    "correct": true
+   },
+   {
+    "text": "Prazo sem alternativa",
+    "correct": false
+   },
+   {
+    "text": "Transporte",
+    "correct": true
+   },
+   {
+    "text": "Acompanhamento",
+    "correct": true
+   }
+  ],
+  "explanation": "A saída não pode devolver a pessoa ao risco.",
+  "reference": "MDS, 2024"
+ }
+]

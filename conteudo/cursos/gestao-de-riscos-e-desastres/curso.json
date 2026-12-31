@@ -1,0 +1,113 @@
+{
+  "codigo": "PDC-GRD",
+  "slug": "gestao-de-riscos-e-desastres",
+  "nome": "Gestão de Riscos e Desastres",
+  "versao": "0.9",
+  "subtitulo": "Formação prática para quem decide, planeja e coordena. A turma percorre o ciclo completo: conhecer, reduzir, preparar, responder e recuperar.",
+  "modalidade": "PRESENCIAL",
+  "cargaHoras": 16,
+  "validadeMeses": null,
+  "notaMinima": 70,
+  "exigePratica": true,
+  "provaQuestoes": 20,
+  "provaMinutos": 40,
+  "descricao": "Formação prática para quem decide, planeja e coordena. A turma percorre o ciclo completo: conhecer, reduzir, preparar, responder e recuperar.\n\nO curso usa um município fictício do início ao fim. No último dia, os grupos conduzem um comitê de crise e entregam um plano de 90 dias.",
+  "objetivos": "Explicar as responsabilidades previstas na política nacional e no plano 2025-2035.\nMontar cenários de risco e definir prioridades com base em dados e laudos.\nComparar medidas estruturais e não estruturais.\nEscrever gatilhos com ação e responsável.\nOrganizar o comando da resposta e os documentos do reconhecimento federal.\nPlanejar a recuperação sem repetir o risco.",
+  "publico": "Gestores e servidores municipais, coordenadores de proteção e defesa civil, lideranças de Nupdec, profissionais de segurança, meio ambiente, assistência social, saúde, educação e obras.",
+  "prerequisitos": "Recomendamos o curso de Introdução à Proteção e Defesa Civil ou experiência na área.",
+  "conteudo": [
+    "Política e Plano Nacional de Proteção e Defesa Civil 2025-2035",
+    "Deveres do município e do empreendedor",
+    "Dados, cadastro, cenários e níveis de risco",
+    "Medidas estruturais, não estruturais e baseadas na natureza",
+    "Remoção com laudo, notificação e alternativa de moradia",
+    "Plano, gatilhos, recursos e simulados",
+    "Comando de incidentes, SE, ECP, FIDE, S2iD e prazos",
+    "Recuperação, prestação de contas e avaliação depois da ação",
+    "Exercícios com município fictício: diagnóstico, orçamento, gatilhos, documentos e comitê de crise"
+  ],
+  "baseLegal": "Lei 12.608/2012, Lei 12.340/2010 e Decreto 5.154/2004 (curso livre de formação continuada)",
+  "modulos": [
+    {
+      "titulo": "Da reação à gestão do risco",
+      "aulas": [
+        {
+          "titulo": "Aula 1: da reação à gestão do risco",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Conhecer o risco",
+      "aulas": [
+        {
+          "titulo": "Aula 2: conhecer o risco",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Reduzir o risco",
+      "aulas": [
+        {
+          "titulo": "Aula 3: reduzir o risco",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Preparar pessoas e recursos",
+      "aulas": [
+        {
+          "titulo": "Aula 4: preparar pessoas e recursos",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Responder com comando e registro",
+      "aulas": [
+        {
+          "titulo": "Aula 5: responder com comando e registro",
+          "minutos": 60
+        }
+      ]
+    },
+    {
+      "titulo": "Recuperar sem repetir o risco",
+      "aulas": [
+        {
+          "titulo": "Aula 6: recuperar sem repetir o risco",
+          "minutos": 70
+        }
+      ]
+    },
+    {
+      "titulo": "Exercícios e atividades práticas",
+      "aulas": [
+        {
+          "titulo": "Prática 1: diagnóstico de Vila Serena",
+          "minutos": 120
+        },
+        {
+          "titulo": "Prática 2: orçamento de prevenção",
+          "minutos": 110
+        },
+        {
+          "titulo": "Prática 3: matriz de gatilhos e recursos",
+          "minutos": 100
+        },
+        {
+          "titulo": "Prática 4: pacote de documentos do desastre",
+          "minutos": 110
+        },
+        {
+          "titulo": "Prática 5: comitê de crise e recuperação",
+          "minutos": 120
+        }
+      ]
+    }
+  ],
+  "conteudoLivre": true,
+  "categoria": "Proteção e Defesa Civil"
+}
