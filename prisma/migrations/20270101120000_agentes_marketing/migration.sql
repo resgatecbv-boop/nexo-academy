@@ -1,0 +1,8 @@
+-- Agentes de mercado e de redes sociais
+ALTER TYPE "AiAgent" ADD VALUE 'MARKET_SPY';
+ALTER TYPE "AiAgent" ADD VALUE 'SOCIAL_FACEBOOK';
+ALTER TYPE "AiAgent" ADD VALUE 'SOCIAL_INSTAGRAM';
+ALTER TYPE "AiAgent" ADD VALUE 'SOCIAL_TIKTOK';
+
+-- AlterTable
+ALTER TABLE "AiSettings" ADD COLUMN "marketingEnabled" BOOLEAN NOT NULL DEFAULT true;

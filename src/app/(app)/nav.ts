@@ -24,6 +24,7 @@ export const NAV: NavItem[] = [
   { href: "/painel/mentorias", label: "Mentores", icon: "🧑‍🏫", perm: "mentorships.manage_all", section: "Mentorias" },
   { href: "/painel/ia/criar-curso", label: "Criar curso com IA", icon: "✨", anyPerm: ["courses.manage_all", "courses.manage_own"], section: "Inteligência artificial" },
   { href: "/painel/ia", label: "Assistente de IA", icon: "🤖", perm: "ai.assistant", section: "Inteligência artificial" },
+  { href: "/painel/ia/equipe", label: "Equipe de agentes", icon: "🕵", perm: "ai.assistant", section: "Inteligência artificial" },
   { href: "/painel/ia/configuracoes", label: "Configurações de IA", icon: "🧠", perm: "ai.manage", section: "Inteligência artificial" },
   { href: "/painel/corporativo", label: "Portal da empresa", icon: "🏭", anyPerm: ["corporate.manage", "corporate.admin"], section: "Educação corporativa" },
   { href: "/painel/empresas-clientes", label: "Empresas clientes", icon: "🏬", perm: "corporate.admin", section: "Educação corporativa" },

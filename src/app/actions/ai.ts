@@ -6,6 +6,7 @@ import { toActionState, type ActionState } from "@/lib/errors";
 import { requireAuth } from "@/lib/auth/current";
 import { askTutor, deleteConversation, type TutorSource } from "@/server/ai/tutor";
 import { askAdmin } from "@/server/ai/admin-assistant";
+import { askTeamAgent } from "@/server/ai/team";
 import { reindexCourseAsManager } from "@/server/ai/knowledge";
 import { applyCourseDraft, applyQuestionsDraft, discardDraft, generateCourseDraft, generateQuestionsDraft } from "@/server/ai/authoring";
 import { saveAiSettings } from "@/server/ai/governance";
@@ -13,7 +14,7 @@ import { formToObject } from "@/server/validation";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
-export type ChatResult = { ok: true; conversationId: string; answer: string; sources: TutorSource[]; testMode: boolean } | { ok: false; error: string };
+export type ChatResult = { ok: true; conversationId: string; answer: string; sources: (TutorSource & { url?: string })[]; testMode: boolean } | { ok: false; error: string };
 
 function chatError(e: unknown): ChatResult {
   return { ok: false, error: toActionState(e)?.error ?? "Não foi possível obter a resposta." };
@@ -30,6 +31,13 @@ export async function askAdminAction(input: { conversationId?: string; message: 
   try {
     const ctx = await requireAuth();
     return { ok: true, ...(await askAdmin(ctx, input)) };
+  } catch (e) { return chatError(e); }
+}
+
+export async function askTeamAgentAction(input: { agent: string; conversationId?: string; message: string }): Promise<ChatResult> {
+  try {
+    const ctx = await requireAuth();
+    return { ok: true, ...(await askTeamAgent(ctx, input)) };
   } catch (e) { return chatError(e); }
 }
 
