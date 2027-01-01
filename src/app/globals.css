@@ -1,31 +1,39 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Escuro vale para tudo dentro de .dark, menos nas faixas claras (.paper); um .dark dentro da faixa clara volta a valer. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.paper, .paper *):not(:where(.paper .dark, .paper .dark *))));
 
 :root {
-  --brand: #E0600A;
-  --brand-strong: #B84E07;
-  --brand-soft: #FDF3E7;
-  --brand-fg: #FFFFFF;
-  --brand-secondary: #1F1A17;
-  --brand-accent: #F28C28;
+  --brand: #FF8A00;
+  --brand-strong: #FFA133;
+  --brand-soft: #FFF1E0;
+  --brand-fg: #1F1A17;
+  --brand-secondary: #0B0B0C;
+  --brand-accent: #FFC21A;
+  --attention: #FFC21A;
+}
 
-  --bg: #F5F6F8;
+:root, .paper {
+  color-scheme: light;
+  --brand-ink: #B84E07; /* cor da marca usada em letra e ícone: escura no claro, viva no escuro */
+  --bg: #F3F4F6;
   --surface: #FFFFFF;
-  --surface-2: #F0F1F4;
-  --border: #E0E3E8;
-  --text: #20232B;
-  --muted: #626977;
+  --surface-2: #E9EBEE;
+  --border: #D3D6DB;
+  --text: #17181B;
+  --muted: #565A63;
 }
 
 .dark {
-  --bg: #101114;
-  --surface: #191B20;
-  --surface-2: #23262D;
-  --border: #343840;
-  --text: #F5F6F8;
-  --muted: #AEB5C1;
-  --brand-soft: #2A1C12;
+  color-scheme: dark;
+  --brand-ink: #FF9A26;
+  --brand-soft: #2E1D08;
+  --bg: #0B0B0C;
+  --surface: #17181B;
+  --surface-2: #232529;
+  --border: #3A3D44;
+  --text: #FFFFFF;
+  --muted: #B4B8C0;
 }
 
 @theme inline {
@@ -34,36 +42,56 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-fg: var(--brand-fg);
   --color-brand-accent: var(--brand-accent);
+  --color-attention: var(--attention);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--border);
   --color-ink: var(--text);
   --color-muted: var(--muted);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Como letra, a cor da marca usa a versão com contraste garantido sobre o fundo. */
+  --text-color-brand: var(--brand-ink);
+  --text-color-brand-strong: var(--brand-ink);
+  --text-color-brand-accent: var(--brand-ink);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Cantos retos em toda a plataforma (rounded-full continua valendo para bolinhas e seletores). */
+  --radius: 0;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
 }
 
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--bg); color: var(--text); }
 
-:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+
+@layer base {
+  h1, h2, .display { font-stretch: 125%; letter-spacing: -.015em; text-wrap: balance; }
+  h1, .display { line-height: 1.08; }
+}
+
+/* Canto inferior direito cortado: botões principais e quadros de destaque. O foco fica por dentro para não ser recortado. */
+.cut { --cut: 12px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); }
+.cut-lg { --cut: 32px; }
+a.cut:focus-visible, button.cut:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+
+/* Faixa laranja com a textura da marca. */
+.brand-band { background: var(--brand) url("/brand/textura-laranja.webp") center / cover; color: #0B0B0C; }
 
 @media (prefers-reduced-motion: no-preference) {
   .fade-in { animation: fade-in 180ms ease-out; }
-  @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 }
 
-.dark .logo-on-dark { filter: brightness(1.12); }
-
-/* Shared workspace design: neutral surfaces, restrained orange accents, accessible motion. */
 .nexo-shell { min-width: 0; }
 .nexo-sidebar { scrollbar-width: thin; }
 .nexo-shell main { min-width: 0; }
 .nexo-shell table tbody tr:hover { background: var(--surface-2); }
-.nexo-panel { box-shadow: 0 3px 14px rgb(0 0 0 / .045); }
-.dark .nexo-panel { box-shadow: 0 4px 18px rgb(0 0 0 / .18); }
-.nexo-heading { letter-spacing: -.035em; }
 @media (prefers-reduced-motion: no-preference) {
- .nexo-panel { transition: border-color 150ms ease, box-shadow 150ms ease; }
- .nexo-shell a, .nexo-shell button { transition-duration: 150ms; }
+  .nexo-shell a, .nexo-shell button { transition-duration: 150ms; }
 }

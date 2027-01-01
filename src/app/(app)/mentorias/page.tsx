@@ -43,15 +43,15 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
         <div className="px-5 pb-4 pt-10"><h1 className="text-3xl font-extrabold text-white">Mentorias</h1></div>
       )}
 
-      <div className="mx-auto max-w-[1440px] space-y-10 px-5 pb-10">
+      <div className="mx-auto max-w-7xl space-y-10 px-5 pb-10 pt-8 sm:px-8">
         <form className="flex gap-2" role="search">
           <label htmlFor="q" className="sr-only">Buscar mentor</label>
           <input id="q" name="q" defaultValue={q} placeholder="Buscar por nome, área ou especialidade" className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted" />
           <button className="min-h-11 rounded-lg bg-brand px-4 text-sm font-bold text-brand-fg">Buscar</button>
         </form>
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href="/mentorias/minhas" className="rounded-full border border-line px-3 py-1.5 font-semibold hover:bg-surface-2">Minhas mentorias</Link>
-          {can(ctx, "mentorships.manage_own") && <Link href="/painel/mentoria" className="rounded-full border border-line px-3 py-1.5 font-semibold hover:bg-surface-2">Sou mentor</Link>}
+          <Link href="/mentorias/minhas" className="border border-line px-3 py-1.5 font-semibold hover:bg-surface-2">Minhas mentorias</Link>
+          {can(ctx, "mentorships.manage_own") && <Link href="/painel/mentoria" className="border border-line px-3 py-1.5 font-semibold hover:bg-surface-2">Sou mentor</Link>}
         </div>
 
         <section>
@@ -63,14 +63,14 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
                 return (
                   <OfferCard key={m.id} href={`/mentorias/${m.id}`}
                     image={imageUrl("mentor-capa", m.id, m.coverKey, m.imageVersion)}
-                    kicker={<MentorChip name={m.user.name} photo={imageUrl("mentor-foto", m.id, m.photoKey, m.imageVersion)} center />}
+                    kicker={<MentorChip name={m.user.name} photo={imageUrl("mentor-foto", m.id, m.photoKey, m.imageVersion)} />}
                     title={m.headline}
                     text={m.ratingCount > 0 ? `★ ${m.ratingAvg!.toFixed(1)} em ${m.ratingCount} ${m.ratingCount === 1 ? "avaliação" : "avaliações"} · ${m.sessionMinutes} min por sessão` : `${m.sessionMinutes} min por sessão`}
                     price={p && (p.priceCents === 0 ? <span className="font-extrabold text-brand">Sessão grátis</span> : <span className="font-extrabold">a partir de {formatCurrency(p.priceCents)}</span>)}
                     offerEnd={cfg.offerEndsAt} offerLabel={cfg.offerLabel}
                     actions={<>
-                      <AccentLink href={`/mentorias/${m.id}`} className="min-h-10 px-3 text-xs">Mais detalhes</AccentLink>
-                      <WhatsAppButton href={whatsappLink(cfg, `a mentoria com ${m.user.name}`)} className="min-h-10 px-3 text-xs" />
+                      <AccentLink href={`/mentorias/${m.id}`}>Mais detalhes</AccentLink>
+                      <WhatsAppButton href={whatsappLink(cfg, `a mentoria com ${m.user.name}`)} />
                     </>}
                   />
                 );
@@ -86,14 +86,14 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
               {groups.map((g) => (
                 <OfferCard key={g.id} href={`/mentorias/grupos/${g.id}`}
                   image={imageUrl("grupo", g.id, g.coverKey, g.coverVersion) ?? imageUrl("mentor-capa", g.mentorId, g.mentor.coverKey, g.mentor.imageVersion)}
-                  kicker={<span className={`mb-3 rounded-full px-2.5 py-0.5 text-xs font-bold ${g.seatsLeft > 0 ? "bg-brand text-brand-fg" : "bg-amber-400 text-black"}`}>{g.seatsLeft > 0 ? `${g.seatsLeft} vaga${g.seatsLeft === 1 ? "" : "s"}` : "Lotado"}</span>}
+                  kicker={<span className={`px-2.5 py-0.5 text-xs font-bold ${g.seatsLeft > 0 ? "bg-brand text-brand-fg" : "bg-amber-400 text-black"}`}>{g.seatsLeft > 0 ? `${g.seatsLeft} vaga${g.seatsLeft === 1 ? "" : "s"}` : "Lotado"}</span>}
                   title={g.title}
                   text={`com ${g.mentor.user.name} · ${g._count.sessions} encontro${g._count.sessions === 1 ? "" : "s"}${g.sessions[0] ? ` · começa ${t.dt(g.sessions[0].startsAt)}` : ""}`}
                   price={<SalesPrice price={g.priceCents} />}
                   offerEnd={cfg.offerEndsAt} offerLabel={cfg.offerLabel}
                   actions={<>
-                    <AccentLink href={`/mentorias/grupos/${g.id}`} className="min-h-10 px-3 text-xs">Mais detalhes</AccentLink>
-                    <WhatsAppButton href={whatsappLink(cfg, `a turma ${g.title}`)} className="min-h-10 px-3 text-xs" />
+                    <AccentLink href={`/mentorias/grupos/${g.id}`}>Mais detalhes</AccentLink>
+                    <WhatsAppButton href={whatsappLink(cfg, `a turma ${g.title}`)} />
                   </>}
                 />
               ))}
@@ -105,9 +105,9 @@ export default async function MentoriasPage({ searchParams }: { searchParams: Pr
   );
 }
 
-function MentorChip({ name, photo, center }: { name: string; photo: string | null; center?: boolean }) {
+function MentorChip({ name, photo }: { name: string; photo: string | null }) {
   return (
-    <span className={`mb-2 flex items-center gap-2 ${center ? "justify-center" : ""}`}>
+    <span className="mb-1 flex items-center gap-2">
       {photo ? <img src={photo} alt="" className="size-10 rounded-full border-2 border-brand object-cover" />
         : <span className="grid size-10 place-items-center rounded-full border-2 border-brand bg-black/50 text-sm font-bold text-white">{name.slice(0, 1)}</span>}
       <span className="text-sm font-bold text-white">{name}</span>

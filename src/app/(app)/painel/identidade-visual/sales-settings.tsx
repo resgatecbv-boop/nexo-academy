@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { ActionForm, SubmitButton } from "@/components/form";
 import { Card, Field, Input } from "@/components/ui";
+import { readableOn } from "@/lib/color";
 import { updateSalesSettingsAction } from "@/app/actions/sales";
 
 type V = { salesHighlight: string; salesBackground: string; salesWhatsapp: string; salesWhatsappText: string; offerEndsAt: string; offerLabel: string };
 
 const PRESETS = [
-  { name: "Verde-limão", hl: "#B8F34B", bg: "#0B0F0C" },
-  { name: "Laranja fogo", hl: "#FF7A1A", bg: "#120B07" },
+  { name: "Nexo (laranja)", hl: "#FF8A00", bg: "#0B0B0C" },
   { name: "Amarelo segurança", hl: "#FFD60A", bg: "#0E0E0B" },
   { name: "Vermelho resgate", hl: "#FF3B3B", bg: "#110909" },
   { name: "Azul elétrico", hl: "#38BDF8", bg: "#07101A" },
@@ -46,7 +46,7 @@ export function SalesSettings({ v }: { v: V }) {
             </div>
             <div className="rounded-xl p-4" style={{ background: ok(bg) ? bg : "#000" }}>
               <p className="text-lg font-extrabold" style={{ color: ok(hl) ? hl : "#fff" }}>Prévia do título em destaque</p>
-              <span className="mt-2 inline-block rounded-lg px-3 py-2 text-sm font-bold" style={{ background: ok(hl) ? hl : "#fff", color: "#0B0F0C" }}>Mais detalhes</span>
+              <span className="mt-2 inline-block rounded-lg px-3 py-2 text-sm font-bold" style={{ background: ok(hl) ? hl : "#fff", color: ok(hl) ? readableOn(hl) : "#0B0B0C" }}>Mais detalhes</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="WhatsApp do botão “Tirar dúvidas”" name="salesWhatsapp" error={s?.fieldErrors?.salesWhatsapp} hint="Com DDI e DDD. Vazio = botão escondido.">

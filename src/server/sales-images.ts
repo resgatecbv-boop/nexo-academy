@@ -6,11 +6,11 @@ import { sniffImage, storage } from "@/lib/storage";
 import { loadManagedCourse } from "@/server/course-access";
 
 /**
- * Fotos das páginas de venda: capa do curso, foto e capa do mentor, capa de pacote e de grupo.
+ * Fotos das páginas de venda: capa e banner do curso, foto e capa do mentor, capa de pacote e de grupo.
  * PNG, JPEG ou WebP até 3 MB, tipo verificado pelo conteúdo (SVG recusado).
  * São públicas (aparecem na vitrine), mas só saem pela chave registrada no banco.
  */
-export const IMAGE_KINDS = ["curso", "mentor-foto", "mentor-capa", "pacote", "grupo"] as const;
+export const IMAGE_KINDS = ["curso", "curso-banner", "mentor-foto", "mentor-capa", "pacote", "grupo"] as const;
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
@@ -31,6 +31,10 @@ async function target(ctx: AuthContext, kind: ImageKind, id: string): Promise<Ta
   if (kind === "curso") {
     const c = await loadManagedCourse(ctx, id);
     return { companyId: c.companyId, key: c.coverKey, version: c.coverVersion, save: (coverKey, coverVersion) => db.course.update({ where: { id }, data: { coverKey, coverVersion } }) };
+  }
+  if (kind === "curso-banner") {
+    const c = await loadManagedCourse(ctx, id);
+    return { companyId: c.companyId, key: c.bannerKey, version: c.bannerVersion, save: (bannerKey, bannerVersion) => db.course.update({ where: { id }, data: { bannerKey, bannerVersion } }) };
   }
   if (kind === "mentor-foto" || kind === "mentor-capa") {
     const m = await db.mentorProfile.findUnique({ where: { id } });
@@ -54,7 +58,7 @@ async function target(ctx: AuthContext, kind: ImageKind, id: string): Promise<Ta
 /** Apaga o arquivo só se nenhum registro ainda usa a chave (cursos copiados antes de cada cópia ter a própria capa). */
 export async function removeImageFile(key: string) {
   const [c, m, p, g] = await Promise.all([
-    db.course.count({ where: { coverKey: key } }),
+    db.course.count({ where: { OR: [{ coverKey: key }, { bannerKey: key }] } }),
     db.mentorProfile.count({ where: { OR: [{ photoKey: key }, { coverKey: key }] } }),
     db.mentorshipPackage.count({ where: { coverKey: key } }),
     db.mentorshipGroup.count({ where: { coverKey: key } }),
@@ -89,6 +93,7 @@ export async function removeImage(ctx: AuthContext, kind: ImageKind, id: string)
 export async function imageKey(kind: ImageKind, id: string): Promise<string | null> {
   switch (kind) {
     case "curso": return (await db.course.findUnique({ where: { id }, select: { coverKey: true } }))?.coverKey ?? null;
+    case "curso-banner": return (await db.course.findUnique({ where: { id }, select: { bannerKey: true } }))?.bannerKey ?? null;
     case "mentor-foto": return (await db.mentorProfile.findUnique({ where: { id }, select: { photoKey: true } }))?.photoKey ?? null;
     case "mentor-capa": return (await db.mentorProfile.findUnique({ where: { id }, select: { coverKey: true } }))?.coverKey ?? null;
     case "pacote": return (await db.mentorshipPackage.findUnique({ where: { id }, select: { coverKey: true } }))?.coverKey ?? null;

@@ -5,4 +5,3 @@ export function academyCover(title: string): string | null {
  return [6,10,12,17,18,20,23,33,35].includes(nr) ? "/brand/nr-"+String(nr).padStart(2,"0")+".webp" : null;
 }
 export const academyBanner = "/brand/banner-academy-sem-logo.webp";
-export const academyLogo = "/brand/nexo-logo-branca.webp";

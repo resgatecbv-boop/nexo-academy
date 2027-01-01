@@ -9,6 +9,8 @@ import * as P from "@/server/saas/plans";
 import * as D from "@/server/saas/domains";
 import { companyUsage } from "@/server/saas/limits";
 import { resolvePublicCompany, showPlatformBrand } from "@/server/tenant";
+import { applyIdentity, undoIdentity } from "@/server/apply-identity";
+import { storage } from "@/lib/storage";
 import { makeCompany, makeUser, role, uid } from "./helpers";
 import type { AuthContext } from "@/lib/rbac/context";
 
@@ -188,5 +190,29 @@ describe("domínios e endereço do ambiente", () => {
     // rebaixou o plano: a marca volta a aparecer
     await P.assignPlan(o, company.id, { planId: basic.id, mode: "active" });
     expect(await showPlatformBrand(company.id)).toBe(true);
+  });
+});
+
+describe("identidade visual aprovada", () => {
+  it("simula sem gravar, aplica guardando o anterior, não repete e desfaz", async () => {
+    const c = await makeCompany("Identidade");
+    await branding.getBranding(c.id);
+    await storage.put(`companies/${c.id}/logo-1.png`, Buffer.from("antigo"));
+    await db.branding.update({ where: { companyId: c.id }, data: { primaryColor: "#123456", logoKey: `companies/${c.id}/logo-1.png`, logoVersion: 1 } });
+    const row = () => db.branding.findUniqueOrThrow({ where: { companyId: c.id } });
+
+    expect((await applyIdentity(c.id, false)).map((x) => x.field)).toContain("primaryColor");
+    expect((await row()).primaryColor).toBe("#123456");
+
+    await applyIdentity(c.id, true);
+    const after = await row();
+    expect(after).toMatchObject({ primaryColor: "#FF8A00", salesHighlight: "#FF8A00", logoVersion: 2 });
+    expect(await storage.get(branding.paperLogoKey(after.logoKey!))).not.toBeNull();
+    expect(await applyIdentity(c.id, true)).toEqual([]);
+
+    expect(await undoIdentity(c.id)).toBe(true);
+    expect(await row()).toMatchObject({ primaryColor: "#123456", logoKey: `companies/${c.id}/logo-1.png` });
+    expect((await storage.get((await row()).logoKey!))?.toString()).toBe("antigo");
+    expect(await undoIdentity(c.id)).toBe(false);
   });
 });

@@ -4,10 +4,10 @@
  * - Páginas, dados de alunos, arquivos dos cursos e APIs NUNCA são guardados: dependem de login e permissão.
  * - Sem rede, a navegação mostra /offline.
  */
-const VERSION = "nexo-v3";
+const VERSION = "nexo-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/brand/nexo-icon-192.png", "/brand/nexo-icon-512.png", "/brand/nexo-logo.webp"];
+const PRECACHE = [OFFLINE_URL, "/brand/nexo-icon-192.png", "/brand/nexo-icon-512.png", "/brand/nexo-logo-branca.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

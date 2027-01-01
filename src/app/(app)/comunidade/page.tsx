@@ -34,7 +34,7 @@ function LikeButton({ postId, liked, count }: { postId: string; liked: boolean; 
     <form action={communityLikeAction} className="inline">
       <input type="hidden" name="postId" value={postId} />
       <button aria-pressed={liked} aria-label={liked ? "Descurtir" : "Curtir"}
-        className={cx("inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold", liked ? "border-brand bg-brand/10 text-brand" : "border-line text-muted hover:border-brand hover:text-brand")}>
+        className={cx("inline-flex items-center gap-1 border px-2.5 py-1 text-xs font-semibold", liked ? "border-brand bg-brand/10 text-brand" : "border-line text-muted hover:border-brand hover:text-brand")}>
         <span aria-hidden>{liked ? "♥" : "♡"}</span>{count > 0 ? count : "Curtir"}
       </button>
     </form>
@@ -85,7 +85,7 @@ export default async function ComunidadePage({ searchParams }: { searchParams: P
           const active = s.courseId === courseId;
           return (
             <Link key={s.courseId ?? "geral"} href={href(s.courseId)} aria-current={active ? "page" : undefined}
-              className={cx("whitespace-nowrap rounded-full border px-3 py-1.5 text-sm", active ? "border-brand bg-brand font-semibold text-brand-fg" : "border-line hover:border-brand")}>
+              className={cx("whitespace-nowrap border px-3 py-1.5 text-sm", active ? "border-brand bg-brand font-semibold text-brand-fg" : "border-line hover:border-brand")}>
               {s.courseId ? s.title : "🏠 Geral"}
             </Link>
           );

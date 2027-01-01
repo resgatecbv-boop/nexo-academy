@@ -314,7 +314,7 @@ export async function deleteCourse(ctx: AuthContext, id: string) {
     await tx.course.delete({ where: { id } });
     await audit({ action: "course.deleted", companyId: course.companyId, actorUserId: ctx.userId, entityType: "course", entityId: id, metadata: { code: course.code }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
-  if (course.coverKey) await removeImageFile(course.coverKey);
+  for (const key of [course.coverKey, course.bannerKey]) if (key) await removeImageFile(key);
 }
 
 export async function setInstructors(ctx: AuthContext, id: string, userIds: string[]) {

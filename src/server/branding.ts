@@ -9,11 +9,11 @@ import { parseLocalDateTime } from "@/lib/tz";
 
 export const PLATFORM_BRAND = {
   name: "Nexo Academy",
-  logo: "/brand/nexo-logo.webp",
+  logo: "/brand/nexo-logo-branca.webp",
   icon: "/brand/nexo-icon-192.png",
-  primaryColor: "#E0600A",
-  secondaryColor: "#1F1A17",
-  accentColor: "#F28C28",
+  primaryColor: "#FF8A00",
+  secondaryColor: "#0B0B0C",
+  accentColor: "#FFC21A",
 };
 
 export async function getBranding(companyId: string) {
@@ -27,6 +27,12 @@ export async function getBranding(companyId: string) {
 export function logoUrl(b: { companyId: string; logoKey: string | null; logoVersion: number }) {
   return b.logoKey ? `/api/marca/${b.companyId}/logo?v=${b.logoVersion}` : null;
 }
+
+/**
+ * Versão do logotipo para papel branco, guardada ao lado do logotipo principal (…/logo-3.png → …/logo-3-papel.png).
+ * É opcional: serve para marcas cujo logotipo é branco e sumiria no certificado.
+ */
+export const paperLogoKey = (logoKey: string) => logoKey.replace(/(\.\w+)$/, "-papel$1");
 
 const brandingSchema = z.object({
   displayName: z.string().trim().min(2).max(80),
@@ -53,6 +59,11 @@ export async function updateBranding(ctx: AuthContext, input: unknown) {
   });
 }
 
+async function removeLogoFiles(key: string) {
+  await storage.remove(key);
+  await storage.remove(paperLogoKey(key));
+}
+
 export const MAX_LOGO_BYTES = 1024 * 1024;
 
 /** Upload do logotipo: PNG, JPEG ou WebP até 1 MB, tipo verificado pelo conteúdo. SVG é recusado (pode conter scripts). */
@@ -71,7 +82,7 @@ export async function uploadLogo(ctx: AuthContext, file: File | null) {
     await tx.branding.update({ where: { companyId }, data: { logoKey: key, logoVersion: b.logoVersion + 1 } });
     await audit({ action: "branding.updated", companyId, actorUserId: ctx.userId, entityType: "branding", entityId: companyId, metadata: { logo: key, bytes: buf.length }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
   });
-  if (b.logoKey) await storage.remove(b.logoKey);
+  if (b.logoKey) await removeLogoFiles(b.logoKey);
 }
 
 export async function removeLogo(ctx: AuthContext) {
@@ -79,7 +90,7 @@ export async function removeLogo(ctx: AuthContext) {
   const b = await getBranding(ctx.companyId!);
   if (!b.logoKey) return;
   await db.branding.update({ where: { companyId: b.companyId }, data: { logoKey: null, logoVersion: b.logoVersion + 1 } });
-  await storage.remove(b.logoKey);
+  await removeLogoFiles(b.logoKey);
   await audit({ action: "branding.updated", companyId: b.companyId, actorUserId: ctx.userId, entityType: "branding", entityId: b.companyId, metadata: { logo: null }, ip: ctx.ip, userAgent: ctx.userAgent });
 }
 
@@ -116,7 +127,7 @@ export type SalesConfig = { highlight: string; background: string; whatsapp: str
 export async function salesConfig(companyId: string | null | undefined): Promise<SalesConfig> {
   const b = companyId ? await db.branding.findUnique({ where: { companyId } }) : null;
   return {
-    highlight: b?.salesHighlight ?? "#FF7A1A", background: b?.salesBackground ?? "#101114",
+    highlight: b?.salesHighlight ?? "#FF8A00", background: b?.salesBackground ?? "#0B0B0C",
     whatsapp: b?.salesWhatsapp ?? null, whatsappText: b?.salesWhatsappText ?? null,
     offerEndsAt: b?.offerEndsAt ?? null, offerLabel: b?.offerLabel ?? "Finaliza em",
   };

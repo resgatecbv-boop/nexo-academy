@@ -51,21 +51,45 @@ export function SideNav({ items }: { items: Item[] }) {
   const visible=items.filter(i=>mode==="all" || areaFor(i.href)==="common" || areaFor(i.href)===mode || (mode==="gestao" && areaFor(i.href)==="professor"));
   return (
     <nav className="space-y-1" aria-label="Menu principal">
-      {areas.length>1 && <div className="mb-3 rounded-xl border border-line bg-surface-2 p-2"><p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-widest text-muted">Ambiente de trabalho</p><div className="grid grid-cols-2 gap-1">{[...areas,{id:"all",label:"Todos"}].map(a=><button type="button" key={a.id} onClick={()=>setSelected(a.id)} aria-pressed={mode===a.id} className={cx("rounded-md px-2 py-2 text-xs font-semibold",mode===a.id?"bg-brand text-brand-fg":"text-muted hover:bg-surface")}>{a.label}</button>)}</div></div>}
+      {areas.length>1 && <div className="mb-3 rounded-xl border border-line bg-surface-2 p-2"><p className="mb-2 px-1 text-[13px] font-semibold text-muted">Ambiente de trabalho</p><div className="grid grid-cols-2 gap-1">{[...areas,{id:"all",label:"Todos"}].map(a=><button type="button" key={a.id} onClick={()=>setSelected(a.id)} aria-pressed={mode===a.id} className={cx("rounded-md px-2 py-2 text-xs font-semibold",mode===a.id?"bg-brand text-brand-fg":"text-muted hover:bg-surface")}>{a.label}</button>)}</div></div>}
       {visible.map((i,n)=> <div key={i.href}>
-        {i.section && i.section!==visible[n-1]?.section && <p className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-muted">{i.section}</p>}
-        <Link href={i.href} aria-current={active(path,i.href,items)?"page":undefined} className={cx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",active(path,i.href,items)?"border-l-2 border-brand bg-brand-soft text-brand-strong dark:text-brand-accent":"text-muted hover:bg-surface-2 hover:text-ink")}><NavIcon href={i.href}/>{i.label}</Link>
+        {i.section && i.section!==visible[n-1]?.section && <p className="px-3 pb-1 pt-4 text-[13px] font-medium text-muted">{i.section}</p>}
+        <Link href={i.href} aria-current={active(path,i.href,items)?"page":undefined} className={cx("flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",active(path,i.href,items)?"cut bg-brand font-bold text-brand-fg":"text-muted hover:bg-surface-2 hover:text-ink")}><NavIcon href={i.href}/>{i.label}</Link>
       </div>)}
     </nav>
   );
 }
 
-export function BottomNav({ items }: { items: Item[] }) {
+const TOP = ["/aprender", "/aprender/catalogo", "/aprender/avaliacoes", "/mentorias", "/certificados"];
+
+/** Menu do aluno no topo (computador): o dia a dia à vista e o restante em "Mais". */
+export function TopNav({ items }: { items: Item[] }) {
+  const path = usePathname();
+  const main = TOP.flatMap((h) => items.find((i) => i.href === h) ?? []);
+  const rest = items.filter((i) => !TOP.includes(i.href));
+  const label = (i: Item) => i.label.replace(/^(Minhas|Meus) (avaliações|certificados)$/, (_, __, n: string) => n[0].toUpperCase() + n.slice(1));
+  const cls = (on: boolean) => cx("border-b-[3px] py-2.5", on ? "border-brand text-ink" : "border-transparent text-muted hover:text-ink");
+  return (
+    <nav aria-label="Menu principal" className="hidden flex-1 items-center gap-6 text-[15px] font-semibold lg:flex">
+      {main.map((i) => <Link key={i.href} href={i.href} aria-current={active(path, i.href, items) ? "page" : undefined} className={cls(active(path, i.href, items))}>{label(i)}</Link>)}
+      {rest.length > 0 && (
+        <details key={path} className="group relative">
+          <summary className={cx("cursor-pointer list-none [&::-webkit-details-marker]:hidden", cls(rest.some((i) => active(path, i.href, items))))}>Mais <span aria-hidden className="inline-block transition-transform group-open:rotate-180">▾</span></summary>
+          <ul className="absolute right-0 top-full z-30 mt-2 w-64 border border-line bg-surface py-2">
+            {rest.map((i) => <li key={i.href}><Link href={i.href} className="flex min-h-11 items-center gap-3 px-4 text-sm font-medium hover:bg-surface-2"><NavIcon href={i.href} />{i.label}</Link></li>)}
+          </ul>
+        </details>
+      )}
+    </nav>
+  );
+}
+
+export function BottomNav({ items, student }: { items: Item[]; student: boolean }) {
   const path = usePathname();
   const list = items.filter((i) => i.mobile).slice(0, 5);
   const [expanded,setExpanded]=useState(false);
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden" aria-label="Menu inferior" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+    <nav className="dark fixed inset-x-0 bottom-0 z-30 border-t border-surface-2 bg-bg text-ink lg:hidden" aria-label="Menu inferior" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       {expanded && <div className="max-h-[60vh] overflow-y-auto border-b border-line p-3"><SideNav items={items}/></div>}
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${list.length+1}, minmax(0, 1fr))` }}>
         {list.map((i) => (

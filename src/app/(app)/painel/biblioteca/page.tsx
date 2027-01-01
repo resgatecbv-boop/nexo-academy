@@ -26,9 +26,9 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     <>
       <PageHeader title="Biblioteca de arquivos" description={can(ctx, "courses.manage_all") ? "Todos os arquivos enviados na empresa. Os arquivos são privados e só abrem por links temporários." : "Arquivos que você enviou. Os arquivos são privados e só abrem por links temporários."} />
       <nav className="mb-4 flex flex-wrap gap-2" aria-label="Filtrar por tipo">
-        <Link href="/painel/biblioteca" className={`rounded-full border px-3 py-1 text-sm ${!tipo ? "border-brand bg-brand-soft text-brand-strong" : "border-line"}`}>Todos</Link>
+        <Link href="/painel/biblioteca" className={`border px-3 py-1 text-sm ${!tipo ? "border-brand bg-brand-soft text-brand-strong" : "border-line"}`}>Todos</Link>
         {kinds.map(([k, r]) => (
-          <Link key={k} href={`/painel/biblioteca?tipo=${k}`} className={`rounded-full border px-3 py-1 text-sm ${tipo === k ? "border-brand bg-brand-soft text-brand-strong" : "border-line"}`}>{r.label}</Link>
+          <Link key={k} href={`/painel/biblioteca?tipo=${k}`} className={`border px-3 py-1 text-sm ${tipo === k ? "border-brand bg-brand-soft text-brand-strong" : "border-line"}`}>{r.label}</Link>
         ))}
       </nav>
       {rows.length === 0 ? <EmptyState title="Nenhum arquivo">Os arquivos são enviados pelo editor de aulas e aparecem aqui.</EmptyState> : (

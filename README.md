@@ -109,7 +109,7 @@ de venda: fundo escuro, fotos reais, cor de destaque, contador regressivo e bot�
 
 - **Identidade visual › Páginas de venda**: cor de destaque, cor de fundo, número e mensagem do WhatsApp
   (`{item}` vira o nome do curso/mentoria) e data de fim do contador geral.
-- **Fotos**: capa do curso (editar curso), foto e foto de fundo do mentor (Mentoria › Perfil),
+- **Fotos**: capa e banner do curso (editar curso), foto e foto de fundo do mentor (Mentoria › Perfil),
   foto de cada pacote (Mentoria › Pacotes) e da turma (página da turma › Editar grupo). JPEG, PNG ou WebP até 3 MB,
   tipo conferido pelo conteúdo; servidas por `/api/imagens/[tipo]/[id]`.
 - **Contador por curso**: campo “Fim da oferta” no curso; vazio usa o contador geral.
@@ -137,6 +137,31 @@ O comando nunca publica, não define preço e pula o curso que já existe, para 
 Curso com `bloqueio` no `curso.json` tem impedimento conhecido: entra sem certificado e não deve ser publicado até a solução.
 O worker converte a apostila em páginas alguns segundos depois. Antes de publicar, a pessoa responsável técnica precisa
 aprovar o conteúdo e a escola precisa definir o preço.
+
+## Capas e banners dos cursos
+
+A capa (3:4, em pé) aparece na vitrine, na página de venda e na área do aluno. O banner (16:9) aparece na prévia
+quando o link do curso é compartilhado. Os dois podem ser trocados em cada curso, no painel. Para colocar vários de uma vez, use uma pasta
+com `capas/<endereço-do-curso>.jpg` e `banners/<endereço-do-curso>.jpg` (fora do Git, são arquivos grandes):
+
+```bash
+npm run capas:aplicar -- --pasta=caminho                 # mostra o que mudaria, sem gravar
+npm run capas:aplicar -- --pasta=caminho --confirmar     # coloca as imagens, guardando as anteriores
+npm run capas:aplicar -- --desfazer                      # volta às anteriores
+```
+
+No Windows Server: `C:\nexo\nexo.ps1 capas`, `capas confirmar` e `capas desfazer`, com o `nexo-capas.zip` na Área de Trabalho.
+
+## Identidade visual da Nexo Academy
+
+```bash
+npm run identidade:aplicar                    # mostra o que mudaria, sem gravar
+npm run identidade:aplicar -- --confirmar     # aplica cores, logotipo e arte do certificado
+npm run identidade:aplicar -- --desfazer      # volta ao visual anterior
+```
+
+No Windows Server: `C:\nexo\nexo.ps1 identidade`, `identidade confirmar` e `identidade desfazer` (com backup antes).
+Os nomes que assinam o certificado ficam em **Certificados › Modelo** e valem para os próximos emitidos.
 
 ## Comunidade
 

@@ -118,14 +118,14 @@ model Branding {
   tagline           String?
   logoKey           String? // chave no armazenamento privado
   logoVersion       Int       @default(0)
-  primaryColor      String    @default("#E0600A")
-  secondaryColor    String    @default("#1F1A17")
-  accentColor       String    @default("#F28C28")
+  primaryColor      String    @default("#FF8A00")
+  secondaryColor    String    @default("#0B0B0C")
+  accentColor       String    @default("#FFC21A")
   defaultTheme      ThemeMode @default(SYSTEM)
   hidePlatformBrand Boolean   @default(false) // white-label: só vale se o plano permitir
   // Páginas de venda (vitrine, curso, mentor): visual escuro com cor de destaque, contador e WhatsApp
-  salesHighlight    String    @default("#B8F34B")
-  salesBackground   String    @default("#0B0F0C")
+  salesHighlight    String    @default("#FF8A00")
+  salesBackground   String    @default("#0B0B0C")
   salesWhatsapp     String? // só dígitos, com DDI (ex.: 5511999990000)
   salesWhatsappText String? // mensagem inicial; {item} é trocado pelo nome do curso/mentoria
   offerEndsAt       DateTime? // contador regressivo geral (nulo = sem contador)
@@ -434,6 +434,8 @@ model Course {
   coverAssetId              String?
   coverKey                  String? // foto de capa (armazenamento privado, servida por /api/imagens)
   coverVersion              Int            @default(0)
+  bannerKey                 String? // banner horizontal (16:9), usado na prévia do link compartilhado
+  bannerVersion             Int            @default(0)
   offerEndsAt               DateTime? // contador da oferta deste curso (nulo = usa o contador geral)
   introVideoUrl             String?
   priceCents                Int? // nulo = preço a definir (não vende nem libera de graça); 0 = gratuito
@@ -1051,33 +1053,35 @@ enum CertificateStatus {
 }
 
 model Certificate {
-  id               String            @id @default(cuid())
-  code             String            @unique // código público de validação
-  companyId        String
-  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  userId           String
-  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
-  courseId         String
-  course           Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  enrollmentId     String            @unique
-  enrollment       Enrollment        @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  id                String            @id @default(cuid())
+  code              String            @unique // código público de validação
+  companyId         String
+  company           Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  courseId          String
+  course            Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  enrollmentId      String            @unique
+  enrollment        Enrollment        @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
   // instantâneo no momento da emissão (o certificado não muda se o cadastro mudar)
-  studentName      String
-  courseTitle      String
-  workloadMinutes  Int
-  grade            Int?
-  modality         String
-  companyName      String
-  signerName       String?
-  signerTitle      String?
-  syllabus         String?
-  issuedAt         DateTime          @default(now())
-  completedAt      DateTime
-  expiresAt        DateTime?
-  status           CertificateStatus @default(VALID)
-  revokedAt        DateTime?
-  revokedReason    String?
-  expiryNotifiedAt DateTime?
+  studentName       String
+  courseTitle       String
+  workloadMinutes   Int
+  grade             Int?
+  modality          String
+  companyName       String
+  signerName        String?
+  signerTitle       String?
+  secondSignerName  String?
+  secondSignerTitle String?
+  syllabus          String?
+  issuedAt          DateTime          @default(now())
+  completedAt       DateTime
+  expiresAt         DateTime?
+  status            CertificateStatus @default(VALID)
+  revokedAt         DateTime?
+  revokedReason     String?
+  expiryNotifiedAt  DateTime?
 
   @@index([companyId, status])
   @@index([userId])
@@ -1085,12 +1089,15 @@ model Certificate {
 }
 
 model CertificateSettings {
-  companyId   String  @id
-  company     Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  signerName  String?
-  signerTitle String?
-  bodyText    String? // texto com {aluno}, {curso}, {carga}, {data}
-  footerText  String? // ex.: base legal, registro, endereço
+  companyId         String  @id
+  company           Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  signerName        String?
+  signerTitle       String?
+  secondSignerName  String? // segunda assinatura (ex.: direção)
+  secondSignerTitle String?
+  nexoArt           Boolean @default(false) // fotos por área e selo da Nexo Academy (ligado por identidade:aplicar)
+  bodyText          String? // texto com {aluno}, {curso}, {carga}, {data}
+  footerText        String? // ex.: base legal, registro, endereço
 }
 
 // ───────────── Etapa 5: inteligência artificial ─────────────

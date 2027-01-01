@@ -1,3 +1,4 @@
+import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { testOutbox } from "@/lib/mail";
@@ -170,6 +171,14 @@ describe("conclusão e certificado", () => {
     expect(JSON.stringify(v)).not.toContain("@"); // sem e-mail na validação pública
     const pdf = await C.certificatePdf(cert.code);
     expect(Buffer.from(pdf!.bytes.slice(0, 5)).toString()).toBe("%PDF-");
+    expect((await PDFDocument.load(pdf!.bytes)).getPageCount()).toBe(2); // frente e verso
+
+    // Assinaturas: entram só nos certificados emitidos depois; o já emitido não muda.
+    await C.saveSettings(admin, { signerName: "Responsável Fictício", secondSignerName: "Diretora Fictícia", secondSignerTitle: "Diretora Geral", bodyText: "Certificamos que {aluno}, fez {curso}. ".repeat(20) });
+    expect((await db.certificate.findUniqueOrThrow({ where: { id: cert.id } })).secondSignerName).toBeNull();
+    await db.certificateSettings.update({ where: { companyId: co.id }, data: { nexoArt: true } });
+    await db.certificate.update({ where: { id: cert.id }, data: { studentName: "Łukasz Ñandú 😀", secondSignerName: "Diretora Fictícia", syllabus: Array.from({ length: 120 }, (_, i) => `- Tema ${i + 1}`).join("\n") } });
+    expect((await PDFDocument.load((await C.certificatePdf(cert.code))!.bytes)).getPageCount()).toBeGreaterThan(3);
 
     await expect(C.revokeCertificate(aluno, cert.id, "Fraude comprovada")).rejects.toThrow();
     await C.revokeCertificate(admin, cert.id, "Emitido por engano");
