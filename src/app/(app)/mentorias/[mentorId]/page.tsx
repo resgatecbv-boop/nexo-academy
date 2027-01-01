@@ -148,7 +148,7 @@ export default async function MentorPage({ params, searchParams }: { params: Pro
               {m.groups.map((g) => (
                 <OfferCard key={g.id} href={`/mentorias/grupos/${g.id}`} image={imageUrl("grupo", g.id, g.coverKey, g.coverVersion) ?? cover} title={g.title}
                   price={<SalesPrice price={g.priceCents} />}
-                  actions={<AccentLink href={`/mentorias/grupos/${g.id}`} className="min-h-10 px-3 text-xs">Mais detalhes</AccentLink>} />
+                  actions={<AccentLink href={`/mentorias/grupos/${g.id}`}>Mais detalhes</AccentLink>} />
               ))}
             </div>
           </section>

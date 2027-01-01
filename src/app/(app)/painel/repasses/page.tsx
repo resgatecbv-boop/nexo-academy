@@ -31,7 +31,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Prom
           : <Alert>Nenhum provedor de repasses configurado. Faça a transferência no painel do provedor de pagamentos e registre aqui o identificador.</Alert>}
       </div>
       <nav className="mb-3 flex flex-wrap gap-2 text-sm" aria-label="Filtrar">
-        {[["", "Todos"], ...Object.entries(PAYOUT_STATUS)].map(([k, v]) => <a key={k} href={k ? `?status=${k}` : "?"} className={`rounded-full border px-3 py-1 ${(status ?? "") === k ? "border-brand text-brand" : "border-line text-muted"}`}>{v}</a>)}
+        {[["", "Todos"], ...Object.entries(PAYOUT_STATUS)].map(([k, v]) => <a key={k} href={k ? `?status=${k}` : "?"} className={`border px-3 py-1 ${(status ?? "") === k ? "border-brand text-brand" : "border-line text-muted"}`}>{v}</a>)}
       </nav>
       {rows.length === 0 ? <EmptyState title="Nenhum repasse" /> : (
         <Table>

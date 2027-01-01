@@ -24,7 +24,18 @@ export function shade(hex: string, f: number) {
   return "#" + out.map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Versão da cor para letras e ícones sobre um fundo: escurece (fundo claro) ou clareia (fundo escuro)
+ * só o necessário para chegar ao contraste mínimo.
+ */
+export function inkOn(hex: string, background: string, min = 4.5) {
+  const step = lum(background) > 0.4 ? -0.06 : 0.06;
+  let out = hex;
+  for (let i = 1; i <= 16 && contrastRatio(out, background) < min; i++) out = shade(hex, step * i);
+  return out;
+}
+
 export function hexToRgb(hex: string) {
-  const [r, g, b] = /^#[0-9a-f]{6}$/i.test(hex) ? rgb(hex) : [224, 96, 10];
+  const [r, g, b] = /^#[0-9a-f]{6}$/i.test(hex) ? rgb(hex) : [255, 138, 0];
   return { r, g, b };
 }

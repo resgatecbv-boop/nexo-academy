@@ -152,7 +152,7 @@ export function AddContent({ courseId, lessonId }: { courseId: string; lessonId:
       <div className="mb-4 flex flex-wrap gap-2" role="tablist">
         {Object.entries(TYPE_LABEL).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={type === k} onClick={() => setType(k)}
-            className={cx("rounded-full border px-3 py-1.5 text-sm", type === k ? "border-brand bg-brand-soft text-brand-strong dark:text-brand-accent" : "border-line hover:bg-surface-2")}>{l}</button>
+            className={cx("border px-3 py-1.5 text-sm", type === k ? "border-brand bg-brand-soft text-brand-strong dark:text-brand-accent" : "border-line hover:bg-surface-2")}>{l}</button>
         ))}
       </div>
       {needsFile ? <Uploader key={type} type={type} courseId={courseId} lessonId={lessonId} /> : (

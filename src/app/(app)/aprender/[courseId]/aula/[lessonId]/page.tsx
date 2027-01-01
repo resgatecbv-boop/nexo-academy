@@ -56,11 +56,11 @@ export default async function LessonPage({ params }: { params: Promise<{ courseI
         <Link href={`/aprender/${courseId}`} className="hover:text-brand">{d.course.title}</Link>
       </nav>
       {d.preview && <Alert>Pré-visualização de gestor: o progresso não é registrado.</Alert>}
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-2xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 p-6 text-white sm:p-8">
+      <header className="flex flex-wrap items-start justify-between gap-4 bg-surface p-6 sm:p-8">
         <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-orange-300">Módulo {d.lesson.module ? `${current.module}: ${d.lesson.module.title}` : ""}</p>
+        <p className="text-sm font-semibold text-brand">Módulo {d.lesson.module ? `${current.module}: ${d.lesson.module.title}` : ""}</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{current.module}.{current.position} {d.lesson.title}</h1>
-        {d.lesson.summary && <p className="mt-2 text-zinc-300">{d.lesson.summary}</p>}
+        {d.lesson.summary && <p className="mt-2 text-muted">{d.lesson.summary}</p>}
         </div>
         <ButtonLink variant="secondary" href={`/aprender/${courseId}/tutor?aula=${lessonId}`}>Perguntar ao tutor</ButtonLink>
       </header>
@@ -74,11 +74,11 @@ export default async function LessonPage({ params }: { params: Promise<{ courseI
         nextId={d.nextId}
         nextAvailable={d.nextAvailable || d.preview}
       /></div>
-      <aside className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 text-white xl:sticky xl:top-20">
-        <div className="border-b border-white/10 p-5"><h2 className="text-lg font-bold">Conteúdo do curso</h2>{!d.preview && <><p className="mt-2 text-sm text-zinc-300">{completed} de {flat.length} aulas concluídas · {percent}%</p><div role="progressbar" aria-label="Progresso do curso" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-orange-500" style={{width:`${percent}%`}}/></div></>}</div>
+      <aside className="overflow-hidden rounded-2xl border border-line bg-bg xl:sticky xl:top-20">
+        <div className="border-b border-line p-5"><h2 className="text-lg font-bold">Conteúdo do curso</h2>{!d.preview && <><p className="mt-2 text-sm text-muted">{completed} de {flat.length} aulas concluídas · {percent}%</p><div role="progressbar" aria-label="Progresso do curso" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-3 h-2 overflow-hidden bg-surface-2"><div className="h-full bg-attention" style={{width:`${percent}%`}}/></div></>}</div>
         <div className="max-h-[65vh] overflow-y-auto p-3">
-          {d.modules.map(m => <details key={m.id} open={m.lessons.some(l => l.id === lessonId)} className="mb-2 rounded-lg border border-white/10 bg-zinc-900"><summary className="cursor-pointer px-3 py-3 text-sm font-bold">Módulo {m.position}: {m.title}</summary><ol className="space-y-1 border-t border-white/10 p-2">{m.lessons.map(l => {const selected=l.id===lessonId; const allowed=l.availability.available || d.preview; const body=<><span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-white/10">{l.completed ? "✓" : allowed ? "▶" : "–"}</span><span className="min-w-0 flex-1"><span className="block text-sm">{l.title}</span><span className="mt-1 block text-xs text-zinc-400">{selected ? "Aula atual" : l.completed ? "Concluída" : allowed ? "Disponível" : l.availability.reason}{l.durationMinutes ? ` · ${l.durationMinutes} min` : ""}</span></span></>;return <li key={l.id}>{allowed ? <Link aria-current={selected ? "page" : undefined} href={`/aprender/${courseId}/aula/${l.id}`} className={`flex gap-2 rounded-lg p-2 ${selected ? "border border-orange-500 bg-orange-950" : "hover:bg-white/10"}`}>{body}</Link> : <div aria-disabled="true" className="flex gap-2 rounded-lg p-2 opacity-60">{body}</div>}</li>})}</ol></details>)}
-        </div><Link href={`/aprender/${courseId}`} className="block border-t border-white/10 p-4 text-center text-sm font-semibold text-orange-300 hover:bg-white/10">Visão geral do curso</Link>
+          {d.modules.map(m => <details key={m.id} open={m.lessons.some(l => l.id === lessonId)} className="mb-2 rounded-lg border border-line bg-surface"><summary className="cursor-pointer px-3 py-3 text-sm font-bold">Módulo {m.position}: {m.title}</summary><ol className="space-y-1 border-t border-line p-2">{m.lessons.map(l => {const selected=l.id===lessonId; const allowed=l.availability.available || d.preview; const body=<><span aria-hidden className="grid size-7 shrink-0 place-items-center bg-surface-2">{l.completed ? "✓" : allowed ? "▶" : "–"}</span><span className="min-w-0 flex-1"><span className="block text-sm">{l.title}</span><span className="mt-1 block text-xs text-muted">{selected ? "Aula atual" : l.completed ? "Concluída" : allowed ? "Disponível" : l.availability.reason}{l.durationMinutes ? ` · ${l.durationMinutes} min` : ""}</span></span></>;return <li key={l.id}>{allowed ? <Link aria-current={selected ? "page" : undefined} href={`/aprender/${courseId}/aula/${l.id}`} className={`flex gap-2 rounded-lg p-2 ${selected ? "border border-brand bg-brand-soft" : "hover:bg-surface-2"}`}>{body}</Link> : <div aria-disabled="true" className="flex gap-2 rounded-lg p-2 opacity-60">{body}</div>}</li>})}</ol></details>)}
+        </div><Link href={`/aprender/${courseId}`} className="block border-t border-line p-4 text-center text-sm font-semibold text-brand hover:bg-surface-2">Visão geral do curso</Link>
       </aside></div>
     </div>
   );

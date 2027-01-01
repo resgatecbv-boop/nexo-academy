@@ -13,7 +13,7 @@ export function BumpOffer({ offer, price, list }: { offer: { parentCourseId: str
           <input type="hidden" name="bumpOf" value={offer.parentCourseId} />
           <input type="hidden" name="back" value="/carrinho" />
           <input type="hidden" name="go" value="cart" />
-          <p className="text-xs font-bold uppercase tracking-wide text-brand">Oferta especial só neste pedido</p>
+          <p className="text-xs font-bold text-brand">Oferta especial só neste pedido</p>
           <p className="mt-1 font-semibold">{offer.title}</p>
           {offer.summary && <p className="text-sm text-muted">{offer.summary}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-3">

@@ -8,11 +8,12 @@ import { getAuth } from "@/lib/auth/current";
 import { AppError } from "@/lib/errors";
 import { parseEmbedUrl } from "@/lib/embed";
 import { paymentsAvailable } from "@/lib/payments";
-import { Alert, ButtonLink } from "@/components/ui";
+import { Alert, ButtonLink, SectionTitle } from "@/components/ui";
 import { PriceTag } from "@/components/course-card";
 import { salesConfig } from "@/server/branding";
 import { imageUrl } from "@/server/sales-images";
 import { AccentLink, HighlightCircle, SalesHero, SalesPrice, SalesTheme, WhatsAppButton, whatsappLink } from "@/components/sales";
+import { academyCover } from "@/lib/academy-art";
 import { BuyButtons } from "../buy";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ adicionado?: string }> };
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 function Section({ title, text }: { title: string; text: string | null }) {
   if (!text) return null;
-  return <section className="mt-10"><h2 className="text-2xl font-extrabold text-brand">{title}</h2><p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-white/85 sm:text-base">{text}</p></section>;
+  return <section className="mt-12"><SectionTitle title={title} className="mb-4" /><p className="whitespace-pre-line leading-relaxed">{text}</p></section>;
 }
 
 export default async function SalesPage({ params, searchParams }: P) {
@@ -47,26 +48,26 @@ export default async function SalesPage({ params, searchParams }: P) {
   const lessons = course.modules.reduce((s, m) => s + m.lessons.length, 0);
   const team = [course.owner.name, ...course.instructors.map((i) => i.user.name)].filter((v, i, a) => a.indexOf(v) === i);
   const cfg = await salesConfig(course.companyId);
-  const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion);
+  const cover = imageUrl("curso", course.id, course.coverKey, course.coverVersion) ?? academyCover(course.title);
   const wa = whatsappLink(cfg, `o curso ${course.title}`);
   return (
     <SalesTheme cfg={cfg}>
       <SalesHero
-        image={cover}
+        poster={cover}
         eyebrow={course.category?.name ?? MODALITIES[course.modality]}
         title={course.title}
-        price={<SalesPrice price={course.priceCents} promo={course.promoPriceCents} className="text-xl text-white" />}
+        price={<SalesPrice price={course.priceCents} promo={course.promoPriceCents} className="text-2xl text-white" />}
         subtitle={course.subtitle}
         offerEnd={closed || owned ? null : course.offerEndsAt ?? cfg.offerEndsAt} offerLabel={cfg.offerLabel}
         actions={<>
-          {owned ? <AccentLink href={`/aprender/${course.id}`}>Ir para o curso</AccentLink> : <a href="#inscricao" className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-sm font-bold text-brand-fg hover:brightness-110">Quero me inscrever</a>}
+          {owned ? <AccentLink href={`/aprender/${course.id}`}>Ir para o curso</AccentLink> : <a href="#inscricao" className="cut inline-flex min-h-11 items-center bg-brand px-5 text-[15px] font-bold text-brand-fg hover:bg-brand-strong">Quero me inscrever</a>}
           <WhatsAppButton href={wa} />
         </>}
       />
-    <div className="mx-auto grid max-w-6xl gap-8 px-5 pb-12 lg:grid-cols-[1fr_360px]">
+    <div className="paper bg-bg text-ink"><div className="mx-auto grid max-w-7xl gap-x-16 gap-y-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_380px] lg:py-16">
       <div className="min-w-0">
         <Link href="/cursos" className="text-sm font-semibold text-brand hover:underline">← Todos os cursos</Link>
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
           <HighlightCircle icon="star" title={MODALITIES[course.modality]} text={`Nível ${LEVELS[course.level].toLowerCase()}`} />
           <HighlightCircle icon="clock" title={course.workloadMinutes > 0 ? `${Math.round(course.workloadMinutes / 60)} h de conteúdo` : `${lessons} aula${lessons === 1 ? "" : "s"}`} text={course.accessDays ? `Acesso por ${course.accessDays} dias` : "Acesso sem prazo de expiração"} />
           <HighlightCircle icon="shield" title={course.certificateEnabled ? "Certificado" : "Conteúdo prático"} text={course.certificateEnabled ? "Emitido ao concluir, com código de validação." : "Aulas objetivas para aplicar no dia a dia."} />
@@ -77,10 +78,9 @@ export default async function SalesPage({ params, searchParams }: P) {
         <Section title="O que você vai aprender" text={course.objectives} />
         <Section title="Para quem é" text={course.targetAudience} />
         <Section title="Pré-requisitos" text={course.prerequisitesText} />
-        <section className="mt-10">
-          <h2 className="text-2xl font-extrabold text-brand">Conteúdo do curso</h2>
-          <p className="mt-1 text-sm text-muted">{course.modules.length} módulo(s) · {lessons} aula(s)</p>
-          <div className="mt-3 space-y-3">
+        <section className="mt-12">
+          <SectionTitle title="Conteúdo do curso" text={`${course.modules.length} módulo(s), ${lessons} aula(s)`} className="mb-4" />
+          <div className=" space-y-3">
             {course.modules.filter((m) => m.lessons.length).map((m) => (
               <details key={m.id} className="rounded-xl border border-line bg-surface" open={m.position === 1}>
                 <summary className="cursor-pointer px-4 py-3 font-semibold">Módulo {m.position}: {m.title} <span className="text-sm font-normal text-muted">({m.lessons.length} aula(s))</span></summary>
@@ -95,8 +95,8 @@ export default async function SalesPage({ params, searchParams }: P) {
       </div>
 
       <aside id="inscricao" className="scroll-mt-6 lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
-          <PriceTag price={course.priceCents} promo={course.promoPriceCents} className="text-3xl" />
+        <div className="dark cut cut-lg bg-bg p-7 text-ink">
+          <PriceTag price={course.priceCents} promo={course.promoPriceCents} className="display text-4xl font-extrabold" />
           {sp.adicionado && <div className="mt-3"><Alert tone="success">Curso adicionado ao carrinho. <Link href="/carrinho" className="font-semibold underline">Ver carrinho</Link></Alert></div>}
           <div className="mt-4">
             {owned && <ButtonLink href={`/aprender/${course.id}`} className="w-full">Ir para o curso</ButtonLink>}
@@ -118,7 +118,7 @@ export default async function SalesPage({ params, searchParams }: P) {
           {price !== null && price > 0 && <p className="mt-4 text-xs text-muted">Pagamento por Pix ou cartão na página segura do provedor. Os dados do cartão não passam pela plataforma.</p>}
         </div>
       </aside>
-    </div>
+    </div></div>
     </SalesTheme>
   );
 }

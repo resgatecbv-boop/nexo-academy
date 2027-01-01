@@ -1,4 +1,5 @@
-import { academyCover, academyBanner, academyLogo } from "@/lib/academy-art";
+/* eslint-disable @next/next/no-img-element */
+import { academyCover } from "@/lib/academy-art";
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/current";
 import { AppError } from "@/lib/errors";
@@ -40,11 +41,19 @@ export default async function StudentCoursePage({ params }: { params: Promise<{ 
   return (
     <>
       {preview && <div className="mb-4"><Alert>Pré-visualização de gestor: todas as aulas aparecem liberadas e nenhum progresso é registrado.</Alert></div>}
-      <section className="relative isolate mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 p-6 text-white sm:p-10">{cover && <img src={cover} alt="" className="absolute inset-0 -z-20 size-full object-cover opacity-40"/>}<div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 to-black/30"/><p className="text-xs font-bold uppercase tracking-widest text-orange-300">Nexo Academy · Formação profissional</p><h1 className="mt-3 max-w-3xl text-3xl font-black sm:text-4xl">{course.title}</h1>{course.subtitle && <p className="mt-3 max-w-xl text-zinc-200">{course.subtitle}</p>}<p className="mt-4 text-sm text-zinc-300">{modules.length} módulos · {total} aulas</p>{nextLessonId && <div className="mt-5"><ButtonLink href={`/aprender/${course.id}/aula/${nextLessonId}`}>{done === 0 ? "Começar" : done === total ? "Revisar" : "Continuar"}</ButtonLink></div>}</section>
+      <section className="cut cut-lg mb-8 flex items-center justify-between gap-8 bg-surface p-6 sm:p-10">
+        <div className="min-w-0">
+          <h1 className="max-w-3xl text-3xl font-extrabold sm:text-4xl">{course.title}</h1>
+          {course.subtitle && <p className="mt-3 max-w-xl text-lg text-muted">{course.subtitle}</p>}
+          <p className="mt-4 text-sm text-muted">{modules.length} módulo(s), {total} aula(s)</p>
+          {nextLessonId && <div className="mt-6"><ButtonLink href={`/aprender/${course.id}/aula/${nextLessonId}`} className="min-h-13 px-7 text-[17px]">{done === 0 ? "Começar" : done === total ? "Revisar" : "Continuar"}</ButtonLink></div>}
+        </div>
+        {cover && <img src={cover} alt="" className="hidden w-48 shrink-0 md:block" />}
+      </section>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           {modules.length === 0 || total === 0 ? <EmptyState title="Ainda sem aulas">O conteúdo deste curso está em preparação.</EmptyState> : modules.map((m) => (
-            <Card key={m.id} className="p-0">
+            <Card key={m.id} className="!p-0">
               <div className="border-b border-line px-4 py-3">
                 <h2 className="font-semibold">Módulo {m.position}: {m.title}</h2>
                 <p className="text-xs text-muted">{m.lessons.filter((l) => l.completed).length} de {m.lessons.length} aula(s) concluída(s)</p>

@@ -52,10 +52,10 @@ async function main() {
   await db.course.deleteMany({ where: { companyId: cid, code: { startsWith: "DEMO-" } } });
   await db.communityPost.deleteMany({ where: { companyId: cid, author: { email: { endsWith: "@demo.nexo" } } } });
 
-  // Visual de vendas: verde-limão sobre fundo escuro, contador de 5 dias e WhatsApp de exemplo.
+  // Visual de vendas: laranja sobre preto, contador de 5 dias e WhatsApp de exemplo.
   await db.branding.update({
     where: { companyId: cid },
-    data: { salesHighlight: "#B8F34B", salesBackground: "#0B0F0C", salesWhatsapp: "5511999990000", salesWhatsappText: "Olá! Quero tirar uma dúvida sobre {item}.", offerEndsAt: new Date(Date.now() + 5 * DAY + 7 * 3_600_000), offerLabel: "Finaliza em" },
+    data: { salesHighlight: "#FF8A00", salesBackground: "#0B0B0C", salesWhatsapp: "5511999990000", salesWhatsappText: "Olá! Quero tirar uma dúvida sobre {item}.", offerEndsAt: new Date(Date.now() + 5 * DAY + 7 * 3_600_000), offerLabel: "Finaliza em" },
   });
 
   const mentorUser = await user(cid, "mentor", "marcos.tavares@demo.nexo", "Marcos Tavares", hash);

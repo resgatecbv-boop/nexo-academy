@@ -10,7 +10,7 @@ import { contrastRatio, readableOn } from "@/lib/color";
 type B = { displayName: string; tagline: string; primaryColor: string; secondaryColor: string; accentColor: string; defaultTheme: string; logo: string | null; hidePlatformBrand: boolean; whiteLabel: boolean };
 
 const PRESETS = [
-  { name: "Nexo (laranja)", primary: "#E0600A", secondary: "#1F1A17", accent: "#F28C28" },
+  { name: "Nexo (laranja)", primary: "#FF8A00", secondary: "#0B0B0C", accent: "#FFC21A" },
   { name: "Resgate (vermelho)", primary: "#B91C1C", secondary: "#111827", accent: "#F59E0B" },
   { name: "Azul institucional", primary: "#1D4ED8", secondary: "#0F172A", accent: "#38BDF8" },
   { name: "Verde", primary: "#15803D", secondary: "#14211A", accent: "#84CC16" },
@@ -41,13 +41,13 @@ export function BrandingEditor({ b }: { b: B }) {
       <div className="space-y-4">
         <Card>
           <h2 className="mb-4 font-semibold">Logotipo</h2>
-          <div className="mb-4 flex h-24 items-center justify-center rounded-xl border border-dashed border-line bg-surface-2 p-3">
-            {b.logo ? <img src={b.logo} alt="Logotipo atual" className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-muted">Sem logotipo: o nome da empresa é exibido.</span>}
+          <div className="mb-4 flex h-24 items-center justify-center rounded-xl border border-line bg-[#0B0B0C] p-3">
+            {b.logo ? <img src={b.logo} alt="Logotipo atual" className="max-h-full max-w-full object-contain" /> : <span className="text-sm text-white/80">Sem logotipo: o nome da empresa é exibido.</span>}
           </div>
           <ActionForm action={uploadLogoAction} encType="multipart/form-data" resetOnSuccess>
             {() => (
               <>
-                <Field label="Enviar novo logotipo" name="logo" hint="PNG, JPEG ou WebP, até 1 MB. Prefira fundo transparente e formato horizontal."><Input name="logo" type="file" accept="image/png,image/jpeg,image/webp" /></Field>
+                <Field label="Enviar novo logotipo" name="logo" hint="PNG, JPEG ou WebP, até 1 MB. Use fundo transparente, formato horizontal e uma versão clara: o site e o menu têm fundo preto."><Input name="logo" type="file" accept="image/png,image/jpeg,image/webp" /></Field>
                 <SubmitButton variant="secondary" pendingText="Enviando…">Enviar logotipo</SubmitButton>
               </>
             )}

@@ -1,3 +1,4 @@
+import { paperLogoKey } from "@/server/branding";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
@@ -197,7 +198,7 @@ export async function certificatePdf(rawCode: string) {
   const c = await db.certificate.findUnique({ where: { code }, include: { company: { include: { branding: true, certificateSettings: true } } } });
   if (!c) return null;
   const state = certificateState(c);
-  const brand = hexToRgb(c.company.branding?.primaryColor ?? "#E0600A");
+  const brand = hexToRgb(c.company.branding?.primaryColor ?? "#FF8A00");
   const color = rgb(brand.r / 255, brand.g / 255, brand.b / 255);
   const pdf = await PDFDocument.create();
   pdf.setTitle(safe(`Certificado - ${c.courseTitle}`));
@@ -218,7 +219,7 @@ export async function certificatePdf(rawCode: string) {
   const logoKey = c.company.branding?.logoKey;
   let logoDrawn = false;
   if (logoKey) {
-    const data = await storage.get(logoKey);
+    const data = (await storage.get(paperLogoKey(logoKey))) ?? (await storage.get(logoKey));
     const kind = data && sniffImage(data);
     if (data && kind && (kind.mime === "image/png" || kind.mime === "image/jpeg")) {
       const img = kind.mime === "image/png" ? await pdf.embedPng(data) : await pdf.embedJpg(data);

@@ -13,6 +13,7 @@
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
     "test": "vitest run",
     "cursos:importar": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/importar-cursos.ts",
+    "identidade:aplicar": "tsx --env-file-if-exists=.env --tsconfig tsconfig.json scripts/aplicar-identidade.ts",
     "worker": "tsx --env-file=.env --tsconfig tsconfig.json scripts/worker.ts",
     "verificar:producao": "tsx --tsconfig tsconfig.json scripts/check-config.ts",
     "push:chaves": "node scripts/vapid-keys.mjs",

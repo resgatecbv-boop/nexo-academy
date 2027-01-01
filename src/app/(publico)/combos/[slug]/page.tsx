@@ -22,10 +22,10 @@ export default async function ComboPage({ params, searchParams }: { params: Prom
   if (!combo) return <div className="mx-auto max-w-3xl px-4 py-16 text-center"><h1 className="text-2xl font-bold">Combo não encontrado</h1><Link href="/cursos" className="mt-4 inline-block text-brand hover:underline">Ver cursos</Link></div>;
   const list = combo.courses.reduce((s, c) => s + (coursePrice(c.course) ?? 0), 0);
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
       <div className="min-w-0">
         <Link href="/cursos" className="text-sm text-brand hover:underline">← Todos os cursos</Link>
-        <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-brand">Combo · {combo.courses.length} cursos</p>
+        <p className="mt-4 text-sm font-semibold text-brand">Combo com {combo.courses.length} cursos</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight">{combo.title}</h1>
         <div className="mt-6"><CourseCover title={combo.title} label="Combo" /></div>
         {combo.description && <p className="mt-6 whitespace-pre-line leading-relaxed">{combo.description}</p>}
@@ -40,9 +40,9 @@ export default async function ComboPage({ params, searchParams }: { params: Prom
         </ul>
       </div>
       <aside className="lg:sticky lg:top-6 lg:self-start">
-        <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+        <div className="cut cut-lg bg-surface p-7">
           {list > combo.priceCents && <p className="text-sm text-muted">Separados: <s>{formatCurrency(list)}</s></p>}
-          <p className="text-3xl font-bold">{formatCurrency(combo.priceCents)}</p>
+          <p className="display text-4xl font-extrabold">{formatCurrency(combo.priceCents)}</p>
           {list > combo.priceCents && <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Economia de {formatCurrency(list - combo.priceCents)}</p>}
           {sp.adicionado && <div className="mt-3"><Alert tone="success">Combo adicionado ao carrinho. <Link href="/carrinho" className="font-semibold underline">Ver carrinho</Link></Alert></div>}
           <div className="mt-4"><BuyButtons comboId={combo.id} back={`/combos/${combo.slug}`} free={false} paymentsOn={paymentsAvailable()} /></div>

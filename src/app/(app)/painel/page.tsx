@@ -26,7 +26,7 @@ async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof re
       {m.continueAt && (
         <Card className="flex flex-wrap items-center gap-4 border-brand/40 bg-brand-soft/40">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-strong">Continuar estudando</p>
+            <p className="text-sm font-semibold text-brand">Continuar estudando</p>
             <p className="mt-1 font-semibold">{m.continueAt.courseTitle}</p>
             <p className="text-sm text-muted">{m.continueAt.lessonTitle}</p>
           </div>
@@ -38,7 +38,7 @@ async function StudentSummary({ ctx, full }: { ctx: Awaited<ReturnType<typeof re
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label="Cursos em andamento" value={m.inProgress.length} href="/aprender" />
             <Stat label="Cursos concluídos" value={m.completed.length} href="/aprender" />
-            <Card className="min-w-0"><p className="text-sm text-muted">Tempo de estudo</p><p className="mt-2 text-3xl font-bold tracking-tight">{studyTime(m.secondsStudied)}</p></Card>
+            <Card className="min-w-0"><p className="text-sm text-muted">Tempo de estudo</p><p className="mt-2 display text-3xl font-extrabold">{studyTime(m.secondsStudied)}</p></Card>
             <Stat label="Certificados" value={m.certificates} hint={m.certificatesExpiring ? `${m.certificatesExpiring} vencendo em 60 dias` : undefined} href="/certificados" />
           </div>
           <Card>
@@ -60,9 +60,9 @@ export const metadata = { title: "Painel" };
 
 function Stat({ label, value, hint, href }: { label: string; value: number; hint?: string; href?: string }) {
   const body = (
-    <Card className="h-full min-w-0 border-t-2 border-t-brand/60 transition-shadow hover:shadow-md">
+    <Card className="h-full min-w-0 transition-colors hover:border-brand">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight">{formatNumber(value)}</p>
+      <p className="mt-2 display text-3xl font-extrabold">{formatNumber(value)}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </Card>
   );
@@ -87,11 +87,14 @@ export default async function Dashboard() {
   const ai = can(ctx, "ai.manage") ? await monthlyUsage(ctx.companyId!) : null;
   return (
     <>
-      <section className="mb-6 rounded-2xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 p-6 text-white sm:p-9"><p className="text-xs font-bold uppercase tracking-widest text-orange-400">Nexo Academy · Gestão</p><h1 className="mt-3 text-3xl font-black">Olá, {first}!</h1><p className="mt-2 text-sm text-zinc-300">Acompanhe os resultados da empresa ativa em um só lugar.</p><div className="mt-5 flex flex-wrap gap-3">{can(ctx,"learning.self") && <Link href="/aprender/catalogo" className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white hover:bg-orange-700">Área de membros</Link>}{can(ctx,"courses.manage_all") && <Link href="/painel/cursos" className="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold hover:bg-white/10">Gerenciar cursos</Link>}</div></section>
+      <PageHeader title={`Olá, ${first}`} description="Resultados da empresa ativa." actions={<>
+        {can(ctx, "learning.self") && <ButtonLink href="/aprender/catalogo" variant="secondary">Área de membros</ButtonLink>}
+        {can(ctx, "courses.manage_all") && <ButtonLink href="/painel/cursos">Gerenciar cursos</ButtonLink>}
+      </>} />
       <StudentSummary ctx={ctx} full={false} />
       {sales && (
         <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Link href="/painel/vendas"><Card className="h-full min-w-0 transition-shadow hover:shadow-md"><p className="text-sm text-muted">Receita (30 dias)</p><p className="mt-2 text-3xl font-bold tracking-tight">{formatCurrency(sales.revenue30)}</p><p className="mt-1 text-xs text-muted">{sales.orders30} pedido(s) pago(s)</p></Card></Link>
+          <Link href="/painel/vendas"><Card className="h-full min-w-0 transition-colors hover:border-brand"><p className="text-sm text-muted">Receita (30 dias)</p><p className="mt-2 display text-3xl font-extrabold">{formatCurrency(sales.revenue30)}</p><p className="mt-1 text-xs text-muted">{sales.orders30} pedido(s) pago(s)</p></Card></Link>
           <Stat label="Aguardando pagamento" value={sales.pending} href="/painel/vendas?status=PENDING" />
         </div>
       )}
@@ -120,7 +123,7 @@ export default async function Dashboard() {
               {d.roleCounts.map((r) => (
                 <li key={r.name}>
                   <div className="flex justify-between text-sm"><span>{r.name}</span><span className="font-semibold">{r.count}</span></div>
-                  <div className="mt-1 h-2 rounded-full bg-surface-2"><div className="h-2 rounded-full bg-brand" style={{ width: `${Math.max(4, (r.count / d.members) * 100)}%` }} /></div>
+                  <div className="mt-1 h-2 bg-surface-2"><div className="h-2 bg-brand" style={{ width: `${Math.max(4, (r.count / d.members) * 100)}%` }} /></div>
                 </li>
               ))}
             </ul>

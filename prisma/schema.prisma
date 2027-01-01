@@ -118,14 +118,14 @@ model Branding {
   tagline           String?
   logoKey           String? // chave no armazenamento privado
   logoVersion       Int       @default(0)
-  primaryColor      String    @default("#E0600A")
-  secondaryColor    String    @default("#1F1A17")
-  accentColor       String    @default("#F28C28")
+  primaryColor      String    @default("#FF8A00")
+  secondaryColor    String    @default("#0B0B0C")
+  accentColor       String    @default("#FFC21A")
   defaultTheme      ThemeMode @default(SYSTEM)
   hidePlatformBrand Boolean   @default(false) // white-label: só vale se o plano permitir
   // Páginas de venda (vitrine, curso, mentor): visual escuro com cor de destaque, contador e WhatsApp
-  salesHighlight    String    @default("#B8F34B")
-  salesBackground   String    @default("#0B0F0C")
+  salesHighlight    String    @default("#FF8A00")
+  salesBackground   String    @default("#0B0B0C")
   salesWhatsapp     String? // só dígitos, com DDI (ex.: 5511999990000)
   salesWhatsappText String? // mensagem inicial; {item} é trocado pelo nome do curso/mentoria
   offerEndsAt       DateTime? // contador regressivo geral (nulo = sem contador)

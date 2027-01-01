@@ -5,12 +5,13 @@ import type { CSSProperties, ReactNode } from "react";
 import { readableOn, shade } from "@/lib/color";
 import { formatCurrency } from "@/lib/format";
 import type { SalesConfig } from "@/server/branding";
-import { cx } from "@/components/ui";
+import { cx, Slashes } from "@/components/ui";
+import { brandInks } from "@/lib/theme";
 import { Countdown } from "@/components/countdown";
 
 /**
  * Visual das páginas de venda (vitrine, curso, mentor): fundo escuro, fotos reais,
- * cor de destaque viva, contador regressivo e botão "Tirar dúvidas" pelo WhatsApp.
+ * cor de destaque, contador regressivo e botão "Tirar dúvidas" pelo WhatsApp.
  * As cores vêm de Identidade visual › Páginas de venda.
  */
 
@@ -18,12 +19,12 @@ const safe = (c: string, d: string) => (/^#[0-9a-fA-F]{6}$/.test(c) ? c : d);
 
 /** Variáveis de cor do tema de vendas. Os componentes comuns (botões, campos, cartões) herdam o visual. */
 export function salesVars(cfg: Pick<SalesConfig, "highlight" | "background">): CSSProperties {
-  const accent = safe(cfg.highlight, "#B8F34B");
-  const bg = safe(cfg.background, "#0B0F0C");
+  const accent = safe(cfg.highlight, "#FF8A00");
+  const bg = safe(cfg.background, "#0B0B0C");
   return {
-    "--brand": accent, "--brand-strong": shade(accent, 0.25), "--brand-fg": readableOn(accent), "--brand-soft": shade(accent, -0.8),
+    "--brand": accent, "--brand-strong": shade(accent, 0.2), "--brand-ink": brandInks(accent).dark, "--brand-fg": readableOn(accent), "--brand-soft": shade(accent, -0.8),
     "--bg": bg, "--surface": shade(bg, 0.06), "--surface-2": shade(bg, 0.12), "--border": shade(bg, 0.18),
-    "--text": "#F4F7F1", "--muted": "#A7B1A3", "--sale-accent": accent, "--sale-bg": bg,
+    "--text": "#FFFFFF", "--muted": "#B4B8C0", "--sale-accent": accent, "--sale-bg": bg,
     colorScheme: "dark",
   } as CSSProperties;
 }
@@ -31,7 +32,7 @@ export function salesVars(cfg: Pick<SalesConfig, "highlight" | "background">): C
 /** Fundo escuro de vendas. `bleed` ocupa a largura toda no celular dentro do painel. */
 export function SalesTheme({ cfg, children, bleed, className }: { cfg: SalesConfig; children: ReactNode; bleed?: boolean; className?: string }) {
   return (
-    <div style={salesVars(cfg)} className={cx("sales bg-bg text-ink", bleed && "-mx-4 -mt-6 -mb-24 pb-24 lg:mx-0 lg:mt-0 lg:mb-0 lg:overflow-hidden lg:rounded-3xl lg:pb-6", className)}>
+    <div style={salesVars(cfg)} className={cx("dark bg-bg text-ink", bleed && "-mx-4 -mt-6 -mb-24 pb-24 lg:mx-0 lg:mt-0 lg:mb-0 lg:overflow-hidden lg:pb-6", className)}>
       {children}
     </div>
   );
@@ -52,16 +53,16 @@ function WaIcon({ className = "size-4" }: { className?: string }) {
   );
 }
 
-const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold shadow-sm transition active:scale-[.98]";
+const btn = "inline-flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-[15px] font-bold transition-colors";
 
 export function AccentLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
-  return <Link href={href} className={cx(btn, "bg-brand text-brand-fg hover:brightness-110", className)}>{children}</Link>;
+  return <Link href={href} className={cx(btn, "cut bg-brand text-brand-fg hover:bg-brand-strong", className)}>{children}</Link>;
 }
 
 export function WhatsAppButton({ href, className, label = "Tirar dúvidas" }: { href: string | null; className?: string; label?: string }) {
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={cx(btn, "bg-[#25D366] text-[#06210F] hover:brightness-110", className)}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cx(btn, "border border-muted/70 text-ink hover:bg-surface-2", className)}>
       <WaIcon /> {label}
     </a>
   );
@@ -73,59 +74,71 @@ export function SalesPrice({ price, promo, className }: { price: number | null; 
   if (final <= 0) return <p className={cx("font-extrabold text-brand", className)}>Gratuito</p>;
   return (
     <p className={cx("font-extrabold", className)}>
-      {promo != null && promo < price && <s className="mr-2 text-[0.7em] font-medium text-white/60">{formatCurrency(price)}</s>}
+      {promo != null && promo < price && <s className="mr-2 text-[0.7em] font-medium text-muted">{formatCurrency(price)}</s>}
       {formatCurrency(final)}
     </p>
   );
 }
 
-/** Capa grande com foto de fundo, título, preço, contador e botões (como uma página de campanha). */
-export function SalesHero({ image, eyebrow, title, subtitle, price, offerEnd, offerLabel, actions, avatar, children }: {
-  image: string | null; eyebrow?: string | null; title: string; subtitle?: ReactNode; price?: ReactNode;
+/**
+ * Abertura das páginas de venda. `image` é foto de fundo; `poster` é a capa vertical do curso,
+ * que já traz o título escrito e por isso aparece inteira ao lado do texto, nunca atrás dele.
+ */
+export function SalesHero({ image, poster, eyebrow, title, subtitle, price, offerEnd, offerLabel, actions, avatar, children }: {
+  image?: string | null; poster?: string | null; eyebrow?: ReactNode; title: string; subtitle?: ReactNode; price?: ReactNode;
   offerEnd?: Date | null; offerLabel?: string; actions?: ReactNode; avatar?: ReactNode; children?: ReactNode;
 }) {
   return (
-    <section className="relative isolate overflow-hidden [clip-path:polygon(0_0,100%_0,100%_94%,0_100%)] lg:[clip-path:polygon(0_0,100%_0,100%_88%,0_100%)]">
-      {image ? <img src={image} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-        : <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_80%_20%,var(--sale-accent),transparent_55%)] opacity-40" />}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--sale-bg)] via-black/60 to-black/40 lg:bg-gradient-to-r lg:from-black/85 lg:via-black/55 lg:to-transparent" />
-      <div className="mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-end gap-3 px-5 pb-20 pt-16 sm:min-h-[560px] lg:pb-28">
-        {avatar}
-        {eyebrow && <p className="w-fit rounded bg-brand px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-brand-fg">{eyebrow}</p>}
-        <h1 className="max-w-2xl text-[2rem] font-extrabold leading-[1.08] tracking-tight text-white drop-shadow sm:text-5xl">{title}</h1>
-        {price}
-        {subtitle && <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">{subtitle}</p>}
-        {offerEnd && offerEnd > new Date() && <Countdown end={offerEnd.toISOString()} label={offerLabel} />}
-        {actions && <div className="mt-2 flex flex-wrap gap-3">{actions}</div>}
-        {children}
+    <section className="relative isolate overflow-hidden bg-bg">
+      {image && <>
+        <img src={image} alt="" className="absolute inset-y-0 right-0 -z-20 size-full object-cover object-[50%_25%] lg:w-3/5" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,var(--sale-bg)_20%,transparent)] lg:bg-[linear-gradient(90deg,var(--sale-bg)_40%,transparent_85%)]" />
+        <div className="absolute inset-0 -z-10 bg-black/45 lg:hidden" />
+      </>}
+      <div className={cx("mx-auto flex max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:py-16", poster ? "flex-col md:flex-row-reverse md:items-center md:justify-between" : image && "min-h-[440px] items-end lg:items-center")}>
+        {poster && <img src={poster} alt={`Capa do curso ${title}`} className="w-40 shrink-0 self-start sm:w-52 md:w-72 md:self-auto lg:w-[340px]" />}
+        <div className="flex min-w-0 flex-col items-start gap-4">
+          {avatar}
+          {eyebrow && <p className="text-sm font-semibold text-brand">{eyebrow}</p>}
+          <h1 className="max-w-2xl text-4xl font-extrabold text-white sm:text-5xl lg:text-[56px]">{title}</h1>
+          {subtitle && <p className="max-w-[46ch] text-lg leading-relaxed text-white/85">{subtitle}</p>}
+          {price}
+          {offerEnd && offerEnd > new Date() && <Countdown end={offerEnd.toISOString()} label={offerLabel} />}
+          {actions && <div className="mt-2 flex flex-wrap gap-3">{actions}</div>}
+          {children}
+        </div>
       </div>
     </section>
   );
 }
 
-/** Card de produto com foto de fundo, preço, contador e botões. */
-export function OfferCard({ image, title, text, kicker, price, offerEnd, offerLabel, actions, footer, href }: {
-  image: string | null; title: string; text?: string | null; kicker?: ReactNode; price?: ReactNode;
+/** Card de produto: imagem inteira em cima, texto, preço e botões embaixo. `cover` usa a proporção 3:4 das capas de curso. */
+export function OfferCard({ image, cover, title, text, kicker, price, offerEnd, offerLabel, actions, footer, href }: {
+  image: string | null; cover?: boolean; title: string; text?: string | null; kicker?: ReactNode; price?: ReactNode;
   offerEnd?: Date | null; offerLabel?: string; actions?: ReactNode; footer?: ReactNode; href?: string;
 }) {
+  const ratio = cover ? "aspect-[3/4]" : "aspect-[4/3]";
   return (
-    <article className="relative isolate flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/10 px-5 py-8 text-center shadow-xl shadow-black/40">
-      {image ? <img src={image} alt="" className="absolute inset-0 -z-20 size-full object-cover" loading="lazy" />
-        : <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_30%_0%,var(--sale-accent),transparent_60%)] opacity-30" />}
-      <div className="absolute inset-0 -z-10 bg-black/65" />
-      {kicker}
-      <h3 className="text-lg font-extrabold leading-snug text-white">{href ? <Link href={href} className="after:absolute after:inset-0 after:-z-[1]">{title}</Link> : title}</h3>
-      {text && <p className="mt-2 line-clamp-3 max-w-sm text-sm text-white/80">{text}</p>}
-      {price && <div className="mt-3 text-xl text-white">{price}</div>}
-      {offerEnd && offerEnd > new Date() && <div className="mt-3"><Countdown end={offerEnd.toISOString()} label={offerLabel} size="sm" /></div>}
-      {actions && <div className="relative mt-4 flex flex-wrap justify-center gap-2">{actions}</div>}
-      {footer}
+    <article className="group relative flex flex-col bg-surface">
+      {image ? <img src={image} alt="" className={cx("w-full bg-surface-2 object-cover", ratio)} loading="lazy" />
+        : <div className={cx("flex flex-col justify-end gap-3 bg-surface-2 p-5", ratio)} aria-hidden><Slashes /><span className="display line-clamp-5 text-xl font-extrabold text-white">{title}</span></div>}
+      <div className="flex flex-1 flex-col gap-1.5 p-4 pb-5">
+        {kicker && <div className="text-sm font-semibold text-brand">{kicker}</div>}
+        <h3 className="text-lg font-bold leading-snug text-white">{href ? <Link href={href} className="after:absolute after:inset-0 group-hover:text-brand">{title}</Link> : title}</h3>
+        {text && <p className="line-clamp-3 text-sm text-muted">{text}</p>}
+        <div className="mt-auto space-y-3 pt-3">
+          {offerEnd && offerEnd > new Date() && <Countdown end={offerEnd.toISOString()} label={offerLabel} size="sm" />}
+          {price && <div className="text-xl text-white">{price}</div>}
+          {actions && <div className="relative flex flex-wrap gap-2">{actions}</div>}
+          {footer}
+        </div>
+      </div>
     </article>
   );
 }
 
 export function NeonTitle({ children, className, as: Tag = "h2" }: { children: ReactNode; className?: string; as?: "h1" | "h2" }) {
-  return <Tag className={cx("text-3xl font-extrabold leading-[1.1] tracking-tight text-brand sm:text-4xl", className)}>{children}</Tag>;
+  return <Tag className={cx("flex gap-3.5 text-2xl font-extrabold leading-tight text-white sm:text-3xl", className)}><Slashes /><span className="min-w-0">{children}</span></Tag>;
 }
 
 const ICONS: Record<string, ReactNode> = {
@@ -138,16 +151,18 @@ const ICONS: Record<string, ReactNode> = {
 };
 export const HIGHLIGHT_ICONS = Object.keys(ICONS);
 
-/** Destaque com ícone (ou foto) em círculo, título na cor de destaque e texto curto. */
+/** Destaque com ícone (ou foto), título e texto curto. */
 export function HighlightCircle({ title, text, icon, image }: { title: string; text?: string | null; icon?: string; image?: string | null }) {
   return (
-    <div className="flex flex-col items-center text-center">
-      <span className="grid size-20 place-items-center overflow-hidden rounded-full border-2 border-brand bg-surface-2 shadow-[0_0_24px_-6px_var(--sale-accent)]">
+    <div className="flex items-start gap-3">
+      <span className="grid size-11 shrink-0 place-items-center overflow-hidden bg-surface-2">
         {image ? <img src={image} alt="" className="size-full object-cover" loading="lazy" />
-          : <svg viewBox="0 0 24 24" fill="currentColor" className="size-9 text-brand" aria-hidden>{ICONS[icon ?? "star"] ?? ICONS.star}</svg>}
+          : <svg viewBox="0 0 24 24" fill="currentColor" className="size-6 text-brand" aria-hidden>{ICONS[icon ?? "star"] ?? ICONS.star}</svg>}
       </span>
-      <p className="mt-3 text-sm font-extrabold text-brand">{title}</p>
-      {text && <p className="mt-1 max-w-[16rem] text-xs leading-relaxed text-white/80">{text}</p>}
+      <div className="min-w-0">
+        <p className="font-bold leading-snug">{title}</p>
+        {text && <p className="mt-0.5 text-sm leading-relaxed text-muted">{text}</p>}
+      </div>
     </div>
   );
 }
