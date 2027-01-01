@@ -1,0 +1,57 @@
+name: Importação de cursos no Windows
+on:
+  pull_request:
+    paths: ['deploy/windows/**', 'scripts/importar-cursos.ts', 'src/server/course-import.ts', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  cursos:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: powershell # o PowerShell 5.1 que vem no Windows Server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - name: Montar C:\nexo como no servidor, com um curso fictício
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force C:\nexo\dados\storage, C:\nexo\dados\backups | Out-Null
+          cmd /c mklink /J C:\nexo\app "$env:GITHUB_WORKSPACE"
+          Copy-Item deploy\windows\nexo.ps1 C:\nexo\nexo.ps1
+          Get-Service postgresql* | Set-Service -StartupType Manual -PassThru | Start-Service
+          $env:PGPASSWORD = "root"
+          & "$env:PGBIN\psql.exe" -U postgres -h 127.0.0.1 -c "CREATE ROLE nexo LOGIN PASSWORD 'nexo'" -c "CREATE DATABASE nexo OWNER nexo ENCODING 'UTF8' TEMPLATE template0"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $envText = 'NODE_ENV="production"', 'DATABASE_URL="postgresql://nexo:nexo@127.0.0.1:5432/nexo?schema=public"', "APP_ENCRYPTION_KEY=`"$([Convert]::ToBase64String((1..32)))`"", 'DEFAULT_COMPANY_SLUG="resgate-e-combate"', 'STORAGE_DIR="C:/nexo/dados/storage"', 'BACKUP_DIR="C:/nexo/dados/backups"'
+          [IO.File]::WriteAllLines("C:\nexo\.env.producao", $envText)
+          $env:DATABASE_URL = "postgresql://nexo:nexo@127.0.0.1:5432/nexo?schema=public"
+          npx.cmd prisma migrate deploy; if ($LASTEXITCODE -ne 0) { exit 1 }
+          $env:SEED_OWNER_EMAIL = "dono@exemplo.com"; $env:SEED_OWNER_PASSWORD = "senha-de-teste-1"
+          npx.cmd tsx prisma/seed.ts; if ($LASTEXITCODE -ne 0) { exit 1 }
+          $d = "$env:TEMP\pacote\curso-teste"; New-Item -ItemType Directory -Force $d | Out-Null
+          $curso = '{"codigo":"TESTE-01","slug":"curso-teste","nome":"Curso de teste à distância","versao":"0.1","subtitulo":"","descricao":"","objetivos":"","publico":"","prerequisitos":"","conteudo":["Tema um"],"modalidade":"PRESENCIAL","cargaHoras":1,"notaMinima":70,"exigePratica":true,"provaQuestoes":1,"provaMinutos":10,"modulos":[{"titulo":"Módulo um","aulas":[{"titulo":"Prática 1","minutos":60}]}]}'
+          $questoes = '[{"id":"T-1","module":1,"type":"SINGLE","difficulty":1,"statement":"Pergunta fictícia?","options":[{"text":"Certa","correct":true},{"text":"Errada","correct":false}],"explanation":"Porque sim."}]'
+          [IO.File]::WriteAllText("$d\curso.json", $curso); [IO.File]::WriteAllText("$d\questoes.json", $questoes)
+          Compress-Archive $d "$env:USERPROFILE\Desktop\nexo-cursos.zip"
+      - name: Backup e importação, duas vezes
+        run: |
+          C:\nexo\nexo.ps1 backup; if (-not $?) { exit 1 }
+          C:\nexo\app\deploy\windows\nexo.ps1 cursos; if (-not $?) { exit 1 }
+          C:\nexo\nexo.ps1 cursos; if (-not $?) { exit 1 }
+          $env:PGPASSWORD = "nexo"
+          $r = & "$env:PGBIN\psql.exe" -U nexo -h 127.0.0.1 -d nexo -Atc 'select count(*) from \"Course\" where status=''DRAFT'' and \"priceCents\" is null'
+          if ("$r".Trim() -ne "1") { Write-Host "Esperava 1 rascunho, achei: $r"; exit 1 }
+          if (Get-ChildItem C:\nexo\dados -Filter "cursos-*") { Write-Host "A pasta temporária com o gabarito ficou no servidor."; exit 1 }
+      - name: Sem o arquivo, para com erro
+        run: |
+          Remove-Item "$env:USERPROFILE\Desktop\nexo-cursos.zip"
+          C:\nexo\nexo.ps1 cursos
+          if ($?) { exit 1 }
+          exit 0

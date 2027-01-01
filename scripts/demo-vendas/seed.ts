@@ -119,17 +119,18 @@ async function main() {
   // Cursos de NR com capa.
   const cat = await db.category.findFirst({ where: { companyId: cid }, orderBy: { position: "asc" } });
   const courses = [
-    { code: "DEMO-NR35", slug: "nr-35-trabalho-em-altura", title: "NR-35: Trabalho em Altura", subtitle: "Capacitação completa com análise de risco, sistemas de ancoragem e resgate. Certificado com validade de 2 anos.", price: 34900, promo: 24900, cover: "mentor-capa", hours: 8 },
-    { code: "DEMO-NR06", slug: "nr-06-epi-na-pratica", title: "NR-06: EPI na prática", subtitle: "Seleção, CA, ficha de entrega e treinamento de uso. Tudo o que o auditor confere.", price: 19700, promo: null, cover: "curso-nr06", hours: 4 },
-    { code: "DEMO-NR23", slug: "nr-23-prevencao-de-incendios", title: "NR-23: Prevenção e combate a incêndio", subtitle: "Extintores, rotas de fuga e plano de emergência para empresas de qualquer porte.", price: 29700, promo: 22900, cover: "curso-nr23", hours: 6 },
-    { code: "DEMO-NR18", slug: "nr-18-seguranca-na-construcao", title: "NR-18: Segurança na construção civil", subtitle: "PGR da obra, andaimes, proteção coletiva e frentes de trabalho seguras.", price: 39700, promo: null, cover: "curso-nr18", hours: 12 },
+    { code: "DEMO-NR35", slug: "nr-35-trabalho-em-altura", title: "NR-35: Trabalho em Altura", subtitle: "Capacitação presencial com análise de risco, sistemas de ancoragem e resgate. Certificado com validade de 2 anos.", price: 34900, promo: 24900, cover: "mentor-capa", hours: 8, presential: true },
+    { code: "DEMO-NR06", slug: "nr-06-epi-na-pratica", title: "NR-06: EPI na prática", subtitle: "Seleção, CA, ficha de entrega e treinamento de uso. Tudo o que o auditor confere.", price: 19700, promo: null, cover: "curso-nr06", hours: 4, presential: false },
+    { code: "DEMO-NR23", slug: "nr-23-prevencao-de-incendios", title: "NR-23: Prevenção e combate a incêndio", subtitle: "Extintores, rotas de fuga e plano de emergência para empresas de qualquer porte.", price: 29700, promo: 22900, cover: "curso-nr23", hours: 6, presential: false },
+    { code: "DEMO-NR18", slug: "nr-18-seguranca-na-construcao", title: "NR-18: Segurança na construção civil", subtitle: "PGR da obra, andaimes, proteção coletiva e frentes de trabalho seguras.", price: 39700, promo: null, cover: "curso-nr18", hours: 12, presential: false },
   ];
   const created: Record<string, string> = {};
   for (const c of courses) {
     const course = await db.course.create({
       data: {
         companyId: cid, code: c.code, slug: c.slug, title: c.title, subtitle: c.subtitle, ownerId: mentorUser.id, categoryId: cat?.id,
-        description: `${c.subtitle}\n\nCurso on-line com aulas curtas, exemplos reais de campo e material para imprimir.`,
+        description: `${c.subtitle}\n\n${c.presential ? "Curso presencial, como a NR-35 exige, com teoria, prática com equipamento e material para imprimir." : "Curso on-line com aulas curtas, exemplos reais de campo e material para imprimir."}`,
+        ...(c.presential ? { modality: "PRESENCIAL" as const, minAttendance: 100, minGrade: 70, requiresPractical: true, certificateValidityMonths: 24 } : {}),
         objectives: "Interpretar a norma, aplicar as exigências no dia a dia e evitar as não conformidades mais comuns em fiscalizações.",
         targetAudience: "Técnicos e estudantes de segurança do trabalho, supervisores, encarregados e membros de CIPA.",
         workloadMinutes: c.hours * 60, priceCents: c.price, promoPriceCents: c.promo, status: "PUBLISHED", certificateEnabled: true,

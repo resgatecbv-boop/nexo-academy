@@ -112,6 +112,27 @@ de venda: fundo escuro, fotos reais, cor de destaque, contador regressivo e bot�
 - **Demonstração** (desenvolvimento): `npx tsx --env-file=.env --tsconfig tsconfig.json scripts/demo-vendas/seed.ts`
   cria a mentoria fictícia de Segurança do Trabalho com fotos reais (créditos em `scripts/demo-vendas/fotos/CREDITOS.md`).
 
+## Cursos prontos (importação em rascunho)
+
+Cada curso pronto é uma pasta com `curso.json` (dados), `questoes.json` (banco com gabarito), `capa.jpg`, `apostila.pdf` e `dossie.md`.
+**Essas pastas não vão para o GitHub**, porque trazem o gabarito das provas. Copie-as para `conteudo/cursos` no servidor
+(a pasta está no `.gitignore`) ou informe outro caminho com `--pasta`.
+
+```bash
+npm run cursos:importar -- --conferir                              # só confere os arquivos
+npm run cursos:importar -- --responsavel=pessoa@escola.com.br      # cria os rascunhos
+```
+
+No Docker de produção, deixe os pacotes no volume `/data` e rode no contêiner do worker:
+`docker compose exec worker npm run cursos:importar -- --pasta=/data/cursos --responsavel=pessoa@escola.com.br`.
+
+No Windows Server: `C:\nexo\nexo.ps1 cursos`, com o `nexo-cursos.zip` na Área de Trabalho.
+
+O comando nunca publica, não define preço e pula o curso que já existe, para preservar o que foi editado no painel.
+Curso com `bloqueio` no `curso.json` tem impedimento conhecido: entra sem certificado e não deve ser publicado até a solução.
+O worker converte a apostila em páginas alguns segundos depois. Antes de publicar, a pessoa responsável técnica precisa
+aprovar o conteúdo e a escola precisa definir o preço.
+
 ## Comunidade
 
 Mural em `/comunidade` (menu do aluno e menu inferior do celular): espaço "Geral" da escola e um espaço por curso,

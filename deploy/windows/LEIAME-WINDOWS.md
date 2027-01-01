@@ -40,6 +40,7 @@ portas 80/443, agenda o backup diário às 03:00 e cria o Proprietário.
 | `C:\nexo\nexo.ps1 logs app` (ou `worker`, `caddy`) | últimas linhas do registro |
 | `C:\nexo\nexo.ps1 reiniciar` | reinicia tudo |
 | `C:\nexo\nexo.ps1 verificar` | confere a configuração de produção |
+| `C:\nexo\nexo.ps1 cursos` | importa o `nexo-cursos.zip` (procura em `C:\nexo`, na Área de Trabalho e em Downloads) como rascunho, com backup antes |
 | `C:\nexo\nexo.ps1 backup` / `backups` | backup agora / lista os backups |
 | `C:\nexo\nexo.ps1 restaurar nexo-AAAAMMDD-HHMMSS.tar.gz` | volta banco e arquivos para um backup |
 
