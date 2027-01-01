@@ -8,6 +8,7 @@
     logs [app|worker|caddy]   últimas linhas do registro
     reiniciar         reinicia os três serviços
     verificar         confere a configuração de produção
+    cursos [ARQUIVO]  importa os cursos prontos (nexo-cursos.zip) como rascunho, sem publicar
     criar-dono        cria o Proprietário (pede e-mail, nome e senha)
     backup            gera um backup agora (banco + arquivos)
     backups           lista os backups
@@ -469,6 +470,41 @@ function Do-Backup {
   } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
+# Cursos prontos: vêm num .zip levado por fora do GitHub, porque trazem o gabarito das provas.
+function Find-CoursesZip($file) {
+  if ($file) {
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { Fail "Arquivo não encontrado: $file" }
+    return (Resolve-Path -LiteralPath $file).Path
+  }
+  $places = @($Root)
+  if ($env:USERPROFILE) { $places += (Join-Path $env:USERPROFILE "Downloads"), (Join-Path $env:USERPROFILE "Desktop") }
+  $found = Get-ChildItem -Path $places -Filter "nexo-cursos*.zip" -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if (-not $found) { Fail "Não achei o nexo-cursos.zip. Coloque o arquivo em $Root, na Área de Trabalho ou em Downloads e rode de novo." }
+  return $found.FullName
+}
+
+function Import-Courses($file) {
+  $zip = Find-CoursesZip $file
+  if (-not (Test-Path (Join-Path $App "scripts\importar-cursos.ts"))) { Fail "A versão instalada ainda não importa cursos. Rode antes: $Root\nexo.ps1 atualizar" }
+  Say "Cursos: $zip"
+  # Extrai dentro de dados, que só Administradores e o sistema leem, e apaga no fim.
+  $work = Join-Path $Data ("cursos-" + (Get-Date -Format "yyyyMMddHHmmss"))
+  New-Item -ItemType Directory -Force -Path $work | Out-Null
+  try {
+    Expand-Archive -LiteralPath $zip -DestinationPath $work -Force
+    Import-EnvFile | Out-Null
+    $tsx = @("tsx", "--tsconfig", "tsconfig.json", "scripts/importar-cursos.ts", "--pasta=$work")
+    Say "Conferindo os arquivos"
+    Run "npx.cmd" ($tsx + "--conferir") $App
+    Say "Backup antes de importar"
+    Do-Backup
+    Say "Importando como rascunho"
+    Run "npx.cmd" $tsx $App
+  } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
+  Ok "Pronto. Os cursos estão no painel, em Cursos, como rascunho. Nada foi publicado."
+  Warn "Apague o $(Split-Path $zip -Leaf) do servidor: ele tem o gabarito das provas."
+}
+
 function Schedule-Backup {
   $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$Root\nexo.ps1`" backup"
   $trigger = New-ScheduledTaskTrigger -Daily -At 3am
@@ -551,7 +587,11 @@ switch ($Comando) {
     Write-Host "Pronto! Acesse https://$d (o certificado HTTPS sai no primeiro acesso, se o DNS já apontar para este servidor)." -ForegroundColor Green
     Write-Host "Guarde em local seguro uma cópia de C:\nexo\.env.producao (tem a chave de criptografia)." -ForegroundColor Yellow
   }
-  "atualizar" { Assert-Admin; $dir = Build-Release; Migrate $dir; Switch-Release $dir; Ensure-Vapid }
+  "atualizar" {
+    Assert-Admin; $dir = Build-Release; Migrate $dir; Switch-Release $dir; Ensure-Vapid
+    # Os comandos novos deste script passam a valer na próxima vez.
+    Copy-Item (Join-Path $dir "deploy\windows\nexo.ps1") (Join-Path $Root "nexo.ps1") -Force
+  }
   "status" { Get-Service $Services -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType -AutoSize }
   "logs" {
     $n = "nexo-app"; if ($Arg) { $n = "nexo-$Arg" }
@@ -559,9 +599,10 @@ switch ($Comando) {
   }
   "reiniciar" { Assert-Admin; Stop-NexoServices; Start-NexoServices }
   "verificar" { Import-EnvFile | Out-Null; Push-Location $App; try { & npx.cmd tsx --tsconfig tsconfig.json scripts/check-config.ts } finally { Pop-Location } }
+  "cursos" { Assert-Admin; Import-Courses $Arg }
   "criar-dono" { Assert-Admin; Seed-Owner }
   "backup" { Do-Backup }
   "backups" { $v = Read-EnvFile; Get-ChildItem $v["BACKUP_DIR"] -Filter "nexo-*.tar.gz" | Sort-Object LastWriteTime -Descending | Format-Table Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } }, LastWriteTime -AutoSize }
   "restaurar" { Assert-Admin; Do-Restore $Arg }
-  default { Get-Content $PSCommandPath -TotalCount 18 -Encoding UTF8 | Select-Object -Skip 1 | ForEach-Object { Write-Host $_ } }
+  default { Get-Content $PSCommandPath -TotalCount 19 -Encoding UTF8 | Select-Object -Skip 1 | ForEach-Object { Write-Host $_ } }
 }

@@ -1,9 +1,10 @@
 /**
  * Importa cursos prontos como RASCUNHO, sem preço e sem publicar.
  *
- *   npm run cursos:importar -- --responsavel=pessoa@escola.com.br [--empresa=slug] [--pasta=caminho] [--conferir] [curso ...]
+ *   npm run cursos:importar -- [--responsavel=pessoa@escola.com.br] [--empresa=slug] [--pasta=caminho] [--conferir] [curso ...]
  *
  * A pasta padrão é conteudo/cursos, que fica fora do Git porque traz o gabarito das provas.
+ * Sem --responsavel, quem responde é o Proprietário da plataforma, quando existe um só.
  * --conferir só valida os arquivos, sem tocar no banco. Curso que já existe (mesmo código ou endereço) é pulado.
  */
 import { existsSync, readdirSync } from "node:fs";
@@ -34,12 +35,17 @@ async function main() {
     return;
   }
 
-  const email = (opt("responsavel") ?? process.env.SEED_OWNER_EMAIL ?? "").toLowerCase();
-  if (!email) throw new Error("Informe quem responde pelos cursos: --responsavel=pessoa@escola.com.br");
   const company = await db.company.findUnique({ where: { slug: opt("empresa") ?? process.env.DEFAULT_COMPANY_SLUG ?? "resgate-e-combate" }, select: { id: true, name: true } });
   if (!company) throw new Error("Empresa não encontrada.");
-  const owner = await db.user.findUnique({ where: { email }, select: { id: true } });
-  if (!owner) throw new Error("Não há usuário com o e-mail informado.");
+  const email = (opt("responsavel") ?? process.env.SEED_OWNER_EMAIL ?? "").toLowerCase();
+  const owners = await db.user.findMany({
+    where: email ? { email } : { status: "ACTIVE", platformRole: { companyId: null, key: "owner" }, memberships: { some: { companyId: company.id, status: "ACTIVE" } } },
+    select: { id: true },
+    take: 2,
+  });
+  if (!owners.length) throw new Error(email ? "Não há usuário com o e-mail informado." : "Nenhum Proprietário encontrado. Crie um antes ou informe --responsavel=pessoa@escola.com.br");
+  if (owners.length > 1) throw new Error("Há mais de um Proprietário. Informe quem responde pelos cursos: --responsavel=pessoa@escola.com.br");
+  const owner = owners[0];
 
   for (const dir of dirs) {
     const r = await importCoursePackage(dir, { companyId: company.id, ownerId: owner.id });

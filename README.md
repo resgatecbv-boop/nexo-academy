@@ -126,6 +126,8 @@ npm run cursos:importar -- --responsavel=pessoa@escola.com.br      # cria os ras
 No Docker de produção, deixe os pacotes no volume `/data` e rode no contêiner do worker:
 `docker compose exec worker npm run cursos:importar -- --pasta=/data/cursos --responsavel=pessoa@escola.com.br`.
 
+No Windows Server: `C:\nexo\nexo.ps1 cursos`, com o `nexo-cursos.zip` na Área de Trabalho.
+
 O comando nunca publica, não define preço e pula o curso que já existe, para preservar o que foi editado no painel.
 Curso com `bloqueio` no `curso.json` tem impedimento conhecido: entra sem certificado e não deve ser publicado até a solução.
 O worker converte a apostila em páginas alguns segundos depois. Antes de publicar, a pessoa responsável técnica precisa
