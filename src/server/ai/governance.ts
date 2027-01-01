@@ -4,12 +4,12 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { AppError, invalid } from "@/lib/errors";
 import { assertCan, type AuthContext } from "@/lib/rbac/context";
-import { aiStatus, estimateCostMicros, getAiProvider, AiConfigError, AiRefusalError, type CompleteInput, type CompleteResult } from "@/lib/ai";
+import { aiStatus, estimateCostMicros, getAiProvider, WEB_SEARCH_MICROS, AiConfigError, AiRefusalError, type CompleteInput, type CompleteResult } from "@/lib/ai";
 import { assertLimit } from "@/server/saas/limits";
 
 export async function getAiSettings(companyId: string) {
   return (await db.aiSettings.findUnique({ where: { companyId } }))
-    ?? { companyId, enabled: true, tutorEnabled: true, authoringEnabled: true, adminEnabled: true, monthlyTokenLimit: 2_000_000, userDailyMessages: 60, updatedAt: new Date(0) };
+    ?? { companyId, enabled: true, tutorEnabled: true, authoringEnabled: true, adminEnabled: true, marketingEnabled: true, monthlyTokenLimit: 2_000_000, userDailyMessages: 60, updatedAt: new Date(0) };
 }
 
 function monthStart(now = new Date()) {
@@ -31,11 +31,15 @@ export async function monthlyUsage(companyId: string) {
   };
 }
 
-const FEATURE_FLAG: Record<AiAgent, "tutorEnabled" | "authoringEnabled" | "adminEnabled"> = {
+const FEATURE_FLAG: Record<AiAgent, "tutorEnabled" | "authoringEnabled" | "adminEnabled" | "marketingEnabled"> = {
   TUTOR: "tutorEnabled",
   COURSE_BUILDER: "authoringEnabled",
   QUESTION_BUILDER: "authoringEnabled",
   ADMIN: "adminEnabled",
+  MARKET_SPY: "marketingEnabled",
+  SOCIAL_FACEBOOK: "marketingEnabled",
+  SOCIAL_INSTAGRAM: "marketingEnabled",
+  SOCIAL_TIKTOK: "marketingEnabled",
 };
 
 /** Confere configuração, chave do provedor e limites antes de qualquer chamada à IA. */
@@ -70,7 +74,7 @@ export async function runAi(ctx: AuthContext, agent: AiAgent, input: CompleteInp
       companyId: ctx.companyId!, userId: ctx.userId, agent,
       provider: res.provider, model: res.model,
       inputTokens: res.inputTokens, outputTokens: res.outputTokens,
-      costMicros: res.testMode ? 0 : estimateCostMicros(res.model, res.inputTokens, res.outputTokens),
+      costMicros: res.testMode ? 0 : estimateCostMicros(res.model, res.inputTokens, res.outputTokens) + (res.webSearches ?? 0) * WEB_SEARCH_MICROS,
     },
   });
   return res;
@@ -81,6 +85,7 @@ const settingsSchema = z.object({
   tutorEnabled: z.boolean(),
   authoringEnabled: z.boolean(),
   adminEnabled: z.boolean(),
+  marketingEnabled: z.boolean(),
   monthlyTokenLimit: z.coerce.number().int().min(0).max(1_000_000_000),
   userDailyMessages: z.coerce.number().int().min(1).max(10_000),
 });
@@ -92,6 +97,7 @@ export async function saveAiSettings(ctx: AuthContext, form: FormData) {
     tutorEnabled: form.get("tutorEnabled") === "on",
     authoringEnabled: form.get("authoringEnabled") === "on",
     adminEnabled: form.get("adminEnabled") === "on",
+    marketingEnabled: form.get("marketingEnabled") === "on",
     monthlyTokenLimit: form.get("monthlyTokenLimit"),
     userDailyMessages: form.get("userDailyMessages"),
   });
@@ -127,6 +133,10 @@ export const AGENT_LABELS: Record<AiAgent, string> = {
   ADMIN: "Assistente administrativo",
   COURSE_BUILDER: "Criador de cursos",
   QUESTION_BUILDER: "Gerador de questões",
+  MARKET_SPY: "Agente espião",
+  SOCIAL_FACEBOOK: "Especialista em Facebook",
+  SOCIAL_INSTAGRAM: "Especialista em Instagram",
+  SOCIAL_TIKTOK: "Especialista em TikTok",
 };
 
 /** Texto padrão que marca respostas do modo de teste. */

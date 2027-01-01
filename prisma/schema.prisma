@@ -1100,6 +1100,10 @@ enum AiAgent {
   ADMIN // assistente administrativo (somente leitura de indicadores)
   COURSE_BUILDER // criador de cursos (gera rascunhos)
   QUESTION_BUILDER // especialista em avaliações (gera questões em rascunho)
+  MARKET_SPY // agente espião (pesquisa na internet o que mais vende)
+  SOCIAL_FACEBOOK // especialista em Facebook
+  SOCIAL_INSTAGRAM // especialista em Instagram
+  SOCIAL_TIKTOK // especialista em TikTok
 }
 
 enum KnowledgeSource {
@@ -1136,6 +1140,7 @@ model AiSettings {
   tutorEnabled      Boolean  @default(true)
   authoringEnabled  Boolean  @default(true)
   adminEnabled      Boolean  @default(true)
+  marketingEnabled  Boolean  @default(true) // agente espião e especialistas em redes sociais
   monthlyTokenLimit Int      @default(2000000) // entrada + saída, por mês
   userDailyMessages Int      @default(60) // mensagens por usuário por dia
   updatedAt         DateTime @updatedAt

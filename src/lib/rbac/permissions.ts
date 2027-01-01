@@ -36,7 +36,7 @@ export const PERMISSIONS = {
   "sales.read_own": "Ver as vendas dos próprios cursos",
   "finance.read": "Ver pedidos, pagamentos e relatórios de vendas",
   "finance.manage": "Reembolsar e cancelar pedidos",
-  "ai.assistant": "Usar o assistente administrativo de IA (consultas somente leitura)",
+  "ai.assistant": "Usar o assistente administrativo e a equipe de agentes de IA (não alteram dados)",
   "ai.manage": "Configurar a IA da empresa e acompanhar o consumo",
   "mentorships.manage_own": "Atuar como mentor: perfil, agenda, pacotes, sessões e grupos próprios",
   "mentorships.manage_all": "Aprovar mentores e acompanhar todas as mentorias da empresa",

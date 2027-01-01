@@ -21,9 +21,14 @@ export type CompleteInput = {
   /** Ferramentas somente leitura que o modelo pode chamar. */
   tools?: AiTool[];
   runTool?: (name: string, input: unknown) => Promise<unknown>;
+  /** Libera a pesquisa na internet feita pelo próprio provedor, até este número de buscas por resposta. */
+  webSearch?: { maxUses: number };
   /** Resposta usada no modo de teste (sem IA): montada pelo chamador a partir dos dados reais. */
   testResponse: () => string | Promise<string>;
 };
+
+/** Página da internet em que a resposta se apoiou. */
+export type WebSource = { title: string; url: string };
 
 export type CompleteResult = {
   text: string;
@@ -33,6 +38,9 @@ export type CompleteResult = {
   provider: string;
   truncated: boolean;
   testMode: boolean;
+  /** Buscas na internet feitas nesta resposta (ausente = o provedor não pesquisou). */
+  webSearches?: number;
+  webSources?: WebSource[];
 };
 
 export interface AiProvider {

@@ -88,6 +88,11 @@ Regras de segurança aplicadas no servidor:
 - Criação com IA: proposta de curso (`/painel/ia/criar-curso`) e questões a partir do material
   (aba Avaliações). Nada é publicado sem revisão: o curso nasce em rascunho e as questões só entram no banco aprovadas.
 - Assistente administrativo (`/painel/ia`): consultas somente leitura, limitadas às permissões do cargo.
+- Equipe de agentes (`/painel/ia/equipe`): o agente espião pesquisa na internet, só em páginas públicas, o que mais vende no
+  mercado de cursos e cita as fontes; os especialistas em Facebook, Instagram e TikTok escrevem publicações, roteiros e
+  calendários usando os cursos da escola e o último relatório do espião feito pela mesma pessoa. Nada é postado sozinho.
+  Cada busca na internet é cobrada pela Anthropic à parte dos tokens e entra no custo estimado. Exige `AI_PROVIDER=anthropic`
+  e a busca na web liberada na conta. Cargo: permissão `ai.assistant`. Os agentes ficam em `src/server/ai/team.ts`.
 - Governança (`/painel/ia/configuracoes`): liga/desliga por recurso, limite mensal de tokens, limite diário por
   usuário e consumo com custo estimado. Textos do material são tratados como dados, nunca como instruções.
 

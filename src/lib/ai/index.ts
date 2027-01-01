@@ -44,6 +44,9 @@ const PRICES: Record<string, { in: number; out: number }> = {
   "claude-fable-5-2": { in: 8, out: 40 },
 };
 
+/** Preço público de cada busca na internet, em micro-dólares (US$ 10 por mil buscas). */
+export const WEB_SEARCH_MICROS = 10_000;
+
 /** Custo estimado em micro-dólares; 0 quando o modelo não está na tabela. */
 export function estimateCostMicros(model: string, inputTokens: number, outputTokens: number) {
   const p = PRICES[model];

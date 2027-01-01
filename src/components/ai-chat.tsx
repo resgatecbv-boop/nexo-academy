@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition, type ReactNode } from "react";
-import { askAdminAction, askTutorAction, type ChatResult } from "@/app/actions/ai";
+import { askAdminAction, askTeamAgentAction, askTutorAction, type ChatResult } from "@/app/actions/ai";
 import { Alert, Button, cx } from "@/components/ui";
 
-export type ChatSource = { n: number; title: string; locator: string | null; lessonId: string | null };
+export type ChatSource = { n: number; title: string; locator: string | null; lessonId: string | null; url?: string };
 export type ChatMessage = { id: string; role: "user" | "assistant"; content: string; sources: ChatSource[] };
 
 /** Markdown mínimo e seguro: parágrafos, listas, títulos e negrito (sem HTML). */
@@ -57,7 +57,9 @@ export function ChatBubble({ m, courseId }: { m: ChatMessage; courseId?: string 
                   [{s.n}]{" "}
                   {courseId && s.lessonId
                     ? <Link className="text-brand hover:underline" href={`/aprender/${courseId}/aula/${s.lessonId}`}>{s.title}</Link>
-                    : s.title}
+                    : s.url && /^https?:\/\//i.test(s.url)
+                      ? <a className="break-words text-brand hover:underline" href={s.url} target="_blank" rel="noopener noreferrer nofollow">{s.title}</a>
+                      : s.title}
                   {s.locator ? ` · ${s.locator}` : ""}
                 </li>
               ))}
@@ -70,14 +72,17 @@ export function ChatBubble({ m, courseId }: { m: ChatMessage; courseId?: string 
 }
 
 export function AiChat({
-  kind, courseId, lessonId, conversationId: initialId, initial = [], quickActions = [], placeholder, compact = false,
+  kind, agent, courseId, lessonId, conversationId: initialId, initial = [], quickActions = [], placeholder, compact = false,
 }: {
-  kind: "tutor" | "admin";
+  kind: "tutor" | "admin" | "agent";
+  /** Identificador do agente da equipe (kind="agent"). */
+  agent?: string;
   courseId?: string;
   lessonId?: string;
   conversationId?: string;
   initial?: ChatMessage[];
-  quickActions?: { key: string; label: string }[];
+  /** Com `prompt`, o botão envia esse texto como pergunta; sem ele, envia a ação `key` ao tutor. */
+  quickActions?: { key: string; label: string; prompt?: string }[];
   placeholder?: string;
   compact?: boolean;
 }) {
@@ -98,6 +103,7 @@ export function AiChat({
     start(async () => {
       const res: ChatResult = kind === "tutor"
         ? await askTutorAction({ courseId: courseId!, conversationId, lessonId, action, message })
+        : kind === "agent" ? await askTeamAgentAction({ agent: agent!, conversationId, message })
         : await askAdminAction({ conversationId, message });
       if (!res.ok) {
         setError(res.error);
@@ -114,16 +120,16 @@ export function AiChat({
   return (
     <div className="space-y-3">
       <div className={cx("space-y-3 overflow-y-auto", compact ? "max-h-96" : "max-h-[60vh]")} aria-live="polite">
-        {messages.length === 0 && <p className="text-sm text-muted">{kind === "tutor" ? "Pergunte sobre o conteúdo do curso. As respostas se baseiam no material das aulas liberadas para você e indicam as fontes." : "Pergunte sobre indicadores, certificados, desempenho dos alunos ou vendas. O assistente só consulta dados; não altera nada."}</p>}
+        {messages.length === 0 && <p className="text-sm text-muted">{kind === "tutor" ? "Pergunte sobre o conteúdo do curso. As respostas se baseiam no material das aulas liberadas para você e indicam as fontes." : kind === "agent" ? "Escolha uma sugestão abaixo ou escreva o que você precisa." : "Pergunte sobre indicadores, certificados, desempenho dos alunos ou vendas. O assistente só consulta dados; não altera nada."}</p>}
         {messages.map((m) => <ChatBubble key={m.id} m={m} courseId={courseId} />)}
-        {pending && <p className="text-sm text-muted" role="status">Pensando…</p>}
+        {pending && <p className="text-sm text-muted" role="status">{kind === "agent" ? "Trabalhando… com pesquisa na internet, pode levar alguns minutos." : "Pensando…"}</p>}
         <div ref={endRef} />
       </div>
       {error && <Alert tone="error">{error}</Alert>}
       {quickActions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {quickActions.map((q) => (
-            <button key={q.key} type="button" disabled={pending} onClick={() => send("", q.key)}
+            <button key={q.key} type="button" disabled={pending} onClick={() => (q.prompt ? send(q.prompt) : send("", q.key))}
               className="rounded-full border border-line px-3 py-1.5 text-xs font-medium hover:border-brand hover:text-brand disabled:opacity-50">
               {q.label}
             </button>
@@ -138,7 +144,7 @@ export function AiChat({
           className="min-h-11 flex-1 resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm focus:border-brand focus:outline-none" />
         <Button type="submit" disabled={pending || !text.trim()}>Enviar</Button>
       </form>
-      <p className="text-xs text-muted">{kind === "tutor" ? "A IA pode errar. Confirme informações técnicas e normativas com o professor e com a norma vigente." : "A IA pode errar na interpretação. Os números vêm das consultas listadas em cada resposta."}</p>
+      <p className="text-xs text-muted">{kind === "tutor" ? "A IA pode errar. Confirme informações técnicas e normativas com o professor e com a norma vigente." : kind === "agent" ? "A IA pode errar. Confira as fontes e revise os textos antes de publicar; nada é postado automaticamente." : "A IA pode errar na interpretação. Os números vêm das consultas listadas em cada resposta."}</p>
     </div>
   );
 }
