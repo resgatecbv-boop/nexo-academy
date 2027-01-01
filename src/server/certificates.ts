@@ -1,18 +1,17 @@
 import { paperLogoKey } from "@/server/branding";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import QRCode from "qrcode";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { notify } from "@/server/notifications";
 import { sendMail } from "@/lib/mail";
-import { storage, sniffImage } from "@/lib/storage";
+import { storage } from "@/lib/storage";
 import { invalid, notFound } from "@/lib/errors";
 import { assertCan, type AuthContext } from "@/lib/rbac/context";
 import { MODALITIES } from "@/server/courses";
-import { hexToRgb } from "@/lib/color";
+import { NEXO_ORANGE } from "@/lib/theme";
+import { drawCertificate } from "@/server/certificate-pdf";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem 0/O, 1/I
 
@@ -48,6 +47,7 @@ export async function issueCertificate(enrollmentId: string, grade: number | nul
           code: newCertificateCode(), companyId: e.companyId, userId: e.userId, courseId: c.id, enrollmentId,
           studentName: e.user.name, courseTitle: c.title, workloadMinutes: c.workloadMinutes, grade, modality: MODALITIES[c.modality],
           companyName: e.company.branding?.displayName ?? e.company.name, signerName: s?.signerName ?? null, signerTitle: s?.signerTitle ?? null,
+          secondSignerName: s?.secondSignerName ?? null, secondSignerTitle: s?.secondSignerTitle ?? null,
           syllabus: c.syllabus, completedAt, expiresAt,
         },
       });
@@ -126,6 +126,8 @@ export async function revokeCertificate(ctx: AuthContext, id: string, reasonInpu
 export const settingsSchema = z.object({
   signerName: z.string().trim().max(120).optional().transform((v) => v || null),
   signerTitle: z.string().trim().max(120).optional().transform((v) => v || null),
+  secondSignerName: z.string().trim().max(120).optional().transform((v) => v || null),
+  secondSignerTitle: z.string().trim().max(120).optional().transform((v) => v || null),
   bodyText: z.string().trim().max(1000).optional().transform((v) => v || null),
   footerText: z.string().trim().max(500).optional().transform((v) => v || null),
 });
@@ -166,126 +168,60 @@ export async function notifyExpiring() {
 const fmtDate = (d: Date) => d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 const fmtShort = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-/** As fontes padrão do PDF usam WinAnsi: troca caracteres fora dela. */
-function safe(t: string) {
-  return t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x0A\x20-\x7E\xA0-\xFF–—•€]/g, "");
-}
+const DEFAULT_BODY = "concluiu com aproveitamento o treinamento {curso}, na modalidade {modalidade}, com carga horária de {carga}, em {data}.";
 
-function wrap(text: string, font: PDFFont, size: number, width: number) {
-  const lines: string[] = [];
-  for (const para of safe(text).split("\n")) {
-    let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
-      const test = line ? `${line} ${word}` : word;
-      if (font.widthOfTextAtSize(test, size) > width && line) { lines.push(line); line = word; } else line = test;
-    }
-    lines.push(line);
-  }
-  return lines;
-}
-
-function centered(page: PDFPage, text: string, y: number, font: PDFFont, size: number, color = rgb(0.12, 0.1, 0.09)) {
-  const t = safe(text);
-  const measured = font.widthOfTextAtSize(t, size);
-  size = measured > page.getWidth() - 100 ? size * (page.getWidth() - 100) / measured : size;
-  const w = font.widthOfTextAtSize(t, size);
-  page.drawText(t, { x: (page.getWidth() - w) / 2, y, size, font, color });
+/** Preenche o texto do certificado. O nome sai em destaque no alto, então "Certificamos que {aluno}" não se repete. */
+function fillBody(template: string | null | undefined, v: Record<string, string>) {
+  const own = template?.replace(/^\s*certificamos que\s+\{aluno\}\s*,?\s*/i, "");
+  const rest = own || DEFAULT_BODY;
+  const text = rest.replaceAll("**", "").replace(/\{(aluno|curso|modalidade|carga|data)\}/g, (_, k: string) => v[k]);
+  return { lead: template && own === template ? "Conferido a" : "Certificamos que", body: text };
 }
 
 export async function certificatePdf(rawCode: string) {
   const code = normalizeCode(rawCode);
   if (!code) return null;
-  const c = await db.certificate.findUnique({ where: { code }, include: { company: { include: { branding: true, certificateSettings: true } } } });
+  const c = await db.certificate.findUnique({
+    where: { code },
+    include: {
+      company: { include: { branding: true, certificateSettings: true } },
+      enrollment: { select: { practicals: { orderBy: { assessedAt: "desc" }, take: 1, select: { result: true } } } },
+    },
+  });
   if (!c) return null;
   const state = certificateState(c);
-  const brand = hexToRgb(c.company.branding?.primaryColor ?? "#FF8A00");
-  const color = rgb(brand.r / 255, brand.g / 255, brand.b / 255);
-  const pdf = await PDFDocument.create();
-  pdf.setTitle(safe(`Certificado - ${c.courseTitle}`));
-  pdf.setAuthor(safe(c.companyName));
-  pdf.setSubject(`Código ${c.code}`);
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const page = pdf.addPage([842, 595]); // A4 paisagem
-  const W = page.getWidth(), H = page.getHeight();
-  page.drawRectangle({ x: 18, y: 18, width: W - 36, height: H - 36, borderColor: color, borderWidth: 3 });
-  page.drawRectangle({ x: 26, y: 26, width: W - 52, height: H - 52, borderColor: color, borderWidth: 0.8, borderOpacity: 0.65 });
-
-  for (const x of [34, W - 86]) for (const y of [34, H - 86]) {
-    page.drawRectangle({ x, y, width: 52, height: 4, color });
-    page.drawRectangle({ x: x === 34 ? x : x + 48, y, width: 4, height: 52, color });
-  }
-  // logotipo da empresa (PNG ou JPEG)
-  const logoKey = c.company.branding?.logoKey;
-  let logoDrawn = false;
-  if (logoKey) {
-    const data = (await storage.get(paperLogoKey(logoKey))) ?? (await storage.get(logoKey));
-    const kind = data && sniffImage(data);
-    if (data && kind && (kind.mime === "image/png" || kind.mime === "image/jpeg")) {
-      const img = kind.mime === "image/png" ? await pdf.embedPng(data) : await pdf.embedJpg(data);
-      const s = Math.min(180 / img.width, 60 / img.height);
-      logoDrawn = true;
-      page.drawImage(img, { x: (W - img.width * s) / 2, y: H - 60 - img.height * s, width: img.width * s, height: img.height * s });
-    }
-  }
-  if (!logoDrawn) {
-    centered(page, c.companyName, H - 90, bold, 20, color);
-  }
-
-  centered(page, "CERTIFICADO", H - 165, bold, 40, color);
-  centered(page, "DE CONCLUSÃO", H - 190, regular, 14);
-
+  const b = c.company.branding, s = c.company.certificateSettings;
+  const paper = b?.logoKey ? await storage.get(paperLogoKey(b.logoKey)) : null;
+  const logo = b?.logoKey ? await storage.get(b.logoKey) : null;
+  const strong = (t: string) => `**${t.replaceAll("*", "")}**`;
   const hours = Math.round(c.workloadMinutes / 60);
-  const template = c.company.certificateSettings?.bodyText
-    ?? "Certificamos que {aluno} concluiu com aproveitamento o curso {curso}, na modalidade {modalidade}, com carga horária de {carga}, em {data}.";
-  const body = template
-    .replaceAll("{aluno}", c.studentName).replaceAll("{curso}", `"${c.courseTitle}"`).replaceAll("{modalidade}", c.modality.toLowerCase())
-    .replaceAll("{carga}", hours ? `${hours} horas` : "carga horária conforme o plano do curso").replaceAll("{data}", fmtDate(c.completedAt));
-  centered(page, c.studentName, H - 250, bold, 28, color);
-  page.drawLine({ start: { x: W / 2 - 220, y: H - 260 }, end: { x: W / 2 + 220, y: H - 260 }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6) });
-  let y = H - 295;
-  let bodySize = 14;
-  let bodyLines = wrap(body, regular, bodySize, 670);
-  while (bodyLines.length * (bodySize + 3) > 120 && bodySize > 8) { bodySize--; bodyLines = wrap(body, regular, bodySize, 670); }
-  const overflow = bodyLines.length * (bodySize + 3) > 120;
-  for (const line of (overflow ? bodyLines.slice(0, 9) : bodyLines)) { centered(page, line, y, regular, bodySize); y -= bodySize + 3; }
-  if (overflow) { centered(page, "Texto completo na página complementar.", 180, regular, 9); }
-  if (c.grade !== null) { centered(page, `Aproveitamento: ${c.grade}%`, y - 4, regular, 12); y -= 22; }
-
-  // assinatura
-  const sy = 125;
-  page.drawLine({ start: { x: 120, y: sy }, end: { x: 360, y: sy }, thickness: 0.8, color: rgb(0.2, 0.2, 0.2) });
-  const signer = c.signerName ?? c.companyName;
-  page.drawText(safe(signer), { x: 240 - regular.widthOfTextAtSize(safe(signer), 11) / 2, y: sy - 15, size: 11, font: bold });
-  if (c.signerTitle) page.drawText(safe(c.signerTitle), { x: 240 - regular.widthOfTextAtSize(safe(c.signerTitle), 10) / 2, y: sy - 29, size: 10, font: regular });
-
-  // QR Code e dados de validação
+  const workload = hours ? `${hours} ${hours === 1 ? "hora" : "horas"}` : null;
   const url = validationUrl(c.code);
-  const qr = await pdf.embedPng(await QRCode.toBuffer(url, { margin: 1, width: 240, errorCorrectionLevel: "M" }));
-  page.drawImage(qr, { x: W - 190, y: 60, width: 100, height: 100 });
-  const info = [`Código: ${c.code}`, `Emitido em ${fmtShort(c.issuedAt)}`, c.expiresAt ? `Válido até ${fmtShort(c.expiresAt)}` : "Sem data de vencimento", `Valide em ${url.replace(/^https?:\/\//, "")}`];
-  let iy = 150;
-  for (const t of info) { const s = safe(t); page.drawText(s, { x: W - 205 - regular.widthOfTextAtSize(s, 9), y: iy, size: 9, font: regular, color: rgb(0.3, 0.3, 0.3) }); iy -= 13; }
-  const footer = c.company.certificateSettings?.footerText;
-  if (footer) for (const [i, line] of wrap(footer, regular, 8, 520).slice(0, 3).entries()) page.drawText(line, { x: 60, y: 50 - i * 10, size: 8, font: regular, color: rgb(0.4, 0.4, 0.4) });
-
-  if (state !== "VALID") {
-    const label = state === "REVOKED" ? "REVOGADO" : "VENCIDO";
-    page.drawText(label, { x: W / 2 - bold.widthOfTextAtSize(label, 90) / 2, y: H / 2 - 30, size: 90, font: bold, color: rgb(0.8, 0.1, 0.1), opacity: 0.25 });
-  }
-
-  // Páginas complementares sem truncar o conteúdo programático.
-  function appendix(title: string, text: string) {
-    const lines = wrap(text, regular, 10, 720);
-    for (let offset = 0; offset < lines.length; offset += 30) {
-      const back = pdf.addPage([842, 595]);
-      back.drawRectangle({x:18,y:18,width:806,height:559,borderWidth:1,borderColor:color});
-      back.drawText(title, { x: 60, y: 530, size: 16, font: bold, color });
-      back.drawText(safe(c!.code), { x: 60, y: 508, size: 10, font: regular });
-      lines.slice(offset,offset+30).forEach((line,i)=>back.drawText(line,{x:60,y:480-i*14,size:10,font:regular}));
-    }
-  }
-  if (overflow) appendix("TEXTO COMPLEMENTAR DO CERTIFICADO", body);
-  if (c.syllabus) appendix("CONTEÚDO PROGRAMÁTICO", c.syllabus);
-  return { bytes: await pdf.save(), code: c.code, title: c.courseTitle };
+  const signer = { name: c.signerName ?? c.companyName, role: c.signerTitle ?? "" };
+  const facts: [string, string][] = [
+    ["Conclusão", fmtDate(c.completedAt)],
+    ...(workload ? [["Carga horária", workload] as [string, string]] : []),
+    ["Modalidade", c.modality],
+    ...(c.grade !== null ? [["Aproveitamento", `${c.grade}%`] as [string, string]] : []),
+    ...(c.enrollment.practicals[0]?.result === "PASSED" ? [["Avaliação prática", "Aprovado"] as [string, string]] : []),
+    ["Responsável", [signer.name, signer.role].filter(Boolean).join(". ")],
+  ];
+  const bytes = await drawCertificate({
+    code: c.code, url, title: c.courseTitle, studentName: c.studentName, companyName: c.companyName,
+    ...fillBody(s?.bodyText, { aluno: strong(c.studentName), curso: strong(c.courseTitle), modalidade: c.modality.toLowerCase(), carga: strong(workload ?? "conforme o plano do curso"), data: fmtDate(c.completedAt) }),
+    notes: [s?.footerText ?? "", c.expiresAt ? `Válido até ${fmtShort(c.expiresAt)}.` : ""],
+    issuedAt: `Emitido em ${fmtShort(c.issuedAt)}`,
+    signers: [signer, ...(c.secondSignerName ? [{ name: c.secondSignerName, role: c.secondSignerTitle ?? "" }] : [])],
+    syllabus: c.syllabus, facts,
+    closing: [
+      ...(s?.nexoArt ? ["Este certificado comprova a capacitação. A autorização para executar a atividade é responsabilidade da empresa."] : []),
+      `Confira a autenticidade pelo QR Code ou pelo código, em ${url.replace(/^https?:\/\//, "")}`,
+    ],
+    watermark: state === "REVOKED" ? "REVOGADO" : state === "EXPIRED" ? "VENCIDO" : null,
+    primary: b?.primaryColor ?? NEXO_ORANGE, accent: b?.accentColor ?? "#FFC21A",
+    // Quem tem a versão "papel" usa um logotipo claro no site: ele vai sobre a cor da marca.
+    logo: logo ? { data: logo, onColor: !!paper } : null,
+    nexoArt: !!s?.nexoArt,
+  });
+  return { bytes, code: c.code, title: c.courseTitle };
 }

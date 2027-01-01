@@ -1,3 +1,4 @@
+import { certificateArea } from "@/lib/certificate-area";
 import { describe, expect, it } from "vitest";
 import { isValidCnpj, isValidCpf, maskCpf } from "@/lib/format";
 import { contrastRatio, inkOn, readableOn } from "@/lib/color";
@@ -51,4 +52,12 @@ describe("utilitários", () => {
     parts[2] = Buffer.from("xxxx").toString("base64url");
     expect(() => decrypt(parts.join("."))).toThrow();
   });
+});
+
+describe("área do curso no certificado", () => {
+  it.each([
+    ["NR-35 Trabalho em Altura, Formação", "altura"], ["NR-33 Trabalhador Autorizado", "confinado"], ["Brigada de Incêndio", "incendio"],
+    ["NR-10 SEP", "eletricidade"], ["NR-12 Prensas e Similares", "maquinas"], ["NR-11 Operador de Empilhadeira", "cargas"],
+    ["Segurança com Produtos Químicos", "quimicos"], ["NR-31 Segurança e saúde no trabalho rural", "rural"], ["NR-01 Gerenciamento de Riscos", "seguranca"], ["Curso qualquer", "seguranca"],
+  ])("%s usa a foto %s", (title, photo) => expect(certificateArea(title).photo).toBe(photo));
 });

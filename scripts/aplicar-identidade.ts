@@ -6,7 +6,7 @@
  *   npm run identidade:aplicar -- --desfazer         # volta aos valores anteriores
  *   … --empresa=slug                                 # outra empresa (padrão: DEFAULT_COMPANY_SLUG)
  *
- * Não mexe em cursos, capas, textos nem certificados já emitidos.
+ * Não mexe em cursos, capas nem textos. Os dados dos certificados já emitidos não mudam, só o desenho do PDF.
  */
 import { db } from "../src/lib/db";
 import { applyIdentity, undoIdentity } from "../src/server/apply-identity";

@@ -9,6 +9,7 @@
     reiniciar         reinicia os três serviços
     verificar         confere a configuração de produção
     cursos [ARQUIVO]  importa os cursos prontos (nexo-cursos.zip) como rascunho, sem publicar
+    identidade [confirmar|desfazer]   mostra, aplica ou desfaz as cores, o logotipo e a arte do certificado da Nexo Academy
     criar-dono        cria o Proprietário (pede e-mail, nome e senha)
     backup            gera um backup agora (banco + arquivos)
     backups           lista os backups
@@ -505,6 +506,18 @@ function Import-Courses($file) {
   Warn "Apague o $(Split-Path $zip -Leaf) do servidor: ele tem o gabarito das provas."
 }
 
+function Set-Identity($mode) {
+  if (-not (Test-Path (Join-Path $App "scripts\aplicar-identidade.ts"))) { Fail "A versão instalada ainda não tem a identidade visual. Rode antes: $Root\nexo.ps1 atualizar" }
+  $tsx = @("tsx", "--tsconfig", "tsconfig.json", "scripts/aplicar-identidade.ts")
+  Import-EnvFile | Out-Null
+  switch ($mode) {
+    "" { Run "npx.cmd" $tsx $App; Say "Para aplicar: $Root\nexo.ps1 identidade confirmar" }
+    "confirmar" { Say "Backup antes de aplicar"; Do-Backup; Run "npx.cmd" ($tsx + "--confirmar") $App; Ok "Pronto. Atualize a página do site. Para voltar: $Root\nexo.ps1 identidade desfazer" }
+    "desfazer" { Say "Backup antes de desfazer"; Do-Backup; Run "npx.cmd" ($tsx + "--desfazer") $App; Ok "Pronto. O visual anterior voltou." }
+    default { Fail "Use: identidade, identidade confirmar ou identidade desfazer" }
+  }
+}
+
 function Schedule-Backup {
   $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$Root\nexo.ps1`" backup"
   $trigger = New-ScheduledTaskTrigger -Daily -At 3am
@@ -600,9 +613,10 @@ switch ($Comando) {
   "reiniciar" { Assert-Admin; Stop-NexoServices; Start-NexoServices }
   "verificar" { Import-EnvFile | Out-Null; Push-Location $App; try { & npx.cmd tsx --tsconfig tsconfig.json scripts/check-config.ts } finally { Pop-Location } }
   "cursos" { Assert-Admin; Import-Courses $Arg }
+  "identidade" { Assert-Admin; Set-Identity $Arg }
   "criar-dono" { Assert-Admin; Seed-Owner }
   "backup" { Do-Backup }
   "backups" { $v = Read-EnvFile; Get-ChildItem $v["BACKUP_DIR"] -Filter "nexo-*.tar.gz" | Sort-Object LastWriteTime -Descending | Format-Table Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } }, LastWriteTime -AutoSize }
   "restaurar" { Assert-Admin; Do-Restore $Arg }
-  default { Get-Content $PSCommandPath -TotalCount 19 -Encoding UTF8 | Select-Object -Skip 1 | ForEach-Object { Write-Host $_ } }
+  default { Get-Content $PSCommandPath -TotalCount 20 -Encoding UTF8 | Select-Object -Skip 1 | ForEach-Object { Write-Host $_ } }
 }

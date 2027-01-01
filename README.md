@@ -138,6 +138,17 @@ Curso com `bloqueio` no `curso.json` tem impedimento conhecido: entra sem certif
 O worker converte a apostila em páginas alguns segundos depois. Antes de publicar, a pessoa responsável técnica precisa
 aprovar o conteúdo e a escola precisa definir o preço.
 
+## Identidade visual da Nexo Academy
+
+```bash
+npm run identidade:aplicar                    # mostra o que mudaria, sem gravar
+npm run identidade:aplicar -- --confirmar     # aplica cores, logotipo e arte do certificado
+npm run identidade:aplicar -- --desfazer      # volta ao visual anterior
+```
+
+No Windows Server: `C:\nexo\nexo.ps1 identidade`, `identidade confirmar` e `identidade desfazer` (com backup antes).
+Os nomes que assinam o certificado ficam em **Certificados › Modelo** e valem para os próximos emitidos.
+
 ## Comunidade
 
 Mural em `/comunidade` (menu do aluno e menu inferior do celular): espaço "Geral" da escola e um espaço por curso,

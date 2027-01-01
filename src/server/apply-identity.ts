@@ -25,8 +25,10 @@ export async function applyIdentity(companyId: string, apply: boolean) {
   const logos = await Promise.all(["nexo-logo-branca.png", "nexo-logo-laranja.png"].map((f) => readFile(path.join(process.cwd(), "public/brand", f))));
   const current = b.logoKey ? await storage.get(b.logoKey) : null;
   const newLogo = !current?.equals(logos[0]);
-  const changes = FIELDS.filter((f) => (f === "logoKey" ? newLogo : before[f] !== NEXO_IDENTITY[f]))
+  const art = (await db.certificateSettings.findUnique({ where: { companyId }, select: { nexoArt: true } }))?.nexoArt ?? false;
+  const changes: { field: string; from: string | null; to: string }[] = FIELDS.filter((f) => (f === "logoKey" ? newLogo : before[f] !== NEXO_IDENTITY[f]))
     .map((field) => ({ field, from: before[field], to: field === "logoKey" ? logoKey : NEXO_IDENTITY[field] }));
+  if (!art) changes.push({ field: "certificado", from: "sem fotos", to: "fotos por área e selo da Nexo Academy" });
   if (!apply || !changes.length) return changes;
 
   // Só a primeira aplicação guarda o "antes": rodar de novo não pode trocar a cópia pelos valores já novos.
@@ -37,6 +39,7 @@ export async function applyIdentity(companyId: string, apply: boolean) {
   }
   await db.$transaction(async (tx) => {
     await tx.branding.update({ where: { companyId }, data: { ...NEXO_IDENTITY, ...(newLogo ? { logoKey, logoVersion: b.logoVersion + 1 } : {}) } });
+    await tx.certificateSettings.upsert({ where: { companyId }, create: { companyId, nexoArt: true }, update: { nexoArt: true } });
     await audit({ action: "branding.updated", companyId, entityType: "branding", entityId: companyId, metadata: { origem: "identidade:aplicar", antes: before } }, tx);
   });
   return changes;
@@ -49,6 +52,7 @@ export async function undoIdentity(companyId: string) {
   const before = JSON.parse(raw.toString());
   await db.$transaction(async (tx) => {
     await tx.branding.update({ where: { companyId }, data: { ...before, logoVersion: { increment: 1 } } });
+    await tx.certificateSettings.updateMany({ where: { companyId }, data: { nexoArt: false } });
     await audit({ action: "branding.updated", companyId, entityType: "branding", entityId: companyId, metadata: { origem: "identidade:aplicar --desfazer", depois: before } }, tx);
   });
   await storage.remove(backupKey(companyId));

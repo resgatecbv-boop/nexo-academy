@@ -1051,33 +1051,35 @@ enum CertificateStatus {
 }
 
 model Certificate {
-  id               String            @id @default(cuid())
-  code             String            @unique // código público de validação
-  companyId        String
-  company          Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  userId           String
-  user             User              @relation(fields: [userId], references: [id], onDelete: Restrict)
-  courseId         String
-  course           Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  enrollmentId     String            @unique
-  enrollment       Enrollment        @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+  id                String            @id @default(cuid())
+  code              String            @unique // código público de validação
+  companyId         String
+  company           Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  courseId          String
+  course            Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  enrollmentId      String            @unique
+  enrollment        Enrollment        @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
   // instantâneo no momento da emissão (o certificado não muda se o cadastro mudar)
-  studentName      String
-  courseTitle      String
-  workloadMinutes  Int
-  grade            Int?
-  modality         String
-  companyName      String
-  signerName       String?
-  signerTitle      String?
-  syllabus         String?
-  issuedAt         DateTime          @default(now())
-  completedAt      DateTime
-  expiresAt        DateTime?
-  status           CertificateStatus @default(VALID)
-  revokedAt        DateTime?
-  revokedReason    String?
-  expiryNotifiedAt DateTime?
+  studentName       String
+  courseTitle       String
+  workloadMinutes   Int
+  grade             Int?
+  modality          String
+  companyName       String
+  signerName        String?
+  signerTitle       String?
+  secondSignerName  String?
+  secondSignerTitle String?
+  syllabus          String?
+  issuedAt          DateTime          @default(now())
+  completedAt       DateTime
+  expiresAt         DateTime?
+  status            CertificateStatus @default(VALID)
+  revokedAt         DateTime?
+  revokedReason     String?
+  expiryNotifiedAt  DateTime?
 
   @@index([companyId, status])
   @@index([userId])
@@ -1085,12 +1087,15 @@ model Certificate {
 }
 
 model CertificateSettings {
-  companyId   String  @id
-  company     Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  signerName  String?
-  signerTitle String?
-  bodyText    String? // texto com {aluno}, {curso}, {carga}, {data}
-  footerText  String? // ex.: base legal, registro, endereço
+  companyId         String  @id
+  company           Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  signerName        String?
+  signerTitle       String?
+  secondSignerName  String? // segunda assinatura (ex.: direção)
+  secondSignerTitle String?
+  nexoArt           Boolean @default(false) // fotos por área e selo da Nexo Academy (ligado por identidade:aplicar)
+  bodyText          String? // texto com {aluno}, {curso}, {carga}, {data}
+  footerText        String? // ex.: base legal, registro, endereço
 }
 
 // ───────────── Etapa 5: inteligência artificial ─────────────

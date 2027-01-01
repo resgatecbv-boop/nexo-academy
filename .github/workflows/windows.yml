@@ -1,7 +1,7 @@
 name: Importação de cursos no Windows
 on:
   pull_request:
-    paths: ['deploy/windows/**', 'scripts/importar-cursos.ts', 'src/server/course-import.ts', '.github/workflows/windows.yml']
+    paths: ['deploy/windows/**', 'scripts/importar-cursos.ts', 'scripts/aplicar-identidade.ts', 'src/server/apply-identity.ts', 'src/server/course-import.ts', '.github/workflows/windows.yml']
 permissions:
   contents: read
 jobs:
@@ -49,6 +49,17 @@ jobs:
           $r = & "$env:PGBIN\psql.exe" -U nexo -h 127.0.0.1 -d nexo -Atc 'select count(*) from \"Course\" where status=''DRAFT'' and \"priceCents\" is null'
           if ("$r".Trim() -ne "1") { Write-Host "Esperava 1 rascunho, achei: $r"; exit 1 }
           if (Get-ChildItem C:\nexo\dados -Filter "cursos-*") { Write-Host "A pasta temporária com o gabarito ficou no servidor."; exit 1 }
+      - name: Identidade visual, mostrar, aplicar e desfazer
+        run: |
+          $env:PGPASSWORD = "nexo"
+          function Cor { "$(& "$env:PGBIN\psql.exe" -U nexo -h 127.0.0.1 -d nexo -Atc 'select \"primaryColor\" from \"Branding\" limit 1')".Trim() }
+          & "$env:PGBIN\psql.exe" -U nexo -h 127.0.0.1 -d nexo -c 'update \"Branding\" set \"primaryColor\"=''#112233'''
+          C:\nexo\nexo.ps1 identidade; if (-not $?) { exit 1 }
+          if ((Cor) -ne "#112233") { Write-Host "Mostrar não pode gravar: $(Cor)"; exit 1 }
+          C:\nexo\nexo.ps1 identidade confirmar; if (-not $?) { exit 1 }
+          if ((Cor) -ne "#FF8A00") { Write-Host "Não aplicou: $(Cor)"; exit 1 }
+          C:\nexo\nexo.ps1 identidade desfazer; if (-not $?) { exit 1 }
+          if ((Cor) -ne "#112233") { Write-Host "Não desfez: $(Cor)"; exit 1 }
       - name: Sem o arquivo, para com erro
         run: |
           Remove-Item "$env:USERPROFILE\Desktop\nexo-cursos.zip"
