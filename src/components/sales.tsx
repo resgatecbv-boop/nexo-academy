@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { PRICE_UNDEFINED } from "@/lib/price";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { readableOn, shade } from "@/lib/color";
@@ -66,7 +67,8 @@ export function WhatsAppButton({ href, className, label = "Tirar dúvidas" }: { 
   );
 }
 
-export function SalesPrice({ price, promo, className }: { price: number; promo?: number | null; className?: string }) {
+export function SalesPrice({ price, promo, className }: { price: number | null; promo?: number | null; className?: string }) {
+  if (price === null) return <p className={cx("font-extrabold", className)}>{PRICE_UNDEFINED}</p>;
   const final = promo ?? price;
   if (final <= 0) return <p className={cx("font-extrabold text-brand", className)}>Gratuito</p>;
   return (

@@ -64,7 +64,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ orgId
             {enrollments.length === 0 ? <EmptyState title="Nenhuma matrícula por licença" /> : (
               <Table>
                 <thead><tr><Th>Curso</Th><Th>Situação</Th><Th>Progresso</Th><Th>Desde</Th></tr></thead>
-                <tbody>{enrollments.map((x) => <tr key={x.id}><Td>{x.course.title}</Td><Td>{ENR[x.status] ?? x.status}</Td><Td>{x.progressPercent}%</Td><Td>{formatDate(x.enrolledAt)}</Td></tr>)}</tbody>
+                <tbody>{enrollments.map((x) => <tr key={x.id}><Td>{x.course.title}{x.edition > 1 ? ` (${x.edition}ª edição)` : ""}</Td><Td>{ENR[x.status] ?? x.status}</Td><Td>{x.progressPercent}%</Td><Td>{formatDate(x.enrolledAt)}</Td></tr>)}</tbody>
               </Table>
             )}
           </Card>

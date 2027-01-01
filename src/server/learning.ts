@@ -8,6 +8,8 @@ import { can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, canViewCourseStudents } from "@/server/course-access";
 import { emailSchema } from "@/server/validation";
 import { refreshCompletion } from "@/server/completion";
+import { coursePrice } from "@/lib/price";
+import { accessEnded, CURRENT, currentKey, isFinished, openNewEdition } from "@/server/enrollments";
 
 // ============================================================ matrículas
 
@@ -16,36 +18,60 @@ function expiresFor(accessDays: number | null, from = new Date()) {
 }
 
 /** Matrícula manual pela gestão (por e-mail de um usuário já vinculado à empresa). */
-export async function enrollByEmail(ctx: AuthContext, courseId: string, emailInput: unknown) {
+export async function enrollByEmail(ctx: AuthContext, courseId: string, emailInput: unknown, opts: { renew?: boolean } = {}) {
   const course = await db.course.findUnique({ where: { id: courseId }, include: { instructors: true } });
   if (!course || course.companyId !== ctx.companyId) throw notFound("Curso não encontrado.");
   if (!can(ctx, "enrollments.manage")) throw forbidden("Você não tem permissão para matricular alunos.");
   if (course.status === "ARCHIVED") throw invalid("Curso arquivado não recebe matrículas.");
+  if (course.status === "DRAFT") throw invalid("Este curso ainda é um rascunho. Ele precisa ser aprovado e publicado antes de receber alunos.");
   const email = emailSchema.parse(emailInput);
   const m = await db.membership.findFirst({ where: { companyId: course.companyId, status: "ACTIVE", user: { email } }, include: { user: true } });
   if (!m) throw invalid("Nenhum usuário ativo desta empresa com este e-mail. Cadastre a pessoa em Usuários primeiro.");
-  return upsertEnrollment(ctx, course, m.userId, "MANUAL");
+  return upsertEnrollment(ctx, course, m.userId, "MANUAL", opts.renew);
 }
 
-/** Matrícula do próprio aluno em curso gratuito publicado. Cursos pagos passam pelo checkout (Etapa 3). */
-export async function selfEnroll(ctx: AuthContext, courseId: string) {
+/**
+ * Matrícula do próprio aluno em curso gratuito publicado. Cursos pagos passam pelo checkout.
+ * Com renew, quem já concluiu começa uma nova edição (curso gratuito ou assinatura em dia).
+ */
+export async function selfEnroll(ctx: AuthContext, courseId: string, opts: { renew?: boolean } = {}) {
   if (!can(ctx, "learning.self")) throw forbidden();
   const course = await db.course.findUnique({ where: { id: courseId } });
   if (!course || course.companyId !== ctx.companyId || course.status !== "PUBLISHED" || course.isTemplate) throw notFound("Curso não encontrado.");
   const now = new Date();
   if ((course.publishAt && course.publishAt > now) || (course.closeAt && course.closeAt < now)) throw invalid("As matrículas deste curso não estão abertas.");
-  const price = course.promoPriceCents ?? course.priceCents;
+  if (opts.renew) {
+    const cur = await db.enrollment.findUnique({ where: currentKey(ctx.userId, courseId) });
+    if (cur && canRestartWithSubscription(cur)) return startNewEdition(ctx, course, cur, { source: "SUBSCRIPTION", subscriptionId: cur.subscriptionId, expiresAt: cur.expiresAt });
+  }
+  const price = coursePrice(course);
+  if (price === null) throw invalid("O preço deste curso ainda não foi definido. Fale com a escola.");
   if (price > 0) throw invalid("Este curso é pago: finalize a compra pela página do curso.");
-  return upsertEnrollment(ctx, course, ctx.userId, "SELF");
+  return upsertEnrollment(ctx, course, ctx.userId, "SELF", opts.renew);
 }
 
-async function upsertEnrollment(ctx: AuthContext, course: { id: string; title: string; companyId: string; accessDays: number | null }, userId: string, source: "MANUAL" | "SELF") {
-  const existing = await db.enrollment.findUnique({ where: { userId_courseId: { userId, courseId: course.id } } });
+/** Assinante com acesso em dia pode refazer um curso concluído sem nova compra. */
+export function canRestartWithSubscription(e: Pick<Enrollment, "status" | "source" | "completedAt" | "expiresAt">) {
+  return e.source === "SUBSCRIPTION" && e.status === "COMPLETED" && !accessEnded(e);
+}
+
+async function startNewEdition(ctx: AuthContext, course: { id: string; title: string; companyId: string }, prev: Enrollment, data: Parameters<typeof openNewEdition>[2]) {
+  return db.$transaction(async (tx) => {
+    const row = await openNewEdition(tx, prev, data);
+    if (data.source === "MANUAL") await notify(tx, course.companyId, [prev.userId], { kind: "enrollment", title: "Nova edição liberada", body: `Você pode refazer "${course.title}" desde o início.`, url: `/aprender/${course.id}` });
+    await audit({ action: "enrollment.renewed", companyId: course.companyId, actorUserId: ctx.userId, entityType: "enrollment", entityId: row.id, metadata: { userId: prev.userId, courseId: course.id, source: data.source, edition: row.edition, previousId: prev.id }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
+    return row;
+  });
+}
+
+async function upsertEnrollment(ctx: AuthContext, course: { id: string; title: string; companyId: string; accessDays: number | null }, userId: string, source: "MANUAL" | "SELF", renew = false) {
+  const existing = await db.enrollment.findUnique({ where: currentKey(userId, course.id) });
   if (existing && existing.status === "ACTIVE" && (!existing.expiresAt || existing.expiresAt > new Date())) throw conflict("Esta pessoa já está matriculada neste curso.");
-  if (existing?.status === "COMPLETED") throw conflict("Esta pessoa já concluiu este curso.");
+  if (existing && renew && isFinished(existing)) return startNewEdition(ctx, course, existing, { source, expiresAt: expiresFor(course.accessDays) });
+  if (existing?.status === "COMPLETED") throw conflict(source === "MANUAL" ? "Esta pessoa já concluiu este curso. Para ela refazer, marque a opção de nova edição." : "Você já concluiu este curso. Use a opção de refazer na página do curso.");
   const e = await db.$transaction(async (tx) => {
     const row = existing
-      ? await tx.enrollment.update({ where: { id: existing.id }, data: { status: "ACTIVE", source, enrolledAt: new Date(), expiresAt: expiresFor(course.accessDays), cancelledAt: null } })
+      ? await tx.enrollment.update({ where: { id: existing.id }, data: { status: isFinished(existing) ? "COMPLETED" : "ACTIVE", source, enrolledAt: new Date(), expiresAt: expiresFor(course.accessDays), cancelledAt: null } })
       : await tx.enrollment.create({ data: { companyId: course.companyId, userId, courseId: course.id, source, expiresAt: expiresFor(course.accessDays) } });
     if (source === "MANUAL") await notify(tx, course.companyId, [userId], { kind: "enrollment", title: "Novo curso liberado", body: `Você foi matriculado em "${course.title}".`, url: `/aprender/${course.id}` });
     await audit({ action: "enrollment.created", companyId: course.companyId, actorUserId: ctx.userId, entityType: "enrollment", entityId: row.id, metadata: { userId, courseId: course.id, source }, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
@@ -58,6 +84,7 @@ export async function cancelEnrollment(ctx: AuthContext, enrollmentId: string) {
   if (!can(ctx, "enrollments.manage")) throw forbidden();
   const e = await db.enrollment.findUnique({ where: { id: enrollmentId } });
   if (!e || e.companyId !== ctx.companyId) throw notFound();
+  if (e.archiveKey) throw invalid("Esta é uma edição anterior, guardada no histórico. Ela não dá acesso ao curso.");
   await db.$transaction(async (tx) => {
     await tx.enrollment.update({ where: { id: enrollmentId }, data: { status: "CANCELLED", cancelledAt: new Date() } });
     await audit({ action: "enrollment.cancelled", companyId: e.companyId, actorUserId: ctx.userId, entityType: "enrollment", entityId: e.id, ip: ctx.ip, userAgent: ctx.userAgent }, tx);
@@ -74,6 +101,7 @@ export async function listCourseStudents(ctx: AuthContext, courseId: string) {
       user: { select: { id: true, name: true, email: true } },
       attempts: { where: { status: { not: "IN_PROGRESS" } }, select: { score: true, passed: true, exam: { select: { kind: true } } } },
       practicals: { orderBy: { assessedAt: "desc" }, take: 1, include: { evaluator: { select: { name: true } } } },
+      attendances: { orderBy: { recordedAt: "desc" }, take: 1, include: { recordedBy: { select: { name: true } } } },
       certificate: { select: { code: true, status: true } },
     },
   });
@@ -122,7 +150,7 @@ export async function getStudentCourse(ctx: AuthContext, courseId: string) {
   });
   if (!course || course.companyId !== ctx.companyId) throw notFound("Curso não encontrado.");
   const manager = canManageCourse(ctx, course);
-  const enrollment = await db.enrollment.findUnique({ where: { userId_courseId: { userId: ctx.userId, courseId } } });
+  const enrollment = await db.enrollment.findUnique({ where: currentKey(ctx.userId, courseId) });
   const enrolled = !!enrollment && isActive(enrollment);
   if (!enrolled && !manager) {
     if (enrollment?.expiresAt && enrollment.expiresAt <= new Date()) throw forbidden("Seu acesso a este curso expirou.");
@@ -203,7 +231,7 @@ const MAX_SPEED = 2;          // velocidade máxima do player
 async function loadItemForStudent(ctx: AuthContext, itemId: string) {
   const item = await db.lessonItem.findUnique({ where: { id: itemId }, include: { lesson: { select: { id: true, courseId: true } }, asset: true } });
   if (!item) throw notFound();
-  const e = await db.enrollment.findUnique({ where: { userId_courseId: { userId: ctx.userId, courseId: item.lesson.courseId } } });
+  const e = await db.enrollment.findUnique({ where: currentKey(ctx.userId, item.lesson.courseId) });
   if (!e || e.companyId !== ctx.companyId || !isActive(e)) throw forbidden("Matrícula inválida ou expirada.");
   const lp = await db.lessonProgress.findUnique({ where: { enrollmentId_lessonId: { enrollmentId: e.id, lessonId: item.lessonId } } });
   if (!lp) throw forbidden("Abra a aula antes de registrar progresso.");
@@ -316,7 +344,7 @@ export async function recomputeEnrollment(enrollmentId: string) {
 
 export async function myLearning(ctx: AuthContext) {
   const rows = await db.enrollment.findMany({
-    where: { userId: ctx.userId, companyId: ctx.companyId ?? undefined, status: { in: ["ACTIVE", "COMPLETED"] } },
+    where: { userId: ctx.userId, ...CURRENT, companyId: ctx.companyId ?? undefined, status: { in: ["ACTIVE", "COMPLETED"] } },
     orderBy: [{ lastAccessAt: { sort: "desc", nulls: "last" } }, { enrolledAt: "desc" }],
     include: { course: { select: { id: true, title: true, coverAssetId: true, coverKey: true, coverVersion: true, workloadMinutes: true, modality: true, _count: { select: { lessons: true } } } } },
   });
@@ -345,7 +373,7 @@ export async function catalog(ctx: AuthContext) {
       orderBy: { title: "asc" },
       include: { category: { select: { name: true } }, owner: { select: { name: true } }, _count: { select: { lessons: true } } },
     }),
-    db.enrollment.findMany({ where: { userId: ctx.userId, status: { in: ["ACTIVE", "COMPLETED"] } }, select: { courseId: true } }),
+    db.enrollment.findMany({ where: { userId: ctx.userId, ...CURRENT, status: { in: ["ACTIVE", "COMPLETED"] } }, select: { courseId: true } }),
   ]);
   const enrolled = new Set(mine.map((m) => m.courseId));
   return courses.map((c) => ({ ...c, enrolled: enrolled.has(c.id), open: !c.closeAt || c.closeAt > now }));

@@ -1,3 +1,4 @@
+import { priceLabel } from "@/lib/price";
 import { requirePermission } from "@/lib/auth/current";
 import { appUrl } from "@/lib/mail";
 import { formatCurrency } from "@/lib/format";
@@ -49,7 +50,7 @@ export default async function AffiliatePage() {
             <div key={c.id} className="space-y-1 border-b border-line pb-3 last:border-0">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="font-medium">{c.title}</span>
-                <span className="text-muted">{formatCurrency(coursePrice(c))} · comissão {(c.affiliateBp! / 100).toLocaleString("pt-BR")}%</span>
+                <span className="text-muted">{priceLabel(coursePrice(c))} · comissão {(c.affiliateBp! / 100).toLocaleString("pt-BR")}%</span>
               </div>
               <CopyLink url={appUrl(`/a/${p.affiliateCode}?c=${c.slug}`)} />
             </div>

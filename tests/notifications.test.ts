@@ -18,6 +18,7 @@ describe("avisos e notificações no celular", () => {
     const { ctx: admin } = await makeUser({ companyId: company.id, roleKey: "company_admin" });
     const { user, ctx: aluno } = await makeUser({ companyId: company.id });
     const c = await course(company.id, admin);
+    await db.course.update({ where: { id: c.id }, data: { status: "PUBLISHED" } });
     await learning.enrollByEmail(admin, c.id, user.email);
     const items = await N.myNotifications(aluno);
     expect(items[0]).toMatchObject({ kind: "enrollment", title: "Novo curso liberado", url: `/aprender/${c.id}` });

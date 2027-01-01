@@ -37,9 +37,28 @@ export async function courseStatusAction(_: ActionState, fd: FormData): Promise<
   try {
     const ctx = await requireAuth();
     const s = str(fd, "status");
+    if (s === "PUBLISHED" && str(fd, "confirm") !== "on") return { error: "Marque a confirmação de que você revisou o curso." };
     await courses.setCourseStatus(ctx, str(fd, "courseId"), s === "PUBLISHED" ? "PUBLISHED" : s === "ARCHIVED" ? "ARCHIVED" : "DRAFT");
     revalidatePath(`/painel/cursos/${str(fd, "courseId")}`, "layout");
     return { ok: true, message: s === "PUBLISHED" ? "Curso publicado." : s === "ARCHIVED" ? "Curso arquivado." : "Curso voltou para rascunho." };
+  } catch (e) { return toActionState(e); }
+}
+
+export async function requestApprovalAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await requireAuth();
+    await courses.requestApproval(ctx, str(fd, "courseId"));
+    revalidatePath(`/painel/cursos/${str(fd, "courseId")}`, "layout");
+    return { ok: true, message: "Curso enviado para aprovação." };
+  } catch (e) { return toActionState(e); }
+}
+
+export async function returnCourseAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const ctx = await requireAuth();
+    await courses.returnForChanges(ctx, str(fd, "courseId"), fd.get("note"));
+    revalidatePath(`/painel/cursos/${str(fd, "courseId")}`, "layout");
+    return { ok: true, message: "Curso devolvido para ajustes." };
   } catch (e) { return toActionState(e); }
 }
 
@@ -201,7 +220,7 @@ export async function deleteAssetAction(_: ActionState, fd: FormData): Promise<A
 export async function enrollAction(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await requireAuth();
-    await learning.enrollByEmail(ctx, str(fd, "courseId"), fd.get("email"));
+    await learning.enrollByEmail(ctx, str(fd, "courseId"), fd.get("email"), { renew: str(fd, "renew") === "on" });
     revalidatePath(`/painel/cursos/${str(fd, "courseId")}/alunos`);
     return { ok: true, message: "Matrícula realizada." };
   } catch (e) { return toActionState(e); }
@@ -219,7 +238,7 @@ export async function cancelEnrollmentAction(_: ActionState, fd: FormData): Prom
 export async function selfEnrollAction(_: ActionState, fd: FormData): Promise<ActionState> {
   try {
     const ctx = await requireAuth();
-    await learning.selfEnroll(ctx, str(fd, "courseId"));
+    await learning.selfEnroll(ctx, str(fd, "courseId"), { renew: str(fd, "renew") === "on" });
   } catch (e) { return toActionState(e); }
   redirect(`/aprender/${str(fd, "courseId")}`);
 }

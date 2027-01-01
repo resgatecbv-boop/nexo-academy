@@ -1,3 +1,4 @@
+import { priceLabel } from "@/lib/price";
 import Link from "next/link";
 import { can } from "@/lib/rbac/context";
 import { formatCurrency, formatDate } from "@/lib/format";
@@ -16,7 +17,7 @@ export default async function LicensesPage({ params }: { params: Promise<{ orgId
   const { orgId } = await params;
   const { ctx, s } = await loadOrg(orgId);
   const [bal, list, courses] = await Promise.all([licenseBalance(orgId), listLicenses(ctx, orgId), corporateCourses(s.org.companyId)]);
-  const paid = courses.filter((c) => coursePrice(c) > 0);
+  const paid = courses.filter((c) => (coursePrice(c) ?? 0) > 0);
   const testMode = (() => { try { return getPaymentProvider().testMode; } catch { return null; } })();
   return (
     <>
@@ -56,7 +57,7 @@ export default async function LicensesPage({ params }: { params: Promise<{ orgId
               <h2 className="font-semibold">Comprar licenças em lote</h2>
               {testMode === null ? <Alert tone="error">Os pagamentos on-line ainda não estão configurados. Fale com a escola.</Alert> : testMode && <Alert>Pagamentos em ambiente de teste: nenhum valor real é cobrado.</Alert>}
               <p className="text-sm text-muted">As licenças entram no saldo quando o pagamento é confirmado. Ninguém é matriculado automaticamente na compra: a distribuição é feita pela matriz ou manualmente. Acompanhe em <Link className="underline" href="/pedidos">Meus pedidos</Link>.</p>
-              {paid.length ? <BuyLicensesForm orgId={orgId} courses={paid.map((c) => ({ id: c.id, title: c.title, price: formatCurrency(coursePrice(c)) }))} /> : <p className="text-sm text-muted">Nenhum curso pago publicado.</p>}
+              {paid.length ? <BuyLicensesForm orgId={orgId} courses={paid.map((c) => ({ id: c.id, title: c.title, price: priceLabel(coursePrice(c)) }))} /> : <p className="text-sm text-muted">Nenhum curso pago publicado.</p>}
             </Card>
           )}
           {can(ctx, "corporate.admin") && (

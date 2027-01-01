@@ -7,7 +7,7 @@ import type { ActionState } from "@/lib/errors";
 export type CourseFormValues = {
   id?: string; title?: string; code?: string; subtitle?: string | null; description?: string | null; objectives?: string | null;
   targetAudience?: string | null; prerequisitesText?: string | null; syllabus?: string | null; workloadMinutes?: number; modality?: string; level?: string;
-  categoryId?: string | null; ownerId?: string; introVideoUrl?: string | null; priceCents?: number; promoPriceCents?: number | null; accessDays?: number | null;
+  categoryId?: string | null; ownerId?: string; introVideoUrl?: string | null; priceCents?: number | null; promoPriceCents?: number | null; accessDays?: number | null;
   publishAt?: Date | null; closeAt?: Date | null; offerEndsAt?: Date | null; minGrade?: number | null; minAttendance?: number | null; requiresPractical?: boolean; certificateEnabled?: boolean; certificateValidityMonths?: number | null; isTemplate?: boolean;
   instructorIds?: string[];
 };
@@ -73,7 +73,7 @@ export function CourseForm({ action, values = {}, categories, teachers, modaliti
               <div className="grid gap-4 sm:grid-cols-4">
                 <Field label="Carga horária (h)" name="workloadHours" error={e?.workloadHours}><Input name="workloadHours" inputMode="decimal" defaultValue={v.workloadMinutes ? String(v.workloadMinutes / 60).replace(".", ",") : ""} /></Field>
                 <Field label="Validade do acesso (dias)" name="accessDays" error={e?.accessDays} hint="Vazio = sem prazo"><Input name="accessDays" inputMode="numeric" defaultValue={v.accessDays ?? ""} /></Field>
-                <Field label="Preço (R$)" name="price" error={e?.price} hint="Vazio = gratuito"><Input name="price" inputMode="decimal" defaultValue={money(v.priceCents || null)} /></Field>
+                <Field label="Preço (R$)" name="price" error={e?.price} hint="Vazio = a definir (não vende). Para oferecer de graça, digite 0."><Input name="price" inputMode="decimal" defaultValue={money(v.priceCents)} /></Field>
                 <Field label="Preço promocional (R$)" name="promoPrice" error={e?.promoPrice}><Input name="promoPrice" inputMode="decimal" defaultValue={money(v.promoPriceCents)} /></Field>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -86,7 +86,7 @@ export function CourseForm({ action, values = {}, categories, teachers, modaliti
             <Section title="Critérios de conclusão">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Nota mínima (0 a 100)" name="minGrade" error={e?.minGrade} hint="Nas provas finais, quando a prova não define a sua. Padrão: 70."><Input name="minGrade" inputMode="numeric" defaultValue={v.minGrade ?? ""} /></Field>
-                <Field label="Frequência mínima (%)" name="minAttendance" error={e?.minAttendance} hint="Para cursos presenciais e híbridos."><Input name="minAttendance" inputMode="numeric" defaultValue={v.minAttendance ?? ""} /></Field>
+                <Field label="Frequência mínima (%)" name="minAttendance" error={e?.minAttendance} hint="Obrigatória para publicar curso presencial ou híbrido. Sem a frequência registrada, o certificado não sai."><Input name="minAttendance" inputMode="numeric" defaultValue={v.minAttendance ?? ""} /></Field>
               </div>
               <Check name="requiresPractical" checked={v.requiresPractical} label="Exige avaliação prática registrada por instrutor" />
               <Check name="certificateEnabled" checked={v.certificateEnabled} label="Emite certificado automaticamente ao concluir" />

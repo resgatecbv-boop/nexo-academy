@@ -1,3 +1,4 @@
+import { CURRENT } from "@/server/enrollments";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
@@ -43,7 +44,7 @@ async function spaceAccess(ctx: AuthContext, courseId: string | null) {
   if (moderator) return { companyId, moderator, enabled: !!c?.communityEnabled, courseTitle: course.title };
   const staff = await isCourseStaff(ctx, courseId);
   if (!staff) {
-    const e = await db.enrollment.findFirst({ where: { userId: ctx.userId, courseId, status: { in: ["ACTIVE", "COMPLETED"] } }, select: { id: true } });
+    const e = await db.enrollment.findFirst({ where: { userId: ctx.userId, courseId, ...CURRENT, status: { in: ["ACTIVE", "COMPLETED"] } }, select: { id: true } });
     if (!e) throw forbidden("Este espaço é só para os alunos do curso.");
   }
   return { companyId, moderator: staff, enabled: !!c?.communityEnabled, courseTitle: course.title };
@@ -57,7 +58,7 @@ export async function listSpaces(ctx: AuthContext): Promise<Space[]> {
     : {
         companyId,
         OR: [
-          { enrollments: { some: { userId: ctx.userId, status: { in: ["ACTIVE" as const, "COMPLETED" as const] } } } },
+          { enrollments: { some: { userId: ctx.userId, ...CURRENT, status: { in: ["ACTIVE" as const, "COMPLETED" as const] } } } },
           { ownerId: ctx.userId },
           { instructors: { some: { userId: ctx.userId } } },
         ],

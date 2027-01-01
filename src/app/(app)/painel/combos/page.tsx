@@ -20,7 +20,7 @@ export default async function CombosPage() {
           <thead><tr><Th>Combo</Th><Th>Cursos</Th><Th>Preço</Th><Th>Vendas</Th><Th>Situação</Th></tr></thead>
           <tbody>
             {rows.map((k) => {
-              const list = k.courses.reduce((s, c) => s + coursePrice(c.course), 0);
+              const list = k.courses.reduce((s, c) => s + (coursePrice(c.course) ?? 0), 0);
               return (
                 <tr key={k.id}>
                   <Td><Link href={`/painel/combos/${k.id}`} className="font-medium hover:text-brand">{k.title}</Link></Td>

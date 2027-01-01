@@ -26,15 +26,16 @@ const TEXTO2 = "O plano de abandono define rotas de fuga, pontos de encontro e r
 async function setup() {
   const co = await makeCompany();
   const { ctx: prof } = await makeUser({ companyId: co.id, roleKey: "teacher" });
+  const { ctx: admin } = await makeUser({ companyId: co.id, roleKey: "company_admin" });
   const { ctx: aluno } = await makeUser({ companyId: co.id });
-  const c = (await courses.createCourse(prof, { title: `Brigada ${uid()}`, code: `B-${uid().toUpperCase()}`, modality: "ONLINE", level: "INICIANTE", workloadHours: "4", description: "Formação de brigadistas." }))!;
+  const c = (await courses.createCourse(prof, { title: `Brigada ${uid()}`, code: `B-${uid().toUpperCase()}`, modality: "ONLINE", level: "INICIANTE", workloadHours: "4", price: "0", description: "Formação de brigadistas." }))!;
   const mod = await db.module.findFirstOrThrow({ where: { courseId: c.id } });
   const l1 = await content.addLesson(prof, mod.id, "Extintores");
   const i1 = await content.addItem(prof, l1.id, { type: "TEXT", body: TEXTO1 });
   const l2 = await content.addLesson(prof, mod.id, "Abandono de área");
   await content.addItem(prof, l2.id, { type: "TEXT", body: TEXTO2 });
   await db.lesson.update({ where: { id: l2.id }, data: { releaseType: "DATE", releaseAt: new Date(Date.now() + 10 * 86_400_000) } });
-  await courses.setCourseStatus(prof, c.id, "PUBLISHED");
+  await courses.setCourseStatus(admin, c.id, "PUBLISHED");
   await learning.selfEnroll(aluno, c.id);
   return { co, prof, aluno, course: c, l1, l2, i1 };
 }

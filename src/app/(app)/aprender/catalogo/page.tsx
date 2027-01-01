@@ -7,6 +7,7 @@ import { can } from "@/lib/rbac/context";
 import { catalog } from "@/server/learning";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { formatCurrency } from "@/lib/format";
+import { coursePrice, PRICE_UNDEFINED } from "@/lib/price";
 import { imageUrl } from "@/server/sales-images";
 import { getCampaigns } from "@/server/catalog-campaigns";
 import { CampaignCarousel } from "./campaign-carousel";
@@ -24,7 +25,7 @@ function Cover({c}: {c: Course}) {
   </div>;
 }
 function CourseCard({c}: {c: Course}) {
-  const price=c.promoPriceCents ?? c.priceCents;
+  const price=coursePrice(c);
   return <article className="group flex w-[min(70vw,245px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/10 bg-[#191b20] text-white transition-colors hover:border-orange-500/60">
     <Cover c={c}/>
     <div className="flex flex-1 flex-col p-4">
@@ -33,9 +34,10 @@ function CourseCard({c}: {c: Course}) {
       {c.subtitle && <p className="mt-2 line-clamp-2 text-sm text-zinc-300">{c.subtitle}</p>}
       <p className="mt-3 text-xs text-zinc-400">{c._count.lessons} aula(s){c.workloadMinutes ? ` · ${Math.round(c.workloadMinutes / 60)} h` : ""} · {c.owner.name}</p>
       <div className="mt-auto pt-5">
-        <p className="mb-3 text-lg font-bold">{price ? <>{c.promoPriceCents != null && <s className="mr-2 text-xs font-normal text-zinc-400">{formatCurrency(c.priceCents)}</s>}{formatCurrency(price)}</> : "Gratuito"}</p>
+        <p className="mb-3 text-lg font-bold">{price === null ? PRICE_UNDEFINED : price ? <>{c.promoPriceCents != null && c.priceCents != null && <s className="mr-2 text-xs font-normal text-zinc-400">{formatCurrency(c.priceCents)}</s>}{formatCurrency(price)}</> : "Gratuito"}</p>
         {c.enrolled ? <Link href={`/aprender/${c.id}`} className="block rounded-lg bg-orange-600 px-3 py-2.5 text-center text-sm font-bold text-white hover:bg-orange-700">Ir para o curso →</Link>
           : !c.open ? <span className="text-sm text-zinc-400">Matrículas encerradas</span>
+          : price === null ? <Link href={`/cursos/${c.slug}`} className="block rounded-lg border border-white/20 px-3 py-2.5 text-center text-sm font-bold text-white hover:bg-white/10">Ver curso →</Link>
           : price ? <Link href={`/cursos/${c.slug}`} className="block rounded-lg bg-orange-600 px-3 py-2.5 text-center text-sm font-bold text-white hover:bg-orange-700">Ver curso e comprar →</Link>
           : <EnrollButton courseId={c.id}/>}
       </div>

@@ -160,39 +160,40 @@ model User {
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 
-  memberships     Membership[]
-  sessions        Session[]
-  tokens          VerificationToken[]
-  consents        Consent[]
-  auditLogs       AuditLog[]              @relation("AuditActor")
-  ownedCourses    Course[]                @relation("CourseOwner")
-  instructing     CourseInstructor[]
-  uploadedAssets  MediaAsset[]
-  subscriptions   Subscription[]
-  externalSales   ExternalSale[]
-  enrollments     Enrollment[]
-  cartItems       CartItem[]
-  orders          Order[]
-  examAttempts    ExamAttempt[]
-  certificates    Certificate[]
-  practicalsGiven PracticalAssessment[]   @relation("PracticalEvaluator")
-  aiConversations AiConversation[]
-  aiDrafts        AiDraft[]
-  aiUsage         AiUsage[]
-  mentorProfiles  MentorProfile[]
-  mentorCredits   MentorshipCredit[]
-  mentorBookings  MentorshipBooking[]     @relation("BookingStudent")
-  mentorGoals     MentorshipGoal[]        @relation("GoalStudent")
-  groupMembers    GroupMember[]
-  groupPosts      GroupPost[]
-  communityPosts  CommunityPost[]
-  communityLikes  CommunityLike[]
-  partners        Partner[]
-  employments     Employee[]
-  orgManagerships OrgManager[]
-  notifications   Notification[]
-  pushDevices     PushDevice[]
-  broadcastsSent  NotificationBroadcast[]
+  memberships       Membership[]
+  sessions          Session[]
+  tokens            VerificationToken[]
+  consents          Consent[]
+  auditLogs         AuditLog[]              @relation("AuditActor")
+  ownedCourses      Course[]                @relation("CourseOwner")
+  instructing       CourseInstructor[]
+  uploadedAssets    MediaAsset[]
+  subscriptions     Subscription[]
+  externalSales     ExternalSale[]
+  enrollments       Enrollment[]
+  cartItems         CartItem[]
+  orders            Order[]
+  examAttempts      ExamAttempt[]
+  certificates      Certificate[]
+  practicalsGiven   PracticalAssessment[]   @relation("PracticalEvaluator")
+  attendanceRecords AttendanceRecord[]      @relation("AttendanceRecorder")
+  aiConversations   AiConversation[]
+  aiDrafts          AiDraft[]
+  aiUsage           AiUsage[]
+  mentorProfiles    MentorProfile[]
+  mentorCredits     MentorshipCredit[]
+  mentorBookings    MentorshipBooking[]     @relation("BookingStudent")
+  mentorGoals       MentorshipGoal[]        @relation("GoalStudent")
+  groupMembers      GroupMember[]
+  groupPosts        GroupPost[]
+  communityPosts    CommunityPost[]
+  communityLikes    CommunityLike[]
+  partners          Partner[]
+  employments       Employee[]
+  orgManagerships   OrgManager[]
+  notifications     Notification[]
+  pushDevices       PushDevice[]
+  broadcastsSent    NotificationBroadcast[]
 
   @@index([status])
   @@index([createdAt])
@@ -435,7 +436,7 @@ model Course {
   coverVersion              Int            @default(0)
   offerEndsAt               DateTime? // contador da oferta deste curso (nulo = usa o contador geral)
   introVideoUrl             String?
-  priceCents                Int            @default(0)
+  priceCents                Int? // nulo = preço a definir (não vende nem libera de graça); 0 = gratuito
   promoPriceCents           Int?
   accessDays                Int? // validade do acesso após a matrícula (nulo = vitalício)
   publishAt                 DateTime?
@@ -446,6 +447,11 @@ model Course {
   certificateEnabled        Boolean        @default(false)
   certificateValidityMonths Int? // validade do certificado (nulo = sem vencimento), ex.: reciclagens de NR
   status                    CourseStatus   @default(DRAFT)
+  reviewRequestedAt         DateTime? // enviado para aprovação
+  reviewRequestedById       String?
+  reviewNote                String? // motivo da última devolução
+  approvedAt                DateTime? // aprovação da publicação atual (nulo em cursos publicados antes desta regra)
+  approvedById              String?
   isTemplate                Boolean        @default(false)
   createdAt                 DateTime       @default(now())
   updatedAt                 DateTime       @updatedAt
@@ -619,6 +625,8 @@ model Enrollment {
   progressPercent Int              @default(0)
   secondsStudied  Int              @default(0)
   flaggedEvents   Int              @default(0) // inconsistências de progresso detectadas
+  edition         Int              @default(1) // 1 = primeira vez; 2 em diante = curso refeito
+  archiveKey      String           @default("") // vazio = matrícula atual; edições anteriores guardam o próprio id
   orderId         String?
   order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
   subscriptionId  String?
@@ -630,9 +638,10 @@ model Enrollment {
   items       ItemProgress[]
   attempts    ExamAttempt[]
   practicals  PracticalAssessment[]
+  attendances AttendanceRecord[]
   certificate Certificate?
 
-  @@unique([userId, courseId])
+  @@unique([userId, courseId, archiveKey]) // só uma matrícula atual por pessoa e curso
   @@index([companyId, courseId])
   @@index([userId, status])
 }
@@ -976,6 +985,7 @@ model ExamAttempt {
   status       AttemptStatus @default(IN_PROGRESS)
   questionIds  String[] // ordem sorteada para esta tentativa
   optionOrder  Json // { questionId: [optionId...] }
+  snapshot     Json? // questões, alternativas, gabarito e pesos no início da tentativa
   startedAt    DateTime      @default(now())
   deadline     DateTime?
   submittedAt  DateTime?
@@ -1016,6 +1026,21 @@ model PracticalAssessment {
   notes        String?
   assessedAt   DateTime        @default(now())
   location     String?
+
+  @@index([enrollmentId])
+}
+
+/// Frequência apurada pelo instrutor (vale o registro mais recente; os anteriores ficam no histórico).
+model AttendanceRecord {
+  id           String     @id @default(cuid())
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  recordedById String
+  recordedBy   User       @relation("AttendanceRecorder", fields: [recordedById], references: [id], onDelete: Restrict)
+  percent      Int // 0–100
+  location     String?
+  notes        String?
+  recordedAt   DateTime   @default(now())
 
   @@index([enrollmentId])
 }

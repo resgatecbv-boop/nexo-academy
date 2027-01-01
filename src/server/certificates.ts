@@ -149,7 +149,9 @@ export async function notifyExpiring() {
     include: { user: { select: { email: true, name: true } } }, take: 200,
   });
   for (const c of rows) {
-    await sendMail({
+    // Já refez o curso: o certificado novo dispensa o aviso do antigo.
+    const newer = await db.certificate.count({ where: { userId: c.userId, courseId: c.courseId, status: "VALID", completedAt: { gt: c.completedAt } } });
+    if (!newer) await sendMail({
       to: c.user.email, subject: `Seu certificado vence em breve: ${c.courseTitle}`,
       text: `Olá, ${c.user.name.split(" ")[0]}.\n\nSeu certificado do curso "${c.courseTitle}" vence em ${c.expiresAt!.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}. Procure a reciclagem para manter a sua habilitação em dia.\n\nCódigo: ${c.code}\n`,
     }).catch(() => undefined);

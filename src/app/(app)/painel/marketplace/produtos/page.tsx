@@ -1,3 +1,4 @@
+import { priceLabel } from "@/lib/price";
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/current";
 import { formatCurrency } from "@/lib/format";
@@ -23,7 +24,7 @@ export default async function ProductsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-semibold">{c.title}</p>
-                  <p className="text-sm text-muted">{formatCurrency(coursePrice(c))} · professor {c.owner.name}</p>
+                  <p className="text-sm text-muted">{priceLabel(coursePrice(c))} · professor {c.owner.name}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   <Badge tone={c.sellerId ? "brand" : "gray"}>{c.sellerId ? `Vendedor: ${name(c.sellerId)}` : "Produto da escola"}</Badge>

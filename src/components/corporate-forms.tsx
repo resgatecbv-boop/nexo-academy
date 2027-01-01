@@ -196,6 +196,7 @@ export function AssignLicenseForm({ orgId, employeeId, courses }: { orgId: strin
     <ActionForm action={A.assignLicenseAction}>
       {() => (<><Hidden v={{ orgId, employeeId }} />
         <Field label="Curso" name="courseId"><Select id="assign-courseId" name="courseId">{avail.map((c) => <option key={c.id} value={c.id}>{c.title} ({c.free} disponíveis)</option>)}</Select></Field>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" name="renew" className="mt-0.5 size-4 accent-[var(--brand)]" />Se já concluiu este curso, abrir nova edição (usa uma licença e gera novo certificado)</label>
         <SubmitButton variant="secondary">Distribuir licença</SubmitButton></>)}
     </ActionForm>
   );

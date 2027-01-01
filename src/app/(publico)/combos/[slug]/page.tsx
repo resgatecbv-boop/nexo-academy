@@ -1,3 +1,4 @@
+import { priceLabel } from "@/lib/price";
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
@@ -19,7 +20,7 @@ export default async function ComboPage({ params, searchParams }: { params: Prom
   let combo: Awaited<ReturnType<typeof comboPage>> | null = null;
   try { if (company) combo = await comboPage(company.id, slug); } catch (e) { if (!(e instanceof AppError)) throw e; }
   if (!combo) return <div className="mx-auto max-w-3xl px-4 py-16 text-center"><h1 className="text-2xl font-bold">Combo não encontrado</h1><Link href="/cursos" className="mt-4 inline-block text-brand hover:underline">Ver cursos</Link></div>;
-  const list = combo.courses.reduce((s, c) => s + coursePrice(c.course), 0);
+  const list = combo.courses.reduce((s, c) => s + (coursePrice(c.course) ?? 0), 0);
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[1fr_360px]">
       <div className="min-w-0">
@@ -33,7 +34,7 @@ export default async function ComboPage({ params, searchParams }: { params: Prom
           {combo.courses.map((c) => (
             <li key={c.courseId} className="flex items-center justify-between gap-3 px-4 py-3">
               <div><Link href={`/cursos/${c.course.slug}`} className="font-medium hover:text-brand">{c.course.title}</Link>{c.course.subtitle && <p className="text-sm text-muted">{c.course.subtitle}</p>}</div>
-              <span className="shrink-0 text-sm text-muted">{formatCurrency(coursePrice(c.course))}</span>
+              <span className="shrink-0 text-sm text-muted">{priceLabel(coursePrice(c.course))}</span>
             </li>
           ))}
         </ul>

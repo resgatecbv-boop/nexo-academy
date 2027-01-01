@@ -7,6 +7,7 @@ import { conflict, forbidden, invalid, notFound } from "@/lib/errors";
 import { can, type AuthContext } from "@/lib/rbac/context";
 import { canManageCourse, loadManagedCourse } from "@/server/course-access";
 import { passingGrade, refreshCompletion } from "@/server/completion";
+import { currentKey } from "@/server/enrollments";
 
 function shuffle<T>(a: T[]) {
   const r = [...a];
@@ -65,15 +66,43 @@ export async function createQuestion(ctx: AuthContext, courseId: string, input: 
   return q;
 }
 
+/** Cópia da questão guardada na tentativa. Contém o gabarito: nunca enviar inteira ao navegador. */
+type SnapQuestion = { id: string; type: "SINGLE" | "MULTIPLE" | "TRUE_FALSE"; statement: string; explanation: string | null; points: number; options: { id: string; text: string; correct: boolean }[] };
+
+/** Questões da tentativa como eram no início dela. Sem cópia (caso antigo), usa o banco atual. */
+async function attemptQuestions(tx: Prisma.TransactionClient | typeof db, a: { examId: string; questionIds: string[]; snapshot: Prisma.JsonValue }): Promise<SnapQuestion[]> {
+  if (a.snapshot) return a.snapshot as unknown as SnapQuestion[];
+  const [questions, weights] = await Promise.all([
+    tx.question.findMany({ where: { id: { in: a.questionIds } }, include: { options: { orderBy: { position: "asc" } } } }),
+    tx.examQuestion.findMany({ where: { examId: a.examId, questionId: { in: a.questionIds } } }),
+  ]);
+  return a.questionIds.flatMap((qid) => {
+    const q = questions.find((x) => x.id === qid);
+    return q ? [snapQuestion(q, weights.find((w) => w.questionId === qid)?.points ?? 1)] : [];
+  });
+}
+
+function snapQuestion(q: Omit<SnapQuestion, "points">, points: number): SnapQuestion {
+  return { id: q.id, type: q.type, statement: q.statement, explanation: q.explanation, points, options: q.options.map((o) => ({ id: o.id, text: o.text, correct: o.correct })) };
+}
+
+/** Alternativas na ordem sorteada. Se a ordem guardada não corresponde mais às alternativas, usa a ordem original. */
+function orderedOptions(q: SnapQuestion, order: string[] | undefined) {
+  const found = (order ?? []).flatMap((id) => q.options.find((o) => o.id === id) ?? []);
+  return found.length === q.options.length ? found : q.options;
+}
+
+/** Vale para as próximas tentativas: as já iniciadas usam a cópia guardada nelas. */
 export async function updateQuestion(ctx: AuthContext, questionId: string, input: Record<string, unknown>) {
   const q = await db.question.findUnique({ where: { id: questionId } });
   if (!q) throw notFound();
-  await loadManagedCourse(ctx, q.courseId);
+  const course = await loadManagedCourse(ctx, q.courseId);
   const d = parseQuestion(input);
   await db.$transaction([
     db.questionOption.deleteMany({ where: { questionId } }),
     db.question.update({ where: { id: questionId }, data: { type: d.type, statement: d.statement, explanation: d.explanation, difficulty: d.difficulty, tags: d.tags, options: { create: d.options.map((o, i) => ({ ...o, position: i + 1 })) } } }),
   ]);
+  await audit({ action: "question.updated", companyId: course.companyId, actorUserId: ctx.userId, entityType: "question", entityId: questionId, ip: ctx.ip, userAgent: ctx.userAgent });
 }
 
 export async function setQuestionActive(ctx: AuthContext, questionId: string, active: boolean) {
@@ -187,14 +216,14 @@ export async function getExamForEdit(ctx: AuthContext, examId: string) {
 // ============================================================ tentativas do aluno
 
 async function activeEnrollment(ctx: AuthContext, courseId: string) {
-  const e = await db.enrollment.findUnique({ where: { userId_courseId: { userId: ctx.userId, courseId } } });
+  const e = await db.enrollment.findUnique({ where: currentKey(ctx.userId, courseId) });
   if (!e || e.companyId !== ctx.companyId || !["ACTIVE", "COMPLETED"].includes(e.status) || (e.expiresAt && e.expiresAt <= new Date())) throw forbidden("Matrícula inválida ou expirada.");
   return e;
 }
 
 /** Provas do curso para o aluno, com tentativas e disponibilidade. */
 export async function studentExams(ctx: AuthContext, courseId: string) {
-  const e = await db.enrollment.findUnique({ where: { userId_courseId: { userId: ctx.userId, courseId } } });
+  const e = await db.enrollment.findUnique({ where: currentKey(ctx.userId, courseId) });
   const course = await db.course.findUniqueOrThrow({ where: { id: courseId }, select: { minGrade: true } });
   const exams = await db.exam.findMany({ where: { courseId, status: "PUBLISHED" }, orderBy: { position: "asc" }, include: { _count: { select: { questions: true } } } });
   const attempts = e ? await db.examAttempt.findMany({ where: { enrollmentId: e.id }, orderBy: { number: "asc" } }) : [];
@@ -247,6 +276,7 @@ export async function startAttempt(ctx: AuthContext, examId: string) {
     const a = await tx.examAttempt.create({
       data: {
         examId, enrollmentId: e.id, userId: ctx.userId, number: prev.length + 1, questionIds: qs.map((q) => q.questionId), optionOrder,
+        snapshot: qs.map((q) => snapQuestion(q.question, q.points)),
         deadline: exam.timeLimitMinutes ? new Date(Date.now() + exam.timeLimitMinutes * 60_000) : null,
       },
     });
@@ -271,7 +301,7 @@ export async function getAttempt(ctx: AuthContext, attemptId: string) {
     await refreshCompletion(a.enrollmentId);
     a = await loadOwnAttempt(ctx, attemptId);
   }
-  const questions = await db.question.findMany({ where: { id: { in: a.questionIds } }, include: { options: true } });
+  const questions = await attemptQuestions(db, a);
   const answers = await db.attemptAnswer.findMany({ where: { attemptId } });
   const order = a.optionOrder as Record<string, string[]>;
   const finished = a.status !== "IN_PROGRESS";
@@ -281,18 +311,15 @@ export async function getAttempt(ctx: AuthContext, attemptId: string) {
     attempt: { id: a.id, number: a.number, status: a.status, deadline: a.deadline, startedAt: a.startedAt, submittedAt: a.submittedAt, score: a.score, passed: a.passed },
     exam: { id: a.exam.id, title: a.exam.title, instructions: a.exam.instructions, kind: a.exam.kind, passing: passingGrade(a.exam, course), showAnswers: a.exam.showAnswers },
     course: { id: course.id, title: course.title },
-    questions: a.questionIds.map((qid) => {
-      const q = questions.find((x) => x.id === qid)!;
+    questions: questions.map((q) => {
+      const qid = q.id;
       const ans = answers.find((x) => x.questionId === qid);
       return {
         id: q.id, type: q.type, statement: q.statement,
         explanation: reveal ? q.explanation : null,
         correct: finished ? ans?.correct ?? false : null,
         selected: ans?.selectedOptionIds ?? [],
-        options: (order[qid] ?? q.options.map((o) => o.id)).map((oid) => {
-          const o = q.options.find((x) => x.id === oid)!;
-          return { id: o.id, text: o.text, ...(reveal ? { isCorrect: o.correct } : {}) };
-        }).filter(Boolean),
+        options: orderedOptions(q, order[qid]).map((o) => ({ id: o.id, text: o.text, ...(reveal ? { isCorrect: o.correct } : {}) })),
       };
     }),
   };
@@ -305,8 +332,8 @@ export async function saveAnswer(ctx: AuthContext, attemptId: string, input: unk
   if (a.status !== "IN_PROGRESS") throw invalid("Esta tentativa já foi encerrada.");
   if (a.deadline && a.deadline.getTime() + GRACE_MS < Date.now()) throw invalid("O tempo da prova terminou.");
   if (!a.questionIds.includes(d.questionId)) throw invalid("Questão não pertence a esta prova.");
-  const order = (a.optionOrder as Record<string, string[]>)[d.questionId] ?? [];
-  if (d.optionIds.some((o) => !order.includes(o))) throw invalid("Alternativa inválida.");
+  const valid = (await attemptQuestions(db, a)).find((q) => q.id === d.questionId)?.options.map((o) => o.id) ?? [];
+  if (d.optionIds.some((o) => !valid.includes(o))) throw invalid("Alternativa inválida.");
   await db.attemptAnswer.upsert({
     where: { attemptId_questionId: { attemptId, questionId: d.questionId } },
     create: { attemptId, questionId: d.questionId, selectedOptionIds: [...new Set(d.optionIds)] },
@@ -328,15 +355,12 @@ async function gradeAttempt(tx: Prisma.TransactionClient, attemptId: string, sta
   const locked = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM "ExamAttempt" WHERE id = ${attemptId} FOR UPDATE`;
   if (locked[0]?.status !== "IN_PROGRESS") return tx.examAttempt.findUniqueOrThrow({ where: { id: attemptId } });
   const a = await tx.examAttempt.findUniqueOrThrow({ where: { id: attemptId }, include: { exam: { include: { course: { select: { minGrade: true } } } } } });
-  const [questions, weights, answers] = await Promise.all([
-    tx.question.findMany({ where: { id: { in: a.questionIds } }, include: { options: true } }),
-    tx.examQuestion.findMany({ where: { examId: a.examId, questionId: { in: a.questionIds } } }),
-    tx.attemptAnswer.findMany({ where: { attemptId } }),
-  ]);
+  const questions = await attemptQuestions(tx, a);
+  const answers = await tx.attemptAnswer.findMany({ where: { attemptId } });
   let total = 0, got = 0;
   for (const qid of a.questionIds) {
     const q = questions.find((x) => x.id === qid);
-    const pts = weights.find((w) => w.questionId === qid)?.points ?? 1;
+    const pts = q?.points ?? 1;
     total += pts;
     if (!q) continue;
     const right = new Set(q.options.filter((o) => o.correct).map((o) => o.id));
@@ -370,6 +394,28 @@ export function canRecordPractical(ctx: AuthContext, course: { companyId: string
   return can(ctx, "students.read_all") || canManageCourse(ctx, course) || course.ownerId === ctx.userId || !!course.instructors?.some((i) => i.userId === ctx.userId);
 }
 
+function assertAssessable(e: { status: string; archiveKey: string }) {
+  if (e.status === "CANCELLED") throw invalid("Matrícula cancelada.");
+  if (e.archiveKey) throw invalid("Esta é uma edição anterior do curso. Registre na matrícula atual.");
+}
+
+/** Frequência total do aluno no curso, apurada pelo instrutor. O registro mais recente é o que vale. */
+export async function recordAttendance(ctx: AuthContext, enrollmentId: string, input: unknown) {
+  const d = z.object({
+    percent: z.string().trim().min(1, "Informe a frequência.").transform(Number).refine((v) => Number.isInteger(v) && v >= 0 && v <= 100, "Frequência de 0 a 100."),
+    location: z.string().trim().max(200).optional().transform((v) => v || null),
+    notes: z.string().trim().max(3000).optional().transform((v) => v || null),
+  }).parse(input);
+  const e = await db.enrollment.findUnique({ where: { id: enrollmentId }, include: { course: { include: { instructors: true } } } });
+  if (!e || e.companyId !== ctx.companyId) throw notFound();
+  if (!canRecordPractical(ctx, e.course)) throw forbidden("Você não pode registrar frequência neste curso.");
+  assertAssessable(e);
+  const r = await db.attendanceRecord.create({ data: { enrollmentId, recordedById: ctx.userId, ...d } });
+  await audit({ action: "attendance.recorded", companyId: e.companyId, actorUserId: ctx.userId, entityType: "enrollment", entityId: enrollmentId, metadata: { percent: d.percent }, ip: ctx.ip, userAgent: ctx.userAgent });
+  await refreshCompletion(enrollmentId);
+  return r;
+}
+
 export async function recordPractical(ctx: AuthContext, enrollmentId: string, input: unknown) {
   const d = z.object({
     result: z.enum(["PASSED", "FAILED"]),
@@ -380,7 +426,7 @@ export async function recordPractical(ctx: AuthContext, enrollmentId: string, in
   const e = await db.enrollment.findUnique({ where: { id: enrollmentId }, include: { course: { include: { instructors: true } } } });
   if (!e || e.companyId !== ctx.companyId) throw notFound();
   if (!canRecordPractical(ctx, e.course)) throw forbidden("Você não pode avaliar alunos deste curso.");
-  if (e.status === "CANCELLED") throw invalid("Matrícula cancelada.");
+  assertAssessable(e);
   const p = await db.practicalAssessment.create({ data: { enrollmentId, evaluatorId: ctx.userId, ...d } });
   await audit({ action: "practical.recorded", companyId: e.companyId, actorUserId: ctx.userId, entityType: "enrollment", entityId: enrollmentId, metadata: { result: d.result, score: d.score } });
   await refreshCompletion(enrollmentId);

@@ -66,7 +66,7 @@ describe("assinaturas e clube", () => {
     expect((await charge(ref, "ch-1", 4990, t0)).status).toBe(200);
     let sub = await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } });
     expect(sub.status).toBe("ACTIVE");
-    const e1 = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: c1.id } } });
+    const e1 = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: c1.id, archiveKey: "" } } });
     expect(e1).toMatchObject({ source: "SUBSCRIPTION", status: "ACTIVE", subscriptionId });
     expect(e1.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 30 * 86400_000);
     expect(await db.enrollment.count({ where: { userId: aluno.userId, courseId: c2.id } })).toBe(0);
@@ -96,7 +96,7 @@ describe("assinaturas e clube", () => {
     await charge(ref, "ch-1", 2990, new Date());
     await S.cancelMySubscription(aluno, subscriptionId);
     expect((await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } })).status).toBe("CANCELLED");
-    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: c1.id } } });
+    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: c1.id, archiveKey: "" } } });
     expect(e.status).toBe("ACTIVE");
     expect(e.expiresAt!.getTime()).toBeGreaterThan(Date.now());
     await sim({ kind: "subscription", subscription: { ref, subscriptionId, status: "ACTIVE" } });
@@ -113,12 +113,12 @@ describe("assinaturas e clube", () => {
     const { subscriptionId } = await S.subscribe(aluno, plan.id, BASE);
     const ref = (await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } })).providerRef!;
     await charge(ref, "ch-1", 9990, new Date());
-    const e1 = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: c1.id } } });
+    const e1 = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: c1.id, archiveKey: "" } } });
     expect(e1.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 360 * 86400_000);
-    expect((await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: c2.id } } })).source).toBe("MANUAL");
+    expect((await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: c2.id, archiveKey: "" } } })).source).toBe("MANUAL");
 
     const c3 = await publishedCourse(admin);
-    expect(await db.enrollment.findUnique({ where: { userId_courseId: { userId: aluno.userId, courseId: c3.id } } })).toMatchObject({ source: "SUBSCRIPTION", subscriptionId });
+    expect(await db.enrollment.findUnique({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: c3.id, archiveKey: "" } } })).toMatchObject({ source: "SUBSCRIPTION", subscriptionId });
     expect((await S.listSubscribers(admin)).map((s) => s.id)).toContain(subscriptionId);
   });
 
@@ -159,9 +159,9 @@ describe("assinaturas e clube", () => {
     const { subscriptionId } = await S.subscribe(aluno, plan.id, BASE);
     const ref = (await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } })).providerRef!;
     await charge(ref, "ch-1", 2990, new Date());
-    expect(await db.enrollment.findUnique({ where: { userId_courseId: { userId: aluno.userId, courseId: draft.id } } })).toBeNull();
+    expect(await db.enrollment.findUnique({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: draft.id, archiveKey: "" } } })).toBeNull();
     await courses.setCourseStatus(admin, draft.id, "PUBLISHED");
-    expect(await db.enrollment.findUnique({ where: { userId_courseId: { userId: aluno.userId, courseId: draft.id } } })).toMatchObject({ source: "SUBSCRIPTION", subscriptionId, status: "ACTIVE" });
+    expect(await db.enrollment.findUnique({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: draft.id, archiveKey: "" } } })).toMatchObject({ source: "SUBSCRIPTION", subscriptionId, status: "ACTIVE" });
   });
 
   it("matrícula de outra origem que acabaria antes da assinatura passa a valer até o fim do período", async () => {
@@ -172,7 +172,7 @@ describe("assinaturas e clube", () => {
     const { subscriptionId } = await S.subscribe(aluno, plan.id, BASE);
     const ref = (await db.subscription.findUniqueOrThrow({ where: { id: subscriptionId } })).providerRef!;
     await charge(ref, "ch-1", 2990, new Date());
-    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId: { userId: aluno.userId, courseId: c1.id } } });
+    const e = await db.enrollment.findUniqueOrThrow({ where: { userId_courseId_archiveKey: { userId: aluno.userId, courseId: c1.id, archiveKey: "" } } });
     expect(e).toMatchObject({ source: "SUBSCRIPTION", subscriptionId, status: "ACTIVE" });
     expect(e.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 28 * 86400_000);
   });
