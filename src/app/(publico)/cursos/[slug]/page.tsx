@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
-import { resolvePublicCompany } from "@/server/tenant";
+import { companyBaseUrl, resolvePublicCompany } from "@/server/tenant";
 import { coursePrice, hasAccess, hasCompleted, salesPage } from "@/server/commerce";
 import { LEVELS, MODALITIES } from "@/server/courses";
 import { getAuth } from "@/lib/auth/current";
@@ -26,7 +26,12 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const c = await load((await params).slug);
-  return c ? { title: c.title, description: c.subtitle ?? undefined } : { title: "Curso não encontrado" };
+  if (!c) return { title: "Curso não encontrado" };
+  const meta = { title: c.title, description: c.subtitle ?? undefined };
+  const banner = imageUrl("curso-banner", c.id, c.bannerKey, c.bannerVersion);
+  const company = banner && (await resolvePublicCompany((await headers()).get("host")));
+  // Prévia do link no WhatsApp e nas redes: precisa do endereço completo da imagem.
+  return company ? { ...meta, openGraph: { ...meta, type: "website", images: [{ url: companyBaseUrl(company) + banner }] }, twitter: { card: "summary_large_image" } } : meta;
 }
 
 function Section({ title, text }: { title: string; text: string | null }) {

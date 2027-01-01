@@ -434,6 +434,8 @@ model Course {
   coverAssetId              String?
   coverKey                  String? // foto de capa (armazenamento privado, servida por /api/imagens)
   coverVersion              Int            @default(0)
+  bannerKey                 String? // banner horizontal (16:9), usado na prévia do link compartilhado
+  bannerVersion             Int            @default(0)
   offerEndsAt               DateTime? // contador da oferta deste curso (nulo = usa o contador geral)
   introVideoUrl             String?
   priceCents                Int? // nulo = preço a definir (não vende nem libera de graça); 0 = gratuito

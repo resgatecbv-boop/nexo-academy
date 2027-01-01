@@ -10,6 +10,7 @@
     verificar         confere a configuração de produção
     cursos [ARQUIVO]  importa os cursos prontos (nexo-cursos.zip) como rascunho, sem publicar
     identidade [confirmar|desfazer]   mostra, aplica ou desfaz as cores, o logotipo e a arte do certificado da Nexo Academy
+    capas [confirmar|desfazer]        mostra, coloca ou desfaz as capas e os banners dos cursos (nexo-capas.zip)
     criar-dono        cria o Proprietário (pede e-mail, nome e senha)
     backup            gera um backup agora (banco + arquivos)
     backups           lista os backups
@@ -472,20 +473,20 @@ function Do-Backup {
 }
 
 # Cursos prontos: vêm num .zip levado por fora do GitHub, porque trazem o gabarito das provas.
-function Find-CoursesZip($file) {
+function Find-Zip($file, $name) {
   if ($file) {
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { Fail "Arquivo não encontrado: $file" }
     return (Resolve-Path -LiteralPath $file).Path
   }
   $places = @($Root)
   if ($env:USERPROFILE) { $places += (Join-Path $env:USERPROFILE "Downloads"), (Join-Path $env:USERPROFILE "Desktop") }
-  $found = Get-ChildItem -Path $places -Filter "nexo-cursos*.zip" -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-  if (-not $found) { Fail "Não achei o nexo-cursos.zip. Coloque o arquivo em $Root, na Área de Trabalho ou em Downloads e rode de novo." }
+  $found = Get-ChildItem -Path $places -Filter "$name*.zip" -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if (-not $found) { Fail "Não achei o $name.zip. Coloque o arquivo em $Root, na Área de Trabalho ou em Downloads e rode de novo." }
   return $found.FullName
 }
 
 function Import-Courses($file) {
-  $zip = Find-CoursesZip $file
+  $zip = Find-Zip $file "nexo-cursos"
   if (-not (Test-Path (Join-Path $App "scripts\importar-cursos.ts"))) { Fail "A versão instalada ainda não importa cursos. Rode antes: $Root\nexo.ps1 atualizar" }
   Say "Cursos: $zip"
   # Extrai dentro de dados, que só Administradores e o sistema leem, e apaga no fim.
@@ -504,6 +505,30 @@ function Import-Courses($file) {
   } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
   Ok "Pronto. Os cursos estão no painel, em Cursos, como rascunho. Nada foi publicado."
   Warn "Apague o $(Split-Path $zip -Leaf) do servidor: ele tem o gabarito das provas."
+}
+
+# Capas e banners dos cursos: vêm num .zip levado por fora do GitHub, porque são arquivos grandes.
+function Set-Covers($mode) {
+  if (-not (Test-Path (Join-Path $App "scripts\aplicar-capas.ts"))) { Fail "A versão instalada ainda não coloca capas. Rode antes: $Root\nexo.ps1 atualizar" }
+  if (@("", "confirmar", "desfazer") -notcontains $mode) { Fail "Use: capas, capas confirmar ou capas desfazer" }
+  $tsx = @("tsx", "--tsconfig", "tsconfig.json", "scripts/aplicar-capas.ts")
+  Import-EnvFile | Out-Null
+  if ($mode -eq "desfazer") {
+    Say "Backup antes de desfazer"; Do-Backup
+    Run "npx.cmd" ($tsx + "--desfazer") $App
+    Ok "Pronto. As capas anteriores voltaram."
+    return
+  }
+  $zip = Find-Zip "" "nexo-capas"
+  Say "Imagens: $zip"
+  $work = Join-Path $Data ("capas-" + (Get-Date -Format "yyyyMMddHHmmss"))
+  New-Item -ItemType Directory -Force -Path $work | Out-Null
+  try {
+    Expand-Archive -LiteralPath $zip -DestinationPath $work -Force
+    $tsx += "--pasta=$work"
+    if ($mode -eq "") { Run "npx.cmd" $tsx $App; Say "Para colocar: $Root\nexo.ps1 capas confirmar" }
+    else { Say "Backup antes de colocar"; Do-Backup; Run "npx.cmd" ($tsx + "--confirmar") $App; Ok "Pronto. Atualize a página do site. Para voltar: $Root\nexo.ps1 capas desfazer" }
+  } finally { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 function Set-Identity($mode) {
@@ -614,6 +639,7 @@ switch ($Comando) {
   "verificar" { Import-EnvFile | Out-Null; Push-Location $App; try { & npx.cmd tsx --tsconfig tsconfig.json scripts/check-config.ts } finally { Pop-Location } }
   "cursos" { Assert-Admin; Import-Courses $Arg }
   "identidade" { Assert-Admin; Set-Identity $Arg }
+  "capas" { Assert-Admin; Set-Covers $Arg }
   "criar-dono" { Assert-Admin; Seed-Owner }
   "backup" { Do-Backup }
   "backups" { $v = Read-EnvFile; Get-ChildItem $v["BACKUP_DIR"] -Filter "nexo-*.tar.gz" | Sort-Object LastWriteTime -Descending | Format-Table Name, @{ n = "MB"; e = { [math]::Round($_.Length / 1MB, 1) } }, LastWriteTime -AutoSize }

@@ -1,0 +1,1 @@
+ALTER TABLE "Course" ADD COLUMN "bannerKey" TEXT, ADD COLUMN "bannerVersion" INTEGER NOT NULL DEFAULT 0;

@@ -42,6 +42,7 @@ portas 80/443, agenda o backup diário às 03:00 e cria o Proprietário.
 | `C:\nexo\nexo.ps1 verificar` | confere a configuração de produção |
 | `C:\nexo\nexo.ps1 cursos` | importa o `nexo-cursos.zip` (procura em `C:\nexo`, na Área de Trabalho e em Downloads) como rascunho, com backup antes |
 | `C:\nexo\nexo.ps1 identidade` | mostra o que a identidade visual da Nexo Academy mudaria; com `confirmar`, aplica (faz backup antes); com `desfazer`, volta ao visual anterior |
+| `C:\nexo\nexo.ps1 capas` | mostra quais cursos receberiam capa e banner do `nexo-capas.zip` (procura nos mesmos lugares); com `confirmar`, coloca (faz backup antes); com `desfazer`, volta às imagens anteriores |
 | `C:\nexo\nexo.ps1 backup` / `backups` | backup agora / lista os backups |
 | `C:\nexo\nexo.ps1 restaurar nexo-AAAAMMDD-HHMMSS.tar.gz` | volta banco e arquivos para um backup |
 

@@ -29,9 +29,12 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
     <>
       {sp.duplicado && <div className="mb-4"><Alert tone="success">Cópia criada como rascunho. Revise o nome e o código.</Alert></div>}
       <Card className="mb-4 max-w-4xl space-y-2">
-        <h2 className="text-lg font-semibold">Foto de capa</h2>
-        <p className="text-sm text-muted">Aparece no topo da página de venda e no card da vitrine, com o título por cima.</p>
-        <ImageUpload kind="curso" id={c.id} current={imageUrl("curso", c.id, c.coverKey, c.coverVersion)} label="Enviar foto de capa" />
+        <h2 className="text-lg font-semibold">Capa e banner</h2>
+        <p className="text-sm text-muted">A capa, em pé, aparece na vitrine, na página de venda e na área do aluno. O banner, deitado, aparece quando o link do curso é compartilhado.</p>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <ImageUpload kind="curso" id={c.id} current={imageUrl("curso", c.id, c.coverKey, c.coverVersion)} tall label="Enviar capa" hint="JPEG, PNG ou WebP, até 3 MB, em pé (3:4, por exemplo 1080 × 1440)." />
+          <ImageUpload kind="curso-banner" id={c.id} current={imageUrl("curso-banner", c.id, c.bannerKey, c.bannerVersion)} label="Enviar banner" hint="JPEG, PNG ou WebP, até 3 MB, deitado (16:9, por exemplo 1920 × 1080)." />
+        </div>
       </Card>
       {bumpChoices && (
         <Card className="mb-4 max-w-4xl space-y-3">

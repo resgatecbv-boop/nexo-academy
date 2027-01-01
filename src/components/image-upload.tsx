@@ -6,12 +6,13 @@ import { Field, Input } from "@/components/ui";
 import { removeImageAction, uploadImageAction } from "@/app/actions/sales";
 
 /** Envio de foto para as páginas de venda (capa de curso, foto/capa do mentor, pacote, grupo). */
-export function ImageUpload({ kind, id, current, label, hint, round }: { kind: string; id: string; current: string | null; label: string; hint?: string; round?: boolean }) {
+export function ImageUpload({ kind, id, current, label, hint, round, tall }: { kind: string; id: string; current: string | null; label: string; hint?: string; round?: boolean; tall?: boolean }) {
+  const box = tall ? "aspect-[3/4] max-w-48" : "aspect-[16/9] max-w-md";
   return (
     <div className="space-y-3">
       <div className={round ? "flex items-center gap-3" : ""}>
-        {current ? <img src={current} alt={label} className={round ? "size-20 rounded-full object-cover" : "aspect-[16/9] w-full max-w-md rounded-xl object-cover"} />
-          : <div className={round ? "grid size-20 place-items-center rounded-full border border-dashed border-line text-xs text-muted" : "grid aspect-[16/9] w-full max-w-md place-items-center rounded-xl border border-dashed border-line text-sm text-muted"}>Sem foto</div>}
+        {current ? <img src={current} alt={label} className={round ? "size-20 rounded-full object-cover" : `${box} w-full rounded-xl object-cover`} />
+          : <div className={round ? "grid size-20 place-items-center rounded-full border border-dashed border-line text-xs text-muted" : `${box} grid w-full place-items-center rounded-xl border border-dashed border-line text-sm text-muted`}>Sem foto</div>}
       </div>
       <ActionForm action={uploadImageAction} encType="multipart/form-data" resetOnSuccess>
         {() => (
