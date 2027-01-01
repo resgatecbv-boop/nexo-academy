@@ -171,9 +171,9 @@ const fmtShort = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: "America
 const DEFAULT_BODY = "concluiu com aproveitamento o treinamento {curso}, na modalidade {modalidade}, com carga horária de {carga}, em {data}.";
 
 /** Preenche o texto do certificado. O nome sai em destaque no alto, então "Certificamos que {aluno}" não se repete. */
-function fillBody(template: string | null | undefined, v: Record<string, string>) {
+function fillBody(template: string | null | undefined, v: Record<string, string>, hasWorkload: boolean) {
   const own = template?.replace(/^\s*certificamos que\s+\{aluno\}\s*,?\s*/i, "");
-  const rest = own || DEFAULT_BODY;
+  const rest = own || (hasWorkload ? DEFAULT_BODY : DEFAULT_BODY.replace(", com carga horária de {carga}", ""));
   const text = rest.replaceAll("**", "").replace(/\{(aluno|curso|modalidade|carga|data)\}/g, (_, k: string) => v[k]);
   return { lead: template && own === template ? "Conferido a" : "Certificamos que", body: text };
 }
@@ -208,7 +208,7 @@ export async function certificatePdf(rawCode: string) {
   ];
   const bytes = await drawCertificate({
     code: c.code, url, title: c.courseTitle, studentName: c.studentName, companyName: c.companyName,
-    ...fillBody(s?.bodyText, { aluno: strong(c.studentName), curso: strong(c.courseTitle), modalidade: c.modality.toLowerCase(), carga: strong(workload ?? "conforme o plano do curso"), data: fmtDate(c.completedAt) }),
+    ...fillBody(s?.bodyText, { aluno: strong(c.studentName), curso: strong(c.courseTitle), modalidade: c.modality.toLowerCase().replace(/^curso /, ""), carga: workload ? strong(workload) : "carga horária conforme o plano do curso", data: fmtDate(c.completedAt) }, !!workload),
     notes: [s?.footerText ?? "", c.expiresAt ? `Válido até ${fmtShort(c.expiresAt)}.` : ""],
     issuedAt: `Emitido em ${fmtShort(c.issuedAt)}`,
     signers: [signer, ...(c.secondSignerName ? [{ name: c.secondSignerName, role: c.secondSignerTitle ?? "" }] : [])],
